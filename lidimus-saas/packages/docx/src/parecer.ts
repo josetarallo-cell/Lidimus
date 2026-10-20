@@ -46,6 +46,49 @@ export function rotuloCertidao(doc: Documento): string {
   return c.hora ? `${c.data} · ${c.hora}` : String(c.data)
 }
 
+// ── Regra 6b: certidão vencida ───────────────────────────────────────────────
+// A certidão é retrato do dia em que o cartório a expediu, e na prática
+// registral só é aceita nos 30 dias seguintes. Vencida, ela não muda o risco —
+// a classificação trata só das questões jurídicas do que está escrito —, mas o
+// leitor precisa saber que o relatório não enxerga além daquela data.
+//
+// A situação é calculada uma vez, na montagem do documento, e fica gravada no
+// job. Por isso o aviso data a contagem pelo dia da análise (`emitidoEm`, que
+// vem de `jobs.completed_at`), e não por hoje: reabrir o laudo meses depois não
+// o envelhece, e um laudo "atualizado" continua dizendo de quando é.
+const PREFIXO_AVISO_N8N = 'Certidão expedida em '
+
+export function avisoCertidaoVencida(doc: Documento, emitidoEm?: string | null): string | null {
+  const c = doc?.cabecalho?.certidao
+  if (c?.situacao !== 'desatualizada' || !texto(c?.data)) return null
+  const diaDaAnalise = texto(emitidoEm)?.match(/\d{2}\/\d{2}\/\d{4}/)?.[0] ?? null
+  const dias = typeof c.dias_desde_emissao === 'number' ? c.dias_desde_emissao : null
+  const prazo = typeof c.validade_dias === 'number' ? c.validade_dias : 30
+  const quando = diaDaAnalise ? `na data desta análise (${diaDaAnalise})` : 'na data desta análise'
+  const idade = dias != null ? `contava ${milhar(dias)} dias, acima dos ${prazo}` : `já havia passado dos ${prazo}`
+  return (
+    `Certidão expedida em ${c.data}: ${quando}, ${idade} dias em que a certidão costuma ser aceita. ` +
+    'Atos registrados depois da expedição não constam deste relatório, e a classificação de risco ' +
+    'trata apenas das questões jurídicas do que a certidão mostra. Para negócio que exija certidão ' +
+    'atualizada, solicite uma nova ao cartório.'
+  )
+}
+
+/**
+ * Avisos da extração, sem o de certidão vencida quando ele já sai como
+ * ressalva própria no topo do laudo. O pipeline grava os dois; sem o filtro, o
+ * leitor lia a mesma coisa duas vezes, com datas de referência diferentes.
+ */
+export function avisosDaExtracao(doc: Documento): string[] {
+  const avisos = (doc?.metadados?.validacao?.avisos ?? []) as string[]
+  if (!avisoCertidaoVencida(doc)) return avisos
+  return avisos.filter((a) => !String(a).startsWith(PREFIXO_AVISO_N8N))
+}
+
+function milhar(n: number): string {
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+}
+
 // ── Regra 4: moeda como o documento a escreveu ───────────────────────────────
 // "Cr$ 12.000.000" de 1966 não é "R$ 120.000,00". Converter inventa um número
 // que não existe em documento nenhum. Laudos antigos não têm `valor_display`;
@@ -171,6 +214,21 @@ function secaoIncompleta(doc: Documento): (Paragraph | Table)[] {
     ),
   )
   return saida
+}
+
+// ── Regra 6b: certidão vencida ───────────────────────────────────────────────
+// Mesmo texto e mesma posição da tela: logo abaixo do cabeçalho, antes dos dados.
+function secaoCertidaoVencida(doc: Documento, meta: MetaParecer): (Paragraph | Table)[] {
+  const aviso = avisoCertidaoVencida(doc, meta.emitidoEm)
+  if (!aviso) return []
+  return [
+    new Paragraph({
+      style: E.alerta,
+      children: [new TextRun({ text: 'Certidão vencida', bold: true })],
+    }),
+    p(aviso, E.alerta),
+    p(''),
+  ]
 }
 
 // ── Verificador de autenticidade de documento ───────────────────────────────
@@ -526,7 +584,7 @@ function secaoOnus(doc: Documento): (Paragraph | Table)[] {
 function rodapeDoParecer(doc: Documento): (Paragraph | Table)[] {
   const meta = doc?.metadados ?? {}
   const saida: (Paragraph | Table)[] = []
-  const avisos = (meta.validacao?.avisos ?? []) as string[]
+  const avisos = avisosDaExtracao(doc)
 
   if (avisos.length) {
     saida.push(h2('Avisos da extração'))
@@ -568,6 +626,7 @@ export function corpoDoParecer(doc: Documento, meta: MetaParecer = {}): (Paragra
   return [
     ...secaoTitulo(doc, meta),
     ...secaoIncompleta(doc),
+    ...secaoCertidaoVencida(doc, meta),
     ...secaoImovel(doc),
     ...secaoCroqui(doc),
     ...secaoProprietarios(doc),

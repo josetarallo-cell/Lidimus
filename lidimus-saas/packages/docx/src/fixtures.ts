@@ -15,7 +15,7 @@ export const documentoCompleto: Documento = {
     matricula_anterior: '4.001',
     sql_iptu: '012.345.6789-0',
     classificacao_risco: 'alto',
-    certidao: { detectada: true, data: '21/03/2024', hora: '14:32', situacao: 'atual' },
+    certidao: { detectada: true, data: '21/03/2024', hora: '14:32', situacao: 'atualizada' },
     matricula_incompleta: false,
   },
   imovel: {

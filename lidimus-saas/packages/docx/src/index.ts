@@ -28,7 +28,15 @@ import { tabelaIndice } from './tabelas.ts'
 export type { Documento, MetaParecer } from './parecer.ts'
 export type { NivelRisco } from './risco.ts'
 export { nivelRisco, riscoLabel, LABEL_POR_NIVEL } from './risco.ts'
-export { corpoDoParecer, matriculaIncompleta, nomeDoParecer, rotuloCertidao, valorDoAto } from './parecer.ts'
+export {
+  avisoCertidaoVencida,
+  avisosDaExtracao,
+  corpoDoParecer,
+  matriculaIncompleta,
+  nomeDoParecer,
+  rotuloCertidao,
+  valorDoAto,
+} from './parecer.ts'
 export { htmlParaBlocos, htmlParaParagrafos, htmlParaTexto } from './html.ts'
 
 const MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'

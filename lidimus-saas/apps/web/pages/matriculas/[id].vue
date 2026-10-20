@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import DOMPurify from 'isomorphic-dompurify'
-import { nivelRisco, riscoLabel } from '@lidimus/docx'
+import { avisoCertidaoVencida, avisosDaExtracao, nivelRisco, riscoLabel } from '@lidimus/docx'
 import type { NivelRisco } from '@lidimus/docx'
 
 const route = useRoute()
@@ -240,6 +240,11 @@ const certidaoAlerta = computed(() => {
   return !c?.detectada || c.situacao === 'desatualizada'
 })
 
+// Mesmo texto do DOCX (@lidimus/docx), datado pelo dia da análise e não por
+// hoje: a situação foi gravada quando o laudo saiu e não envelhece na releitura.
+const avisoCertidao = computed(() => (doc.value ? avisoCertidaoVencida(doc.value, emitidoEm.value) : null))
+const avisosExtracao = computed(() => (doc.value ? avisosDaExtracao(doc.value) : []))
+
 const temConfrontantes = computed(() => {
   const c = doc.value?.imovel?.confrontantes
   return c && Object.values(c).some(Boolean)
@@ -428,6 +433,13 @@ async function gerarCroquiDaMatricula() {
           O que fazer: solicitar ao cartório a certidão de inteiro teor. Não é falha de leitura do
           arquivo — são páginas que não constam do documento enviado, e reprocessá-lo não as traz.
         </p>
+      </aside>
+
+      <!-- Certidão vencida: não muda o risco, que trata só das questões
+           jurídicas, mas diz até onde o relatório enxerga. -->
+      <aside v-if="avisoCertidao" class="faixa-certidao" role="note">
+        <p class="faixa-certidao-titulo">Certidão vencida</p>
+        <p class="faixa-certidao-texto">{{ avisoCertidao }}</p>
       </aside>
 
       <!-- Título do documento -->
@@ -688,10 +700,10 @@ async function gerarCroquiDaMatricula() {
 
       <!-- Rodapé de metadados -->
       <footer class="prancha-rodape">
-        <div v-if="doc.metadados.validacao?.avisos?.length" class="avisos">
+        <div v-if="avisosExtracao.length" class="avisos">
           <p class="avisos-titulo">Avisos da extração</p>
           <ul>
-            <li v-for="(av, i) in doc.metadados.validacao.avisos" :key="i">{{ av }}</li>
+            <li v-for="(av, i) in avisosExtracao" :key="i">{{ av }}</li>
           </ul>
         </div>
         <p>
@@ -907,6 +919,29 @@ async function gerarCroquiDaMatricula() {
   font-size: 0.875rem;
   line-height: 1.55;
   color: var(--ld-tinta-suave);
+}
+/* ── Faixa de certidão vencida ───────────────────────────────────────────
+   Ressalva, não bloqueio: mais leve que a faixa de matrícula incompleta. */
+.faixa-certidao {
+  border-left: 3px solid var(--ld-carimbo);
+  background: var(--ld-carimbo-selo);
+  padding: var(--ld-space-md) var(--ld-space-lg);
+  margin-bottom: var(--ld-space-xl);
+}
+.faixa-certidao-titulo {
+  margin: 0 0 var(--ld-space-xs);
+  font-family: var(--ld-font-serif);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ld-carimbo-tinta);
+}
+.faixa-certidao-texto {
+  margin: 0;
+  max-width: 72ch;
+  line-height: 1.6;
+  text-wrap: pretty;
 }
 .contagem {
   color: var(--ld-tinta-suave);
@@ -1247,6 +1282,7 @@ async function gerarCroquiDaMatricula() {
   #documento-matricula .ld-selo,
   #documento-matricula .ld-carimbo,
   #documento-matricula .onus,
+  #documento-matricula .faixa-certidao,
   #documento-matricula .avisos {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;

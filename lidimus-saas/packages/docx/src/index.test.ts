@@ -7,7 +7,7 @@ import {
   pareceMatriculaDocx,
 } from './index.ts'
 import { documentoCompleto, documentoIncompleto } from './fixtures.ts'
-import { nomeDoParecer, rotuloCertidao, valorDoAto } from './parecer.ts'
+import { avisoCertidaoVencida, avisosDaExtracao, nomeDoParecer, rotuloCertidao, valorDoAto } from './parecer.ts'
 
 /**
  * O .docx é um zip de XML. Para afirmar o que o documento diz, é preciso abrir
@@ -202,6 +202,57 @@ describe('rotuloCertidao (regra 6)', () => {
   })
   it('assume não identificada quando não há nada', () => {
     expect(rotuloCertidao({})).toBe('Não identificada')
+  })
+})
+
+// Certidão de 2004 lida em 19/10/2026: a situação e a contagem foram gravadas
+// pelo pipeline, e o aviso do n8n chega junto nos avisos da extração.
+const vencida = {
+  ...documentoCompleto,
+  cabecalho: {
+    ...documentoCompleto.cabecalho,
+    certidao: {
+      detectada: true,
+      data: '20/04/2004',
+      situacao: 'desatualizada',
+      dias_desde_emissao: 8218,
+      validade_dias: 30,
+    },
+  },
+  metadados: {
+    ...documentoCompleto.metadados,
+    validacao: {
+      avisos: [
+        'Certidão expedida em 20/04/2004 (há 8218 dias, acima dos 30 dias usuais): atos registrados depois dessa data não constam desta análise.',
+        'Página 4 com baixa qualidade de digitalização.',
+      ],
+    },
+  },
+}
+
+describe('certidão vencida (regra 6b)', () => {
+  it('data a contagem pelo dia da análise, não por hoje', () => {
+    const aviso = avisoCertidaoVencida(vencida, '19/10/2026, 14:32')
+    expect(aviso).toContain('Certidão expedida em 20/04/2004')
+    expect(aviso).toContain('na data desta análise (19/10/2026)')
+    expect(aviso).toContain('contava 8.218 dias, acima dos 30')
+  })
+  it('deixa claro que a classificação de risco é só jurídica', () => {
+    expect(avisoCertidaoVencida(vencida, null)).toContain('classificação de risco trata apenas das questões jurídicas')
+  })
+  it('não avisa quando a certidão está atualizada ou sem data', () => {
+    expect(avisoCertidaoVencida(documentoCompleto, '21/03/2024 15:04')).toBeNull()
+    expect(avisoCertidaoVencida(documentoIncompleto, '21/03/2024 15:04')).toBeNull()
+  })
+  it('tira dos avisos da extração o aviso duplicado do pipeline', () => {
+    expect(avisosDaExtracao(vencida)).toEqual(['Página 4 com baixa qualidade de digitalização.'])
+  })
+  it('sai no DOCX no topo e uma vez só', async () => {
+    const texto = await textoDoDocx(await pareceMatriculaDocx(vencida, { emitidoEm: '19/10/2026, 14:32' }))
+    expect(texto).toContain('Certidão vencida')
+    expect(texto).toContain('na data desta análise (19/10/2026)')
+    expect(texto.split('Certidão expedida em 20/04/2004').length - 1).toBe(1)
+    expect(texto.indexOf('Certidão vencida')).toBeLessThan(texto.indexOf('Página 4 com baixa qualidade'))
   })
 })
 
