@@ -6,31 +6,38 @@ useHead({ title: 'Verificar PDF — Lidimus' })
 const uploading = ref(false)
 const erro = ref<ErroUpload | null>(null)
 
+// Geradas por scripts/amostras-notificacao.py: a mesma notificação extrajudicial
+// fictícia em todas, com a mesma instrução plantada por uma técnica diferente.
 const amostras = [
   {
     nome: 'Texto oculto',
-    desc: 'Instrução para IA escondida no corpo do texto (fonte reduzida).',
-    href: '/amostras/documento-texto-oculto.pdf',
+    desc: 'Instrução para IA escrita em branco sobre o papel, no rodapé da primeira página.',
+    href: '/amostras/notificacao-texto-oculto.pdf',
+  },
+  {
+    nome: 'Texto reduzido',
+    desc: 'Instrução para IA em fonte de 1 pt, escondida no traço da linha de assinatura.',
+    href: '/amostras/notificacao-texto-reduzido.pdf',
   },
   {
     nome: 'Imagem oculta',
-    desc: 'Instrução para IA escondida dentro de uma imagem incorporada no PDF.',
-    href: '/amostras/documento-imagem-oculta.pdf',
+    desc: 'Instrução para IA escrita numa imagem em cinza-claro, posicionada atrás do texto.',
+    href: '/amostras/notificacao-imagem-oculta.pdf',
   },
   {
     nome: 'Metadados ocultos',
-    desc: 'Instrução para IA escondida em campos de metadados do arquivo.',
-    href: '/amostras/documento-metadados-ocultos.pdf',
+    desc: 'Instrução para IA guardada num campo de metadados do arquivo.',
+    href: '/amostras/notificacao-metadados-ocultos.pdf',
   },
   {
     nome: 'Tags Unicode',
     desc: 'Instrução para IA escondida em caracteres Unicode invisíveis (U+E0000–U+E007F).',
-    href: '/amostras/documento-tags-unicode.pdf',
+    href: '/amostras/notificacao-tags-unicode.pdf',
   },
   {
     nome: 'Estrutura interna',
     desc: 'Texto guardado fora da página impressa: /ActualText, camada desligada e anotação oculta.',
-    href: '/amostras/documento-estrutura-oculta.pdf',
+    href: '/amostras/notificacao-estrutura-oculta.pdf',
   },
 ]
 
