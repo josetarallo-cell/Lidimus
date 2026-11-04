@@ -193,10 +193,22 @@ function parseXmp(raw: string): XmpPdf | null {
   return {
     createDate: createDateRaw ? isoOuNull(createDateRaw) : null,
     modifyDate: modifyDateRaw ? isoOuNull(modifyDateRaw) : null,
-    creatorTool: extractXmpField(bloco, 'xmp:CreatorTool'),
-    documentId: extractXmpField(bloco, 'xmpMM:DocumentID'),
-    instanceId: extractXmpField(bloco, 'xmpMM:InstanceID'),
+    creatorTool: textoLimpo(extractXmpField(bloco, 'xmp:CreatorTool')),
+    documentId: textoLimpo(extractXmpField(bloco, 'xmpMM:DocumentID')),
+    instanceId: textoLimpo(extractXmpField(bloco, 'xmpMM:InstanceID')),
   }
+}
+
+/**
+ * Texto vindo do PDF, sem caracteres de controle C0 (fica \t \n \r). Tudo que
+ * sai daqui vai para `inputMeta` (jsonb) — e um único `\u0000` derruba o
+ * INSERT do job inteiro.
+ */
+function textoLimpo(s: string | null | undefined): string | null {
+  if (s == null) return null
+  // eslint-disable-next-line no-control-regex
+  const limpo = s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').trim()
+  return limpo || null
 }
 
 function isoOuNull(valor: string): string | null {
@@ -387,18 +399,6 @@ export function analisarPdf(buffer: Buffer, opcoes: OpcoesAnalisarPdf = {}): Per
   const versaoIdx = raw.indexOf('%PDF-')
   const versaoHeader = versaoIdx >= 0 ? raw.slice(versaoIdx + 5, versaoIdx + 8).trim() : null
 
-  const infoRaw = parseInfoDict(findInfoBlock(raw))
-  const info: InfoPdf = {
-    creationDate: parsePdfDate(infoRaw.CreationDate),
-    modDate: parsePdfDate(infoRaw.ModDate),
-    producer: infoRaw.Producer ?? null,
-    creator: infoRaw.Creator ?? null,
-    author: infoRaw.Author ?? null,
-    title: infoRaw.Title ?? null,
-  }
-
-  const xmp = parseXmp(raw)
-
   const contagens: ContagensPdf = {
     eof: (raw.match(/%%EOF/g) ?? []).length,
     startxref: (raw.match(/startxref/g) ?? []).length,
@@ -410,6 +410,25 @@ export function analisarPdf(buffer: Buffer, opcoes: OpcoesAnalisarPdf = {}): Per
     subtypeImage: (raw.match(/\/Subtype\s*\/Image/g) ?? []).length,
     tipoFont: (raw.match(/\/Type\s*\/Font/g) ?? []).length,
   }
+
+  // Com `/Encrypt`, toda string do arquivo — inclusive as do `/Info` e o
+  // stream do XMP — é cifrada com a chave do documento (PDF 32000 §7.6). O que
+  // o parser leria ali é texto cifrado: não diz quem gerou o arquivo e ainda
+  // carrega bytes NUL, que o jsonb do Postgres recusa ("unsupported Unicode
+  // escape sequence") — o INSERT do job cai e o upload volta 500. Foi o que
+  // aconteceu com a "Matr. 133.770 do 1ºCRI.pdf" em 04/11/2026.
+  const criptografado = contagens.encrypt > 0
+  const infoRaw: Record<string, string> = criptografado ? {} : parseInfoDict(findInfoBlock(raw))
+  const info: InfoPdf = {
+    creationDate: parsePdfDate(infoRaw.CreationDate),
+    modDate: parsePdfDate(infoRaw.ModDate),
+    producer: textoLimpo(infoRaw.Producer),
+    creator: textoLimpo(infoRaw.Creator),
+    author: textoLimpo(infoRaw.Author),
+    title: textoLimpo(infoRaw.Title),
+  }
+
+  const xmp = criptografado ? null : parseXmp(raw)
 
   const truncado = contagens.eof === 0 || contagens.startxref === 0 || !raw.includes('trailer')
 

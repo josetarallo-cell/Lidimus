@@ -103,3 +103,32 @@ describe('analisarPdf — indícios isolados', () => {
     expect(codigos(analisarPdf(pdf))).toContain('data_futura')
   })
 })
+
+describe('analisarPdf — o resultado tem de caber em jsonb', () => {
+  // O jsonb do Postgres recusa `\u0000`; o INSERT do job cai inteiro.
+  const semNul = (p: ReturnType<typeof analisarPdf>) => expect(JSON.stringify(p)).not.toContain('\\u0000')
+
+  it('PDF criptografado: o /Info é texto cifrado e não é lido', () => {
+    // Reprodução da "Matr. 133.770 do 1ºCRI.pdf": Producer cifrado com NUL no meio.
+    const pdf = Buffer.from(
+      '%PDF-1.7\n/Type /Page\n1 0 obj<</Producer <B0DC3CDFFD0B1AC8E4BDE900B520> >>endobj\n' +
+        'trailer<</Info 1 0 R /Encrypt 5 0 R>>\nstartxref\n200\n%%EOF',
+      'latin1',
+    )
+    const p = analisarPdf(pdf)
+    expect(p.contagens.encrypt).toBe(1)
+    expect(p.info.producer).toBeNull()
+    semNul(p)
+  })
+
+  it('PDF aberto com NUL num campo do /Info: o caractere sai, o resto fica', () => {
+    const pdf = Buffer.from(
+      '%PDF-1.4\n/Type /Page\n1 0 obj<</Producer <4C696400646976> >>endobj\n' +
+        'trailer<</Info 1 0 R>>\nstartxref\n200\n%%EOF',
+      'latin1',
+    )
+    const p = analisarPdf(pdf)
+    expect(p.info.producer).toBe('Liddiv')
+    semNul(p)
+  })
+})
