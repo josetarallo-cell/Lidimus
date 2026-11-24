@@ -273,21 +273,21 @@ describe('valorDoAto (regra 4)', () => {
 })
 
 describe('nome do arquivo', () => {
-  it('usa o número da matrícula', () => {
-    expect(nomeDoParecer(documentoCompleto)).toBe('relatorio-matricula-12.345')
-    expect(nomeDoArquivoParecer(documentoCompleto)).toBe('relatorio-matricula-12.345.docx')
+  it('usa o número da matrícula sem a pontuação — o mesmo nome do PDF', () => {
+    expect(nomeDoParecer(documentoCompleto)).toBe('Lidimus - matricula 12345')
+    expect(nomeDoArquivoParecer(documentoCompleto)).toBe('Lidimus - matricula 12345.docx')
   })
-  it('cai para o id do job quando não há número', () => {
-    expect(nomeDoParecer({}, 'abcdef01-2345-6789')).toBe('relatorio-abcdef01')
+  it('sem número, cai na data e hora da análise em dígitos (fuso de Brasília)', () => {
+    expect(nomeDoArquivoParecer({}, '2026-11-23T17:05:00Z')).toBe('Lidimus - matricula 202611231405.docx')
   })
   it('não deixa acento nem barra escaparem para o nome do arquivo', () => {
     const nome = nomeDoParecer({ cabecalho: { numero_matricula: 'Matrícula 1/2 nº 9' } })
-    expect(nome).toBe('relatorio-matricula-matricula-1-2-n-9')
-    expect(nome).not.toMatch(/[^\w.-]/)
+    expect(nome).toBe('Lidimus - matricula Matrcula12n9')
+    expect(nome).not.toMatch(/[^\w -]/)
   })
-  it('data o arquivo do lote', () => {
-    expect(nomeDoArquivoLote('03/08/2026 10:00')).toBe('lote-matriculas-2026-08-03.docx')
-    expect(nomeDoArquivoLote(null)).toBe('lote-matriculas.docx')
+  it('data o arquivo do lote pelo envio', () => {
+    expect(nomeDoArquivoLote('2026-08-03T13:00:00Z')).toBe('Lidimus - lote 202608031000.docx')
+    expect(nomeDoArquivoLote(null)).toMatch(/^Lidimus - lote \d{12}\.docx$/)
   })
 })
 

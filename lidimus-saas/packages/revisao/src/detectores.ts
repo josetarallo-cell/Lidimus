@@ -101,6 +101,40 @@ export function cnpjValido(bruto: string): boolean {
 const RE_CPF = /\b\d{3}\.\d{3}\.\d{3}-\d{2}\b/g
 const RE_CNPJ = /\b\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}\b/g
 
+/** Os dois dígitos verificadores que a base pede: "51537001000121" → "00". */
+export function dvEsperado(tipo: 'CPF' | 'CNPJ', bruto: string): string {
+  const d = bruto.replace(/\D/g, '')
+  const [pesos1, pesos2] =
+    tipo === 'CPF'
+      ? [[10, 9, 8, 7, 6, 5, 4, 3, 2], [11, 10, 9, 8, 7, 6, 5, 4, 3, 2]]
+      : [[5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2], [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]]
+  const base = d.slice(0, pesos1.length)
+  const dv1 = dvPorPesos(base, pesos1)
+  const dv2 = dvPorPesos(base + dv1, pesos2)
+  return `${dv1}${dv2}`
+}
+
+// Por que a ajuda diz a conta em vez de só "inválido" (23/11/2026). O C.G.C.
+// "nº.51.537.001/0001-21" foi apontado em seis envios da mesma matrícula, e a
+// correção que o usuário fazia era tirar o ponto do "nº." — que não muda nada:
+// a conta só olha os dígitos, e a pontuação em volta nunca entrou nela. O que
+// não fecha é o número (a base pede -00). Sem saber disso, o usuário não tem
+// como distinguir "o OCR leu errado" de "o cartório escreveu assim".
+//
+// A frase também manda NÃO trocar o final para fechar a conta: em
+// "567.630.968-87" o erro estava no primeiro dígito (era 667), e reescrever o
+// DV teria fabricado um CPF válido de outra pessoa.
+function ajudaDoDv(tipo: 'CPF' | 'CNPJ', lido: string): string {
+  const esperado = dvEsperado(tipo, lido)
+  const final = lido.replace(/\D/g, '').slice(-2)
+  return (
+    `Pela conta da Receita, este ${tipo} terminaria em -${esperado}, e o texto lido diz -${final}. ` +
+    'O erro pode estar em qualquer dígito: corrija só o que a imagem mostrar diferente, sem trocar ' +
+    'o final só para fechar a conta. A pontuação em volta (o ponto de "nº.") não entra no cálculo. ' +
+    'Se a imagem mostra exatamente este número, foi assim que o documento o escreveu — deixe como está.'
+  )
+}
+
 export function detectarDocumentos(texto: string): Suspeita[] {
   const achados: Suspeita[] = []
 
@@ -114,6 +148,7 @@ export function detectarDocumentos(texto: string): Suspeita[] {
       achados.push({
         motivo: 'cpf_cnpj',
         rotulo: `${tipo} com dígito verificador inválido`,
+        ajuda: ajudaDoDv(tipo, m[0]),
         inicio: m.index!,
         fim: m.index! + m[0].length,
         peso: PESOS.cpf_cnpj,
@@ -682,6 +717,41 @@ function analisarNumero(bruto: string): LeituraDeNumero {
   return { usado, problema: null }
 }
 
+/**
+ * A pontuação brasileira que este número provavelmente tinha, quando o erro é
+ * o mais comum de todos: a vírgula decimal lida como ponto.
+ *
+ * Em português o ponto só separa grupos de TRÊS dígitos. Um ponto seguido de
+ * 1, 2 ou 4 dígitos no fim do número não pode ser milhar — é a vírgula que o
+ * Document AI leu como ponto ("1.078.67" → "1.078,67", "R$ 1.47" → "R$ 1,47").
+ * Dos catorze achados de pontuação no banco em 23/11/2026, treze eram isso, e
+ * os treze foram corrigidos à mão exatamente assim.
+ *
+ * Só troca pontuação, nunca dígito, e só propõe o que passa na régua do
+ * formato brasileiro. "1.035" (mil e trinta e cinco) não recebe sugestão: três
+ * dígitos depois do ponto é milhar legítimo.
+ */
+export function pontuacaoBrasileira(usado: string): string | null {
+  if (!/^\d[\d.,]*\d$/.test(usado)) return null
+  let sugestao: string
+  const ultimaVirgula = usado.lastIndexOf(',')
+  if (ultimaVirgula >= 0) {
+    // "17,525.225,23": a última vírgula é a decimal; antes dela, tudo é milhar.
+    sugestao = usado.slice(0, ultimaVirgula).replace(/,/g, '.') + usado.slice(ultimaVirgula)
+  } else {
+    const ultimoPonto = usado.lastIndexOf('.')
+    if (ultimoPonto < 0) return null
+    const cauda = usado.slice(ultimoPonto + 1)
+    if (cauda.length === 3) return null
+    sugestao = `${usado.slice(0, ultimoPonto)},${cauda}`
+  }
+  return sugestao !== usado && RE_NUMERO_BR.test(sugestao) ? sugestao : null
+}
+
+const AJUDA_VIRGULA =
+  'Em português a vírgula separa os decimais, e a leitura costuma trocá-la por ponto. O campo ' +
+  'já vem com a vírgula no lugar.'
+
 export function detectarValores(texto: string): Suspeita[] {
   const achados: Suspeita[] = []
 
@@ -693,12 +763,14 @@ export function detectarValores(texto: string): Suspeita[] {
       const { usado, problema } = analisarNumero(m[1])
       if (!problema) continue
       const desloc = m[0].indexOf(m[1])
+      const virgula = problema.peso === PESOS.numero_malformado ? pontuacaoBrasileira(usado) : null
       achados.push({
         motivo: 'valor',
-        rotulo: `${problema.rotulo} (${tipo})`,
+        rotulo: virgula ? `Vírgula decimal lida como ponto (${tipo})` : `${problema.rotulo} (${tipo})`,
         inicio: m.index! + desloc,
         fim: m.index! + desloc + usado.length,
         peso: problema.peso,
+        ...(virgula ? { ajuda: AJUDA_VIRGULA, sugestaoDoTrecho: virgula } : {}),
       })
     }
   }

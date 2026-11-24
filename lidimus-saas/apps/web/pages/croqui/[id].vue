@@ -200,8 +200,10 @@ function baixarKml() {
   URL.revokeObjectURL(url)
 }
 
+// "Lidimus - croqui 43622.pdf"; sem número lido, a data e hora do croqui em
+// dígitos — ver utils/nomeArquivoPdf.ts
 function exportarPdf() {
-  window.print()
+  imprimirComo(nomePdfCroqui(numeroMatricula.value, job.value?.completedAt as string | undefined))
 }
 </script>
 

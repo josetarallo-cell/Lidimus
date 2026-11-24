@@ -44,7 +44,7 @@ const resumo = computed(() => {
 
 // Um arquivo só com todos os relatórios do envio: capa, índice e um relatório por
 // página. Quem abre um lote de dez matrículas quer o dossiê, não dez downloads.
-const { gerando: gerandoDocx, erro: erroDocx, exportar } = useExportarDocx('lote-matriculas.docx')
+const { gerando: gerandoDocx, erro: erroDocx, exportar } = useExportarDocx('Lidimus - lote.docx')
 const exportarDocx = () => exportar(`/api/matriculas/lote/${loteId.value}/docx`)
 
 // Recurso do Profissional para cima — esconder o botão evita oferecer o que

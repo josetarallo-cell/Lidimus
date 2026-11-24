@@ -45,5 +45,5 @@ export default defineEventHandler(async (event) => {
     autenticidade: (job.stageData as Record<string, any> | null)?.autenticidade?.resultado ?? null,
   })
 
-  return enviarDocx(event, buffer, nomeDoArquivoParecer(documento, job.id))
+  return enviarDocx(event, buffer, nomeDoArquivoParecer(documento, job.completedAt))
 })

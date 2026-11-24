@@ -186,8 +186,14 @@ export function levantarCandidatos(
     if (!ancora) continue
 
     ocupados.push({ inicio, fim })
+    const { sugestaoDoTrecho, ...suspeita } = s
+    const sugestao =
+      sugestaoDoTrecho !== undefined && inicio <= s.inicio && s.fim <= fim
+        ? texto.slice(inicio, s.inicio) + sugestaoDoTrecho + texto.slice(s.fim, fim)
+        : s.sugestao
     const candidato: Candidato = {
-      ...s,
+      ...suspeita,
+      ...(sugestao !== undefined ? { sugestao } : {}),
       id: `r${candidatos.length + 1}`,
       inicio,
       fim,

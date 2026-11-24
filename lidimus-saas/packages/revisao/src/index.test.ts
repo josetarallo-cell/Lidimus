@@ -34,6 +34,21 @@ describe('levantarCandidatos', () => {
     }
   })
 
+  // O número colado à unidade é um token só ("1.078.67m²"): o campo mostra o
+  // token inteiro, e a sugestão do detector (só o número) precisa ser encaixada
+  // nele — senão aceitar a sugestão apagaria o "m²".
+  it('sugestão de vírgula é encaixada no token inteiro e aplica limpo', () => {
+    const texto = 'com a área construída de 1.078.67m², estando a obra regular'
+    const tokens = tokenizar(texto, { comSeparador: true })
+    const [c] = levantarCandidatos(texto, tokens, { anoAtual: ANO })
+    expect(c.motivo).toBe('valor')
+    expect(c.textoLido).toBe('1.078.67m²')
+    expect(c.sugestao).toBe('1.078,67m²')
+    expect('sugestaoDoTrecho' in c).toBe(false)
+    const r = aplicarCorrecoes(texto, [c], [{ id: c.id, texto: c.sugestao! }])
+    expect(r.texto).toBe('com a área construída de 1.078,67m², estando a obra regular')
+  })
+
   it('o texto do campo é o que o recorte mostra', () => {
     const texto = 'penhora de R$ 1OO,00 averbada'
     const [c] = levantarCandidatos(texto, tokenizar(texto), { anoAtual: ANO })

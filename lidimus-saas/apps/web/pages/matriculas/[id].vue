@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import DOMPurify from 'isomorphic-dompurify'
-import { avisoCertidaoVencida, avisosDaExtracao, nivelRisco, riscoLabel } from '@lidimus/docx'
+import { areaDoImovel, avisoCertidaoVencida, avisosDaExtracao, nivelRisco, riscoLabel } from '@lidimus/docx'
 import type { NivelRisco } from '@lidimus/docx'
 
 const route = useRoute()
@@ -245,6 +245,12 @@ const certidaoAlerta = computed(() => {
 const avisoCertidao = computed(() => (doc.value ? avisoCertidaoVencida(doc.value, emitidoEm.value) : null))
 const avisosExtracao = computed(() => (doc.value ? avisosDaExtracao(doc.value) : []))
 
+// Formatada aqui a partir do valor bruto, e não lida do `area_total_display`
+// gravado pelo n8n, que estragava o milhar ("1.009,12" → "1,009,12 m²") — ver
+// packages/docx/src/numeros.ts. Mesma função do Word.
+const areaTotal = computed(() => areaDoImovel(doc.value?.imovel, 'total'))
+const areaConstruida = computed(() => areaDoImovel(doc.value?.imovel, 'construida'))
+
 const temConfrontantes = computed(() => {
   const c = doc.value?.imovel?.confrontantes
   return c && Object.values(c).some(Boolean)
@@ -261,16 +267,11 @@ function sanitizarSvg(svg: unknown): string {
     : ''
 }
 
-// O "Salvar como PDF" do navegador sugere o nome do arquivo a partir do título
-// da aba — sem isso, todo laudo baixado se chamava "Relatório técnico de
-// matrícula — Lidimus.pdf" e a pasta do cliente virava uma pilha de homônimos.
-// O título volta ao normal quando o diálogo fecha.
+// "Lidimus - matricula 43622.pdf" — ver utils/nomeArquivoPdf.ts
 function exportarPdf() {
-  const tituloOriginal = document.title
-  const numero = doc.value?.cabecalho?.numero_matricula
-  if (numero) document.title = `Relatorio tecnico - Matricula ${numero}`
-  window.addEventListener('afterprint', () => (document.title = tituloOriginal), { once: true })
-  window.print()
+  imprimirComo(
+    nomePdfMatricula(doc.value?.cabecalho?.numero_matricula, job.value?.completedAt as string | undefined),
+  )
 }
 
 // O PDF é papel: bom de arquivar, impossível de editar. O DOCX é a outra
@@ -473,13 +474,13 @@ async function gerarCroquiDaMatricula() {
         <h2 id="sec-imovel">Imóvel</h2>
         <p class="prosa">{{ doc.imovel.endereco ?? 'Endereço não identificado no documento.' }}</p>
         <dl class="meta-grid">
-          <div v-if="doc.imovel.area_total_display">
+          <div v-if="areaTotal">
             <dt>Área total</dt>
-            <dd>{{ doc.imovel.area_total_display }}</dd>
+            <dd>{{ areaTotal }}</dd>
           </div>
-          <div v-if="doc.imovel.area_construida_display">
+          <div v-if="areaConstruida">
             <dt>Área construída</dt>
-            <dd>{{ doc.imovel.area_construida_display }}</dd>
+            <dd>{{ areaConstruida }}</dd>
           </div>
           <div v-if="doc.imovel.testada">
             <dt>Testada</dt>

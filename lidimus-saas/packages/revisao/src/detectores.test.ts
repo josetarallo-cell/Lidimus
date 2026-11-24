@@ -8,6 +8,8 @@ import {
   detectarDocumentos,
   detectarHomoglifos,
   detectarValores,
+  dvEsperado,
+  pontuacaoBrasileira,
 } from './detectores.ts'
 import { tokenizar } from './fixtures.ts'
 
@@ -39,6 +41,26 @@ describe('detectarDocumentos', () => {
     // exigir a forma pontuada de CPF é o que mantém isto em zero falso positivo.
     expect(detectarDocumentos('CNM 145573.2.0002653-37')).toHaveLength(0)
     expect(detectarDocumentos('CEP: 18.120-000 Telefone (11) 4718-2141')).toHaveLength(0)
+  })
+
+  it('a ajuda diz o dígito que a conta pede, e que a pontuação não entra nela', () => {
+    // O C.G.C. real que motivou a ajuda: seis envios da mesma matrícula, e a
+    // correção feita era tirar o ponto de "nº." — que não muda a conta.
+    const texto = 'inscrita no C.G.C. sob nº.51.537.001/0001-21, com sede'
+    const [achado] = detectarDocumentos(texto)
+    expect(texto.slice(achado.inicio, achado.fim)).toBe('51.537.001/0001-21')
+    expect(achado.ajuda).toContain('terminaria em -00')
+    expect(achado.ajuda).toContain('diz -21')
+    expect(achado.ajuda).toContain('não entra no cálculo')
+  })
+
+  it('dvEsperado calcula os dois dígitos a partir da base', () => {
+    expect(dvEsperado('CPF', '529.982.247-26')).toBe('25')
+    expect(dvEsperado('CNPJ', '11.222.333/0001-82')).toBe('81')
+    expect(dvEsperado('CNPJ', '51.537.001/0001-21')).toBe('00')
+    // o caso em que o erro estava no corpo, não no DV: 567 era 667
+    expect(cpfValido('667.630.968-87')).toBe(true)
+    expect(dvEsperado('CPF', '567.630.968-87')).toBe('79')
   })
 })
 
@@ -307,6 +329,33 @@ describe('detectarValores', () => {
     const achados = detectarValores('área de 1.23,456 metros quadrados')
     expect(achados).toHaveLength(1)
     expect(achados[0].rotulo).toContain('Pontuação')
+  })
+
+  it('vírgula decimal lida como ponto vira sugestão com a vírgula no lugar', () => {
+    // casos reais do banco, todos corrigidos à mão exatamente assim
+    const texto = 'área construída de 1.078.67m², pelo valor de R$ 1.277.396.55 e custas de R$ 1.47 total'
+    const achados = detectarValores(texto)
+    expect(achados.map((a) => a.sugestaoDoTrecho)).toEqual(['1.277.396,55', '1,47', '1.078,67'])
+    for (const a of achados) {
+      expect(a.rotulo).toContain('Vírgula decimal lida como ponto')
+      expect(a.ajuda).toContain('vírgula')
+    }
+  })
+
+  it('pontuacaoBrasileira só troca pontuação e respeita o milhar legítimo', () => {
+    expect(pontuacaoBrasileira('5.553.70')).toBe('5.553,70')
+    expect(pontuacaoBrasileira('17,525.225,23')).toBe('17.525.225,23')
+    expect(pontuacaoBrasileira('110.8605')).toBe('110,8605')
+    // três dígitos depois do ponto é milhar: nada a sugerir
+    expect(pontuacaoBrasileira('1.035')).toBeNull()
+    // pontuação sem conserto óbvio fica sem sugestão
+    expect(pontuacaoBrasileira('1.23,456')).toBeNull()
+  })
+
+  it('pontuação inconsistente sem conserto óbvio continua sem sugestão', () => {
+    const [achado] = detectarValores('área de 1.23,456 metros quadrados')
+    expect(achado.sugestaoDoTrecho).toBeUndefined()
+    expect(achado.ajuda).toBeUndefined()
   })
 })
 

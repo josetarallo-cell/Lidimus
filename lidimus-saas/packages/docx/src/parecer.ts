@@ -10,6 +10,8 @@ import { AlignmentType, BorderStyle, ExternalHyperlink, HeadingLevel, ImageRun, 
 import type { Autenticidade, Classificacao } from '@lidimus/autenticidade'
 import { E, FILETE, TINTA_SUAVE, espaco } from './estilos.ts'
 import { htmlParaParagrafos } from './html.ts'
+import { nomeLidimus } from './nomeArquivo.ts'
+import { areaDoImovel } from './numeros.ts'
 import { riscoLabel } from './risco.ts'
 import { p, tabelaCabecalhada, tabelaDados } from './tabelas.ts'
 
@@ -103,19 +105,12 @@ export function matriculaIncompleta(doc: Documento): boolean {
   return doc?.cabecalho?.matricula_incompleta === true
 }
 
-/** Nome de arquivo sugerido, sem extensão. */
-export function nomeDoParecer(doc: Documento, jobId?: string): string {
-  const numero = texto(doc?.cabecalho?.numero_matricula)
-  const slug = numero
-    ? numero
-        .normalize('NFD')
-        .replace(/[̀-ͯ]/g, '')
-        .replace(/[^\w.-]+/g, '-')
-        .replace(/^-+|-+$/g, '')
-        .toLowerCase()
-    : ''
-  if (slug) return `relatorio-matricula-${slug}`
-  return `relatorio-${(jobId ?? '').slice(0, 8) || 'matricula'}`
+/**
+ * Nome de arquivo sugerido, sem extensão: "Lidimus - matricula 43622" — o mesmo
+ * nome do PDF que a tela imprime. Sem número, a data e hora da análise em dígitos.
+ */
+export function nomeDoParecer(doc: Documento, quando?: Date | string | null): string {
+  return nomeLidimus('matricula', doc?.cabecalho?.numero_matricula, quando)
 }
 
 // ── Peças de montagem ────────────────────────────────────────────────────────
@@ -298,10 +293,10 @@ function secaoImovel(doc: Documento): (Paragraph | Table)[] {
   saida.push(p(texto(imovel.endereco) ?? 'Endereço não identificado no documento.'))
 
   const dados: [string, string][] = []
-  if (texto(imovel.area_total_display)) dados.push(['Área total', String(imovel.area_total_display)])
-  if (texto(imovel.area_construida_display)) {
-    dados.push(['Área construída', String(imovel.area_construida_display)])
-  }
+  const areaTotal = areaDoImovel(imovel, 'total')
+  const areaConstruida = areaDoImovel(imovel, 'construida')
+  if (areaTotal) dados.push(['Área total', areaTotal])
+  if (areaConstruida) dados.push(['Área construída', areaConstruida])
   if (texto(imovel.testada)) dados.push(['Testada', String(imovel.testada)])
   dados.push(['Ônus ativos', texto(imovel.tem_onus_display) ?? NADA])
 

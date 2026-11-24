@@ -259,6 +259,9 @@ Antes de interpretar qualquer número, aplicar mentalmente as correções:
 | `nº.` ou `N2.` (nº com ponto ou lido como N2) | número ordinal, ignorar |
 | `m2` sem espaço após número | metros quadrados (área), NÃO metros lineares |
 | Vírgula decimal (`5,10m`) | valor = 5.10 |
+| Vírgula decimal lida como ponto (`1.078.67m²`, `34.50m`) | valor = 1078.67 / 34.50 |
+
+**Decimais em português.** Na matrícula a vírgula separa os decimais e o ponto separa o milhar (`1.078,67 m²` = mil e setenta e oito metros quadrados e 67 centésimos). O OCR costuma ler a vírgula datilografada como ponto. A regra para desfazer isso: o ponto só separa grupos de **três** dígitos. Ponto seguido de 1, 2 ou 4 dígitos no fim do número **não é milhar**, é a vírgula decimal lida errado (`1.078.67` → 1078.67; `12.5m` → 12.5). Ponto seguido de exatamente três dígitos é ambíguo (`15.542.323` pode ser `15.542,323`): decida pela coerência com as demais medidas e com a área descrita, e registre a dúvida em `observacoes`. Isso vale só para ler o texto. No JSON de saída os números continuam com ponto decimal, porque é o formato que o código lê.
 
 Ângulos válidos: graus 0-360, minutos 0-59, segundos 0-59. Se minutos ou segundos ≥ 60, o valor é artefato de OCR — corrija se a correção for óbvia; senão descarte o ângulo e alerte em `observacoes`.
 

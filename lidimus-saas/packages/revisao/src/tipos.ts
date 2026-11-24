@@ -79,6 +79,16 @@ export type Suspeita = {
    */
   sugestao?: string
   /**
+   * Sugestão que vale só para o trecho exato do detector (`inicio`..`fim`),
+   * antes da expansão até a borda do token.
+   *
+   * O número lido errado costuma vir colado à unidade no mesmo token
+   * ("1.078.67m²"), e o campo da tela mostra o token inteiro. O detector só
+   * sabe consertar o número; quem monta o candidato encaixa a troca no texto
+   * expandido e a entrega como `sugestao`. Não vai para o candidato.
+   */
+  sugestaoDoTrecho?: string
+  /**
    * O recorte precisa da largura da linha inteira, sem caber na coluna.
    *
    * Uma faixa de 2480 px reduzida a ~700 px pela folha de estilo deixa o texto

@@ -605,7 +605,7 @@ async function copiar(e: MouseEvent, chave: string) {
             <tbody>
               <tr><td><code>area_total_m2</code></td><td>Área total, em texto com vírgula decimal: <code>"15712,00"</code>.</td></tr>
               <tr><td><code>area_construida_m2</code></td><td>Área construída, ou <code>null</code> em terreno.</td></tr>
-              <tr><td><code>area_total_display</code></td><td>O mesmo já formatado para exibir: <code>"15712,00 m²"</code>.</td></tr>
+              <tr><td><code>area_total_display</code></td><td>O mesmo já formatado para exibir, com ponto no milhar e vírgula no decimal: <code>"15.712,00 m²"</code>. Área em hectare sai <code>"110,8605 ha"</code>.</td></tr>
               <tr><td><code>endereco_curto</code></td><td>Endereço normalizado: <code>"Avenida Robert Kennedy, 2447, Capela do Socorro, São Paulo - SP"</code>.</td></tr>
               <tr><td><code>lat</code> / <code>lng</code></td><td>Coordenadas, quando <code>geocodificar</code> está ligado. <code>null</code> se o endereço não foi localizado.</td></tr>
               <tr><td><code>confrontantes</code></td><td>Objeto com <code>norte</code>, <code>sul</code>, <code>leste</code> e <code>oeste</code>; cada um texto ou <code>null</code>. Só vem preenchido quando a matrícula <strong>escreve o rumo cardeal</strong>.</td></tr>

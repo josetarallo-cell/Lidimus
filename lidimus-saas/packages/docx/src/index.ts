@@ -20,6 +20,7 @@ import {
   AlignmentType,
 } from 'docx'
 import { E, MARGEM_PAGINA, TINTA_SUAVE, estilos, numeracao, pt } from './estilos.ts'
+import { nomeLidimus } from './nomeArquivo.ts'
 import { corpoDoParecer, matriculaIncompleta, nomeDoParecer } from './parecer.ts'
 import type { Documento, MetaParecer } from './parecer.ts'
 import { riscoLabel } from './risco.ts'
@@ -38,6 +39,9 @@ export {
   valorDoAto,
 } from './parecer.ts'
 export { htmlParaBlocos, htmlParaParagrafos, htmlParaTexto } from './html.ts'
+export { areaDoImovel, formatarArea, numeroBr } from './numeros.ts'
+export { carimboNumerico, nomeLidimus } from './nomeArquivo.ts'
+export type { TipoArquivo } from './nomeArquivo.ts'
 
 const MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 export const DOCX_MIME = MIME
@@ -193,12 +197,15 @@ function indiceDoLote(itens: ItemDoLote[]): (Paragraph | Table)[] {
   return [tabelaIndice(linhas)]
 }
 
-export function nomeDoArquivoParecer(doc: Documento, jobId?: string): string {
-  return `${nomeDoParecer(doc, jobId)}.docx`
+/** "Lidimus - matricula 43622.docx"; `quando` é a conclusão da análise, para quando não há número. */
+export function nomeDoArquivoParecer(doc: Documento, quando?: Date | string | null): string {
+  return `${nomeDoParecer(doc, quando)}.docx`
 }
 
-export function nomeDoArquivoLote(enviadoEm?: string | null): string {
-  const data = (enviadoEm ?? '').match(/(\d{2})\/(\d{2})\/(\d{4})/)
-  const sufixo = data ? `-${data[3]}-${data[2]}-${data[1]}` : ''
-  return `lote-matriculas${sufixo}.docx`
+/**
+ * "Lidimus - lote 202608031000.docx": o lote não tem número de matrícula, então
+ * leva sempre a data e hora do envio em dígitos.
+ */
+export function nomeDoArquivoLote(enviadoEm?: Date | string | null): string {
+  return `${nomeLidimus('lote', null, enviadoEm)}.docx`
 }

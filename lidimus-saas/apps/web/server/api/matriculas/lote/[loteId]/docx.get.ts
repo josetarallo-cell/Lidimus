@@ -50,5 +50,5 @@ export default defineEventHandler(async (event) => {
     { loteId: loteId.data, enviadoEm },
   )
 
-  return enviarDocx(event, buffer, nomeDoArquivoLote(enviadoEm))
+  return enviarDocx(event, buffer, nomeDoArquivoLote(jobsDoLote[0]?.createdAt))
 })

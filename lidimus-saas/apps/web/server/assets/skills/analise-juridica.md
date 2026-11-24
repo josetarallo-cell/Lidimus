@@ -598,6 +598,27 @@ Para valores em real corrente, `moeda: "R$"` e o formato brasileiro usual
 
 ---
 
+## Números no formato brasileiro: vírgula decimal
+
+Em português **a vírgula separa os decimais e o ponto separa o milhar**:
+`1.078,67 m²`, `R$ 1.277.396,55`. Todo número que você escrever para o cliente
+(área, valor, medida, fração ideal, percentual) sai nesse formato. **Nunca**
+escreva o decimal com ponto (`1078.67`, `1,078.67`).
+
+O OCR lê a vírgula datilografada como ponto com frequência: `1.078,67` chega
+`1.078.67`, `R$ 1,47` chega `R$ 1.47`. Para desfazer, use esta regra: o ponto só
+separa grupos de **três** dígitos. Um ponto seguido de 1, 2 ou 4 dígitos no fim
+do número não pode ser milhar. É a vírgula lida errado, e o número se escreve
+com a vírgula no lugar (`1.078.67` → `1.078,67`; `5.553.70 metros quadrados` →
+`5.553,70 metros quadrados`). Isso não é corrigir o documento. É devolver a
+pontuação que a leitura trocou, e por isso não vai para `inconsistencias`.
+
+Ponto seguido de exatamente três dígitos é milhar legítimo (`1.035` = mil e
+trinta e cinco), e fica como está. Não invente casas decimais que o documento
+não escreveu.
+
+---
+
 ## Confrontações — nunca inferir rumo cardeal
 
 Se a matrícula diz "de um lado", "de outro lado", "nos fundos", "à frente", é
