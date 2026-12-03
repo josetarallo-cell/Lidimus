@@ -62,3 +62,24 @@ If Not agenteResponde(4000) Then
     If Not logTravado Then sh.Run "wscript.exe """ & agente & """", 0, False
   End If
 End If
+
+' Túnel SSH reverso para a VPS (scripts/tunel-vps.mjs): com a produção lá, é por
+' ele que o n8n da VPS alcança este agente e o sandbox. Cair o túnel tem o mesmo
+' efeito de cair o agente — o deploy das 5h não acontece —, então o vigia cuida
+' dos dois. A porta 8098 é o status do túnel e também a trava de instância
+' única: se ela responde, há um supervisor vivo (que religa o ssh sozinho). Com
+' o túnel desligado na configuração o Node sai na hora, e chamar é inofensivo.
+Function tunelResponde()
+  tunelResponde = False
+  On Error Resume Next
+  Set httpTunel = CreateObject("MSXML2.ServerXMLHTTP.6.0")
+  httpTunel.setTimeouts 2000, 2000, 5000, 5000
+  httpTunel.open "GET", "http://127.0.0.1:8098/status", False
+  httpTunel.send
+  estadoTunel = 0
+  estadoTunel = httpTunel.status
+  If Err.Number = 0 And estadoTunel > 0 Then tunelResponde = True
+  Err.Clear
+End Function
+
+If Not tunelResponde() Then sh.Run "wscript.exe """ & pastaScripts & "\tunel-vps-oculto.vbs""", 0, False

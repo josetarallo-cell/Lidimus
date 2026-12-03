@@ -1,3 +1,7 @@
+# OBSOLETO (dez/2026): substituído por deploy/vps/ na raiz do repositório
+# (Caddy + Postgres + Redis + web + worker + n8n + Evolution). Nem mapeava
+# NUXT_PUBLIC_BASE_URL. Mantido só como referência; não use para subir nada.
+
 services:
   postgres:
     image: postgres:16-alpine

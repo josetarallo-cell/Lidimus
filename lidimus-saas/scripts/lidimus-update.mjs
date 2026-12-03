@@ -25,17 +25,21 @@
 //    a classe "passou no ensaio e falhou no build de produção". Sem selo de
 //    ensaio (máquina desligada de madrugada, por exemplo) ele builda como antes.
 
+import { createHash } from 'node:crypto'
 import { mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync, unlinkSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import {
   buscarComRepeticao, carimbo, compararArvores, conferirRamoDeProducao, executar, exigirValor, git,
-  hashArvore, lerEnvAgenteBruto, lerMarcador, montarLinkAprovacao, raizSaas,
+  hashArvore, lerEnvAgenteBruto, lerMarcador, montarLinkAprovacao, raizRepo, raizSaas,
   resumoPendencia, CAMINHO_MARCADOR,
 } from './lidimus-update-comum.mjs'
 import {
-  escolherAlvo, lerSelo,
+  destinoProducao, escolherAlvo, lerSelo,
   CAMINHO_PUBLICACAO_PENDENTE, CAMINHO_SELO_ENSAIO, CAMINHO_SELO_REPROVADO,
 } from './lidimus-alvos.mjs'
+import {
+  aspas, buscarRemoto, copiarDaVps, dockerRemoto, enviarImagem, espacoLivreRemotoGb, executarRemoto,
+} from './lidimus-remoto.mjs'
 
 const ehDryRun = process.argv.includes('--dry-run')
 // O ensaio "geral" roda sobre a árvore de trabalho real com os Dockerfiles
@@ -74,6 +78,9 @@ const relatorio = {
   iniciadoEm: new Date().toISOString(),
   concluidoEm: null,
   alvo: alvo.nome,
+  // Onde a produção mora neste run: `local` (docker-compose.yml desta máquina)
+  // ou `vps` — ver LIDIMUS_PRODUCAO_DESTINO em lidimus-alvos.mjs.
+  destino: alvo.remoto ? `vps (${alvo.remoto.host}:${alvo.remoto.dir})` : 'local',
   dryRun: ehDryRun,
   resultado: 'em-andamento',
   fase: null,
@@ -89,7 +96,10 @@ const relatorio = {
   // ninguém tinha checado.
   n8n: { verificado: false, divergentes: [], erros: [] },
   migrations: { verificado: false, pendentes: [], aplicadas: false, bloqueadas: false, contagemAntes: null },
-  deploy: { imagensBackup: [], dump: null, downtimeSegundos: null, origemDaImagem: null },
+  deploy: { imagensBackup: [], dump: null, dumpLocal: null, downtimeSegundos: null, origemDaImagem: null, envio: [] },
+  // Só na VPS: o compose e o Caddyfile versionados em deploy/vps/ batem com os
+  // que estão no ar? Divergência é aviso, não bloqueio — ver conferirConfiguracaoDaVps.
+  configuracao: { verificado: false, divergentes: [] },
   smoke: [],
   disco: { livreGbAntes: null, livreGbDepois: null },
   github: { commit: null, empurrado: false, conferido: false, pendencia: null },
@@ -139,8 +149,25 @@ function abortar(fase, motivo) {
   encerrar('abortado', motivo)
 }
 
+// O Docker do ALVO: o desta máquina, ou o da VPS por SSH. Todo o roteiro passa
+// por aqui, e é isso que permite o mesmo código promover para os dois lugares.
 async function docker(args, opcoes = {}) {
+  if (alvo.remoto) return dockerRemoto(alvo.remoto.host, alvo.remoto.dir, args, opcoes)
   return executar('docker', args, { cwd: alvo.cwd, ...opcoes })
+}
+
+// O Docker DESTA máquina, mesmo com a produção na VPS: é aqui que as imagens
+// são construídas (o nuxt build não cabe na VPS) e onde mora o selo do ensaio.
+async function dockerLocal(args, opcoes = {}) {
+  return executar('docker', args, { cwd: raizSaas, ...opcoes })
+}
+
+// GET no web do alvo. Na VPS ele só escuta em 127.0.0.1:3000 de lá, então a
+// requisição sai de dentro da VPS (com o laço de tentativas rodando lá).
+async function buscarWeb(caminho, opcoes) {
+  return alvo.remoto
+    ? buscarRemoto(alvo.remoto.host, `${alvo.urlWeb}${caminho}`, opcoes)
+    : buscarComRepeticao(`${alvo.urlWeb}${caminho}`, opcoes)
 }
 
 // Devolve { ok, valor } ou { ok: false, erro }.
@@ -164,6 +191,7 @@ async function consultarBanco(sql) {
 }
 
 async function espacoLivreGb() {
+  if (alvo.remoto) return espacoLivreRemotoGb(alvo.remoto.host)
   const r = await executar('powershell', ['-NoProfile', '-Command', '"(Get-PSDrive C).Free"'])
   const bytes = Number(r.saida)
   return Number.isFinite(bytes) ? bytes / 1024 ** 3 : null
@@ -275,9 +303,16 @@ async function preflight() {
   const livre = await espacoLivreGb()
   relatorio.disco.livreGbAntes = livre === null ? null : Number(livre.toFixed(1))
   if (livre !== null && livre < alvo.espacoMinimoGb) {
-    abortar('preflight', `disco com ${livre.toFixed(1)} GB livres (mínimo ${alvo.espacoMinimoGb} GB) — o build cresceria o disco virtual do Docker até derrubar o Postgres de produção`)
+    abortar('preflight', alvo.remoto
+      ? `disco da VPS com ${livre.toFixed(1)} GB livres (mínimo ${alvo.espacoMinimoGb} GB) — imagem nova + dump encheriam a partição onde o Postgres de produção escreve`
+      : `disco com ${livre.toFixed(1)} GB livres (mínimo ${alvo.espacoMinimoGb} GB) — o build cresceria o disco virtual do Docker até derrubar o Postgres de produção`)
   }
-  log(`  disco: ${livre?.toFixed(1)} GB livres`)
+  if (alvo.remoto && livre === null) {
+    // Sem resposta do `df` é sem resposta do SSH: o resto do roteiro inteiro
+    // depende dele, e falhar aqui dá a mensagem certa em vez de dez erradas.
+    abortar('preflight', `a VPS não respondeu por SSH (${alvo.remoto.host}) — confira a chave no ssh-agent (ssh-add -l) e a rede`)
+  }
+  log(`  disco${alvo.remoto ? ' da VPS' : ''}: ${livre?.toFixed(1)} GB livres`)
 
   // Antes do marcador: fora da branch de produção nem o convite de aprovação
   // faz sentido, porque ele contaria como "pendente" o que está na branch de
@@ -348,6 +383,8 @@ async function preflight() {
     log('  .env de produção consistente')
   }
 
+  if (alvo.remoto) await conferirConfiguracaoDaVps()
+
   if (alvo.rodaTestes) {
     const pacotes = pacotesComTeste()
     for (const pacote of pacotes) {
@@ -379,6 +416,38 @@ async function preflight() {
       abortar('preflight', `${emVoo.valor} job(s) em processamento — adiado para não derrubar callback do n8n em voo`)
     }
     log('  fila vazia')
+  }
+}
+
+// O compose e o Caddyfile versionados em deploy/vps/ são os que estão no ar?
+//
+// Só compara e avisa, nunca copia. O deploy troca IMAGENS; a configuração da
+// stack muda à mão (README de deploy/vps/), porque um compose novo pode pedir
+// variável que o .env de lá ainda não tem, e recriar o Caddy derruba o TLS
+// por alguns segundos. Mas uma divergência que ninguém vê é como a produção
+// deriva do repositório sem deixar rastro — daí o aviso em todo relatório.
+const CONFIG_VERSIONADA = ['docker-compose.yml', 'Caddyfile']
+
+async function conferirConfiguracaoDaVps() {
+  const { host, dir } = alvo.remoto
+  const r = await executarRemoto(host,
+    `cd ${aspas(dir)} || exit 97\nsha256sum ${CONFIG_VERSIONADA.map(aspas).join(' ')}\n`, { timeoutMs: 30000 })
+  const remotos = Object.fromEntries((r.saida || '').split(/\r?\n/).filter(Boolean)
+    .map((linha) => { const [hash, ...nome] = linha.trim().split(/\s+/); return [nome.join(' ').replace(/^\*/, ''), hash] }))
+
+  for (const nome of CONFIG_VERSIONADA) {
+    const caminho = resolve(raizRepo, 'deploy', 'vps', nome)
+    const local = existsSync(caminho) ? createHash('sha256').update(readFileSync(caminho)).digest('hex') : null
+    if (!local || remotos[nome] !== local) relatorio.configuracao.divergentes.push(nome)
+  }
+  relatorio.configuracao.verificado = true
+
+  if (relatorio.configuracao.divergentes.length) {
+    const lista = relatorio.configuracao.divergentes.join(', ')
+    relatorio.erros.push(`configuração da VPS difere de deploy/vps/: ${lista} — sincronize à mão (deploy/vps/README.md)`)
+    log(`  ⚠ configuração da VPS difere da versionada: ${lista}`)
+  } else {
+    log('  configuração da VPS igual à versionada')
   }
 }
 
@@ -520,13 +589,17 @@ async function implantar() {
   const marca = carimbo()
 
   mkdirSync(alvo.dirBackups, { recursive: true })
-  const caminhoDump = resolve(alvo.dirBackups, `pre-deploy-${marca}.sql`)
-  const dump = await docker([...alvo.compose, 'exec', '-T', 'postgres', 'pg_dump', '-U', alvo.pg.usuario, alvo.pg.banco],
-    { timeoutMs: 10 * 60 * 1000 })
-  if (!dump.ok) abortar('deploy', `pg_dump falhou: ${dump.erro}`)
-  writeFileSync(caminhoDump, dump.saida, 'utf8')
-  relatorio.deploy.dump = caminhoDump
-  log(`  dump em ${caminhoDump}`)
+  if (alvo.remoto) {
+    await dumpNaVps(marca)
+  } else {
+    const caminhoDump = resolve(alvo.dirBackups, `pre-deploy-${marca}.sql`)
+    const dump = await docker([...alvo.compose, 'exec', '-T', 'postgres', 'pg_dump', '-U', alvo.pg.usuario, alvo.pg.banco],
+      { timeoutMs: 10 * 60 * 1000 })
+    if (!dump.ok) abortar('deploy', `pg_dump falhou: ${dump.erro}`)
+    writeFileSync(caminhoDump, dump.saida, 'utf8')
+    relatorio.deploy.dump = caminhoDump
+    log(`  dump em ${caminhoDump}`)
+  }
 
   // Tag com hora, não só data: as tags `antes-2026-08-11` que existiam foram
   // sobrescritas por um segundo deploy no mesmo dia e o ponto de rollback se
@@ -592,12 +665,94 @@ async function implantar() {
   // Polling direto, não `docker inspect`: o healthcheck do compose tem
   // interval de 30s sem start_interval, então a primeira sonda só roda 30s
   // depois do start — 90s+ para declarar falha.
-  const saudavel = await buscarComRepeticao(`${alvo.urlWeb}/api/health`, { tentativas: 60, esperaMs: 1000, timeoutMs: 3000 })
+  const saudavel = await buscarWeb('/api/health', { tentativas: 60, esperaMs: 1000, timeoutMs: 3000 })
   relatorio.deploy.downtimeSegundos = Math.round((Date.now() - inicio) / 1000)
   if (!saudavel.ok) return { falhou: 'o web não ficou saudável em 60s' }
 
   log(`  web recriado e saudável (${relatorio.deploy.downtimeSegundos}s)`)
   return {}
+}
+
+// O dump de antes do deploy, com a produção na VPS. Fica lá (é de lá que se
+// restaura às pressas) e uma cópia vem para o PC: é o único backup que não
+// mora na mesma máquina que o banco, e é a cópia que o ensaio clona.
+//
+// O `pg_dump` grava direto no disco da VPS em vez de voltar pela saída do SSH:
+// o dump inteiro atravessando o `executar` vira uma string na memória do Node.
+async function dumpNaVps(marca) {
+  const { host, dir } = alvo.remoto
+  const nome = `pre-deploy-${marca}.sql`
+  const relativo = `${alvo.dirBackupsRemoto}/${nome}`
+  const pgDump = ['docker', ...alvo.compose, 'exec', '-T', 'postgres', 'pg_dump', '-U', alvo.pg.usuario, alvo.pg.banco]
+  const script = [
+    `cd ${aspas(dir)} || exit 97`,
+    `mkdir -p ${aspas(alvo.dirBackupsRemoto)} || exit 98`,
+    `${pgDump.map(aspas).join(' ')} > ${aspas(relativo)} || { rm -f ${aspas(relativo)}; exit 1; }`,
+    `wc -c < ${aspas(relativo)}`,
+    '',
+  ].join('\n')
+
+  const r = await executarRemoto(host, script, { timeoutMs: 15 * 60 * 1000 })
+  const bytes = Number((r.saida || '').trim())
+  if (!r.ok) abortar('deploy', `pg_dump na VPS falhou: ${(r.erro || r.saida || 'sem saída').slice(-400)}`)
+  // Um dump de verdade tem dezenas de KB só de DDL. Arquivo de poucos bytes é
+  // pg_dump que morreu sem código de erro — e um backup vazio é pior que nenhum.
+  if (!Number.isFinite(bytes) || bytes < 1024) abortar('deploy', `o dump na VPS saiu com ${r.saida.trim() || '?'} bytes — produção intacta`)
+
+  relatorio.deploy.dump = `${host}:${dir}/${relativo}`
+  log(`  dump na VPS: ${dir}/${relativo} (${(bytes / 1024 ** 2).toFixed(1)} MB)`)
+
+  // A cópia é rede de segurança, não gate: o dump de lá já existe, e adiar o
+  // deploy porque o scp engasgou trocaria um risco pequeno por um dia sem deploy.
+  const copia = await copiarDaVps(host, `${dir}/${relativo}`, alvo.dirBackups, nome)
+  if (copia.ok) {
+    relatorio.deploy.dumpLocal = resolve(alvo.dirBackups, nome)
+    log(`  cópia do dump em ${relatorio.deploy.dumpLocal}`)
+  } else {
+    relatorio.erros.push(`não consegui trazer o dump da VPS: ${(copia.erro || copia.saida || '').slice(-300)}`)
+    log('  ⚠ a cópia local do dump falhou (o dump da VPS está lá)')
+  }
+}
+
+// Garante que uma imagem do Docker local está na VPS. Idempotente pela tag.
+async function levarParaVps(host, tag) {
+  const r = await enviarImagem(host, tag)
+  relatorio.deploy.envio.push({ tag, ...r })
+  if (!r.ok) {
+    log(`  ⚠ ${r.erro}`)
+    return false
+  }
+  log(r.enviada
+    ? `  ${tag} enviada para a VPS (${r.megabytes} MB comprimidos, ${r.segundos}s)`
+    : `  ${tag} já estava na VPS`)
+  return true
+}
+
+const DOCKERFILES = { web: 'apps/web/Dockerfile', worker: 'packages/workers/Dockerfile' }
+
+// Sem selo do ensaio e com a produção na VPS: builda AQUI, com a mesma tag que
+// o ensaio usaria, envia, e só então muda o `:latest` de lá. Os dois serviços
+// são construídos e enviados antes de qualquer tag remota: abortar no meio não
+// deixa web novo apontado por `:latest` ao lado de worker velho.
+async function buildarParaVps() {
+  const versao = hashDaArvore.slice(0, 12)
+  const tags = []
+  for (const [servico] of servicos()) {
+    const tag = `lidimus-candidato-${servico}:${versao}`
+    const b = await dockerLocal(['build', '-f', DOCKERFILES[servico], '-t', tag, '.'], { timeoutMs: 30 * 60 * 1000 })
+    if (!b.ok) abortar('deploy', `build de ${servico} falhou — produção intacta:\n${(b.erro || b.saida).slice(-2000)}`)
+    tags.push(tag)
+  }
+  log('  build local concluído (produção ainda no ar)')
+
+  for (const tag of tags) {
+    if (!(await levarParaVps(alvo.remoto.host, tag))) abortar('deploy', `não consegui enviar ${tag} para a VPS — produção intacta`)
+  }
+  for (const [i, [, imagem]] of servicos().entries()) {
+    const t = await docker(['tag', tags[i], `${imagem}:latest`])
+    if (!t.ok) abortar('deploy', `não consegui marcar ${imagem}:latest na VPS: ${t.erro} — produção intacta`)
+  }
+  relatorio.deploy.origemDaImagem = 'build'
 }
 
 // De onde vem a imagem que vai para o ar: do ensaio da madrugada, ou de um build
@@ -608,9 +763,19 @@ async function obterImagem() {
 
   if (selo && !selo.desatualizado && selo.imagens) {
     let promovidas = 0
-    for (const [servico, imagem] of servicos()) {
-      const candidata = selo.imagens[servico]
-      const t = candidata ? await docker(['tag', candidata, `${imagem}:latest`]) : { ok: false }
+    // Com a produção na VPS, a candidata é construída aqui e precisa estar lá
+    // antes do `tag`. O ensaio das 3h30 já a enviou; isto costuma ser só a
+    // conferência de que ela chegou.
+    const candidatas = servicos().map(([servico]) => selo.imagens[servico])
+    let presentes = candidatas.every(Boolean)
+    if (presentes && alvo.remoto) {
+      for (const candidata of candidatas) {
+        if (!(await levarParaVps(alvo.remoto.host, candidata))) presentes = false
+      }
+    }
+    for (const [i, [, imagem]] of servicos().entries()) {
+      if (!presentes) break
+      const t = await docker(['tag', candidatas[i], `${imagem}:latest`])
       if (t.ok) promovidas++
     }
 
@@ -628,8 +793,13 @@ async function obterImagem() {
     log('  o selo do ensaio é de outra árvore — buildando do zero')
   }
 
+  if (alvo.remoto) {
+    await buildarParaVps()
+    return
+  }
+
   // O passo demorado, com o site velho no ar. Build quebrado morre aqui.
-  const build = await docker([...alvo.compose, 'build', 'web', 'worker'], { timeoutMs: 30 * 60 * 1000 })
+  const build =await docker([...alvo.compose, 'build', 'web', 'worker'], { timeoutMs: 30 * 60 * 1000 })
   if (!build.ok) {
     abortar('deploy', `build falhou — produção intacta:\n${(build.erro || build.saida).slice(-2000)}`)
   }
@@ -644,21 +814,22 @@ async function smoke() {
 
   const testes = []
 
-  const raso = await buscarComRepeticao(`${alvo.urlWeb}/api/health`, { tentativas: 3 })
+  const raso = await buscarWeb('/api/health', { tentativas: 3 })
   testes.push({ nome: 'health raso', ok: raso.ok && raso.corpo.includes('"ok"') })
 
   // O que realmente importa: monta SQL a partir do schema do Drizzle, então
   // pega o caso "código novo contra schema velho" — que o health raso aprova.
-  const profundo = await buscarComRepeticao(`${alvo.urlWeb}/api/health?profundo=1`, { tentativas: 3 })
+  const profundo = await buscarWeb('/api/health?profundo=1', { tentativas: 3 })
   testes.push({ nome: 'health profundo (lê tabelas reais)', ok: profundo.ok && profundo.corpo.includes('"ok"') })
 
-  // Pelo túnel: valida também o cloudflared. Com repetição longa porque
-  // durante a recriação ele registra `no such host` e `connection refused`
-  // transitórios, que não são motivo de rollback. A stack de ensaio não tem
-  // túnel, e testar uma URL que não existe naquele alvo só produziria ruído.
+  // De fora, pelo domínio: valida também o que publica o site (o cloudflared
+  // no PC, o Caddy na VPS). Com repetição longa porque durante a recriação o
+  // proxy registra `connection refused` transitórios, que não são motivo de
+  // rollback. A stack de ensaio não tem domínio, e testar uma URL que não
+  // existe naquele alvo só produziria ruído.
   if (alvo.urlPublica) {
     const publico = await buscarComRepeticao(alvo.urlPublica, { tentativas: 15, esperaMs: 3000, timeoutMs: 15000 })
-    testes.push({ nome: 'site público pelo túnel', ok: publico.ok && /Lidimus/i.test(publico.corpo) })
+    testes.push({ nome: `site público (${alvo.urlPublica})`, ok: publico.ok && /Lidimus/i.test(publico.corpo) })
   }
 
   for (const servico of ['web', 'worker']) {
@@ -708,7 +879,7 @@ async function reverter() {
   }
   const r = await docker([...alvo.compose, 'up', '-d', '--no-deps', '--force-recreate', 'web', 'worker'],
     { timeoutMs: 5 * 60 * 1000 })
-  const voltou = await buscarComRepeticao(`${alvo.urlWeb}/api/health`, { tentativas: 60, esperaMs: 1000, timeoutMs: 3000 })
+  const voltou = await buscarWeb('/api/health', { tentativas: 60, esperaMs: 1000, timeoutMs: 3000 })
 
   // A aprovação morre aqui, mesmo tendo voltado: sem isso o run de amanhã acha o
   // mesmo marcador, promove o mesmo código quebrado e reverte de novo, todo dia,
@@ -844,6 +1015,20 @@ async function gravarSeloAprovado() {
 
   relatorio.ensaio.selo = { imagens, hashArvore: hashDaArvore }
   log(`  selo de ensaio gravado: ${Object.values(imagens).join(', ')}`)
+
+  // Com a produção na VPS, o ensaio geral já deixa as candidatas lá: são ~1 GB
+  // comprimido, e enviar às 3h30 tira esses minutos da janela das 5h. Falha
+  // aqui não reprova nada — às 5h o `obterImagem` tenta de novo.
+  if (ehGeral) {
+    const destino = destinoProducao()
+    if (destino.tipo === 'vps') {
+      for (const tag of Object.values(imagens)) {
+        if (!(await levarParaVps(destino.host, tag))) {
+          relatorio.erros.push(`pré-envio de ${tag} para a VPS falhou; o deploy das 5h tenta de novo`)
+        }
+      }
+    }
+  }
 }
 
 // ---------------------------------------------------------------- fase 8
@@ -851,10 +1036,19 @@ async function limpar() {
   relatorio.fase = 'limpeza'
   if (!ehDryRun && alvo.limpaDisco) {
     await docker(['image', 'prune', '-f'], { timeoutMs: 5 * 60 * 1000 })
-    await docker(['builder', 'prune', '--keep-storage=10GB', '-f'], { timeoutMs: 10 * 60 * 1000 })
-    await expurgarImagens()
+    await expurgarImagens(docker)
+    // Com a produção na VPS, as imagens nascem AQUI (build e candidatas do
+    // ensaio) e é aqui que o cache de build cresce; lá só chegam imagens prontas.
+    if (alvo.remoto) {
+      await dockerLocal(['image', 'prune', '-f'], { timeoutMs: 5 * 60 * 1000 })
+      await expurgarImagens(dockerLocal)
+    }
+    await (alvo.remoto ? dockerLocal : docker)(['builder', 'prune', '--keep-storage=10GB', '-f'], { timeoutMs: 10 * 60 * 1000 })
   }
-  if (!ehDryRun) expurgarBackups()
+  if (!ehDryRun) {
+    expurgarBackups()
+    if (alvo.remoto) await expurgarBackupsDaVps()
+  }
   const livre = await espacoLivreGb()
   relatorio.disco.livreGbDepois = livre === null ? null : Number(livre.toFixed(1))
   log(`— limpeza: ${livre?.toFixed(1)} GB livres`)
@@ -870,8 +1064,8 @@ const DUMPS_A_MANTER = 7
 // acaba disparando, semanas depois, sem ninguém entender por quê.
 const TAGS_A_MANTER = 3
 
-async function expurgarImagens() {
-  const r = await docker(['images', '--format', '{{.Repository}}:{{.Tag}}'])
+async function expurgarImagens(executor) {
+  const r = await executor(['images', '--format', '{{.Repository}}:{{.Tag}}'])
   if (!r.ok) return
 
   // `docker images` já lista da mais nova para a mais velha.
@@ -888,8 +1082,31 @@ async function expurgarImagens() {
 
   // Sem -f de propósito: uma imagem em uso por container não é removida, e é
   // exatamente isso que se quer — o `:latest` de produção aponta para uma delas.
-  const rm = await docker(['rmi', ...aApagar], { timeoutMs: 5 * 60 * 1000 })
-  log(`  ${aApagar.length} tag(s) de imagem antiga(s) removida(s)${rm.ok ? '' : ' (parcialmente)'}`)
+  const rm = await executor(['rmi', ...aApagar], { timeoutMs: 5 * 60 * 1000 })
+  const onde = executor === dockerLocal && alvo.remoto ? ' neste PC' : alvo.remoto ? ' na VPS' : ''
+  log(`  ${aApagar.length} tag(s) de imagem antiga(s) removida(s)${onde}${rm.ok ? '' : ' (parcialmente)'}`)
+}
+
+// Os dumps da VPS ficam no disco de 48 GB onde o Postgres escreve. Mesma regra
+// dos daqui: os 7 mais recentes.
+async function expurgarBackupsDaVps() {
+  const { host, dir } = alvo.remoto
+  const pasta = aspas(alvo.dirBackupsRemoto)
+  const r = await executarRemoto(host, [
+    `cd ${aspas(dir)} || exit 97`,
+    `[ -d ${pasta} ] || exit 0`,
+    `velhos=$(ls -1 ${pasta} | grep -E '^pre-deploy-.*\\.sql$' | sort -r | tail -n +${DUMPS_A_MANTER + 1})`,
+    `[ -z "$velhos" ] && { echo 0; exit 0; }`,
+    `echo "$velhos" | while read -r n; do rm -f ${pasta}/"$n"; done`,
+    `echo "$velhos" | wc -l`,
+    '',
+  ].join('\n'), { timeoutMs: 60000 })
+  if (!r.ok) {
+    relatorio.erros.push(`não consegui expurgar os dumps da VPS: ${(r.erro || r.saida || '').slice(-300)}`)
+    return
+  }
+  const apagados = Number(r.saida.trim()) || 0
+  if (apagados) log(`  ${apagados} dump(s) antigo(s) apagado(s) na VPS, mantidos os ${DUMPS_A_MANTER} mais recentes`)
 }
 
 function expurgarBackups() {

@@ -29,6 +29,25 @@ export const CAMINHO_SELO_REPROVADO = resolve(raizRepo, '.lidimus', 'ensaio-repr
 // antes de qualquer coisa e retenta.
 export const CAMINHO_PUBLICACAO_PENDENTE = resolve(raizRepo, '.lidimus', 'publicacao-pendente.json')
 
+// Onde a produção mora: `local` (o docker-compose.yml desta máquina, como foi
+// até a migração) ou `vps` (/opt/stack na VPS, por SSH). Uma chave só, na
+// configuração do agente: virar e desvirar a produção é trocar esta linha, sem
+// mexer em código nem no n8n — o perfil continua se chamando `producao`.
+export function destinoProducao() {
+  const env = lerEnvAgenteBruto()
+  const tipo = (process.env.LIDIMUS_PRODUCAO_DESTINO || valorDoEnv(env, 'LIDIMUS_PRODUCAO_DESTINO') || 'local').trim()
+  if (tipo === 'local') return { tipo }
+  if (tipo !== 'vps') {
+    console.error(`LIDIMUS_PRODUCAO_DESTINO="${tipo}" — use local ou vps`)
+    process.exit(1)
+  }
+  return {
+    tipo,
+    host: valorDoEnv(env, 'LIDIMUS_SSH_HOST') || 'lidimus-vps',
+    dir: valorDoEnv(env, 'LIDIMUS_VPS_DIR') || '/opt/stack',
+  }
+}
+
 function urlPublicaDeProducao() {
   const env = lerEnvAgenteBruto()
   const url = valorDoEnv(env, 'LIDIMUS_URL_PUBLICA') || valorDoEnv(env, 'PUBLIC_BASE_URL')
@@ -42,11 +61,17 @@ function urlPublicaDeProducao() {
 }
 
 function producao() {
+  const destino = destinoProducao()
+  const naVps = destino.tipo === 'vps'
+
   return {
     nome: 'producao',
 
-    // O compose de produção é o único que inclui o cloudflared, que publica o
-    // `web` em lidimus.gvlar.com.br. Mexer nele é mexer no site.
+    // Com a produção na VPS, todo `docker` e `docker compose` do roteiro vai
+    // por SSH e roda lá, dentro de `dir` (scripts/lidimus-remoto.mjs). Sem isto,
+    // é o compose local — o único que inclui o cloudflared, que publica o `web`
+    // no domínio. Mexer nele é mexer no site.
+    remoto: naVps ? { host: destino.host, dir: destino.dir } : null,
     compose: ['compose', '-f', 'docker-compose.yml'],
     cwd: raizSaas,
 
@@ -63,10 +88,16 @@ function producao() {
     imagemWorker: 'lidimus-saas-worker',
     pg: { usuario: 'lidimus', banco: 'lidimus' },
 
+    // Na VPS o dump é feito e guardado lá (dirBackupsRemoto, relativo a `dir`),
+    // e uma cópia vem para cá: é o backup fora da VPS, e o que o ensaio usa.
     dirBackups: resolve(raizRepo, 'backups'),
+    dirBackupsRemoto: naVps ? 'backups' : null,
     // Configurável porque o piso certo depende de onde o disco virtual do Docker
-    // mora. Com ele no C: (que tem 238 GB e vive cheio) 20 GB é apertado.
-    espacoMinimoGb: num(process.env.LIDIMUS_ESPACO_MINIMO_GB, 20),
+    // mora. Com ele no C: (que tem 238 GB e vive cheio) 20 GB é apertado. Na VPS
+    // o disco é de 48 GB e só tem a stack: 8 GB cobrem imagem nova + dump + WAL.
+    espacoMinimoGb: naVps
+      ? num(process.env.LIDIMUS_ESPACO_MINIMO_GB_VPS, 8)
+      : num(process.env.LIDIMUS_ESPACO_MINIMO_GB, 20),
 
     rodaTestes: true,
     verificaEnv: true,

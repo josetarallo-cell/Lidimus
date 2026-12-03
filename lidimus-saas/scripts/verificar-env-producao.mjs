@@ -12,10 +12,16 @@
 // crash-loop (docs/90-troubleshooting.md).
 //
 // Uso: node scripts/verificar-env-producao.mjs [--json]
+//
+// Com LIDIMUS_PRODUCAO_DESTINO=vps a produção é a da VPS: o .env é o de lá
+// (lido por SSH, só os NOMES das chaves — nenhum valor sai da VPS) e o compose
+// é o versionado em deploy/vps/, que é o que roda lá.
 
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { lerEnvProducaoBruto, raizSaas } from './lidimus-update-comum.mjs'
+import { destinoProducao } from './lidimus-alvos.mjs'
+import { lerEnvProducaoBruto, raizRepo, raizSaas } from './lidimus-update-comum.mjs'
+import { aspas, executarRemoto } from './lidimus-remoto.mjs'
 import { CHAVES_ESPELHADAS_NUXT } from './sandbox-env.mjs'
 
 const comoJson = process.argv.includes('--json')
@@ -51,13 +57,28 @@ function arquivosDe(diretorio) {
 const problemas = []
 const avisos = []
 
-const env = lerEnvProducaoBruto()
-const chavesDoEnv = new Set(
-  env.split(/\r?\n/)
-    .map((l) => l.match(/^([A-Za-z0-9_]+)=/))
-    .filter(Boolean)
-    .map((m) => m[1]),
-)
+const destino = destinoProducao()
+const naVps = destino.tipo === 'vps'
+
+async function lerChavesDoEnv() {
+  if (!naVps) {
+    return lerEnvProducaoBruto().split(/\r?\n/)
+      .map((l) => l.match(/^([A-Za-z0-9_]+)=/))
+      .filter(Boolean)
+      .map((m) => m[1])
+  }
+  // O `sed` devolve só o que vem antes do `=`: os segredos ficam na VPS.
+  const r = await executarRemoto(destino.host,
+    `sed -n 's/^\\([A-Za-z0-9_]*\\)=.*/\\1/p' ${aspas(`${destino.dir}/.env`)}\n`, { timeoutMs: 30000 })
+  if (!r.ok) {
+    problemas.push(`não consegui ler as chaves do .env da VPS (${destino.host}:${destino.dir}/.env): `
+      + (r.erro || r.saida || 'sem resposta').slice(-200))
+    return []
+  }
+  return r.saida.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
+}
+
+const chavesDoEnv = new Set(await lerChavesDoEnv())
 
 // 1) Toda variável que o worker exige precisa existir no .env.
 //
@@ -125,7 +146,8 @@ for (const { nomes, ondeUsa, temLiteral } of grupos.values()) {
 // sobrescreve o runtimeConfig. Em produção esse espelho mora no bloco
 // `environment:` do compose, não no .env — por isso a checagem é diferente da
 // que o sandbox faz sobre o próprio arquivo.
-const compose = readFileSync(resolve(raizSaas, 'docker-compose.yml'), 'utf8')
+const compose = readFileSync(
+  naVps ? resolve(raizRepo, 'deploy', 'vps', 'docker-compose.yml') : resolve(raizSaas, 'docker-compose.yml'), 'utf8')
 const blocoWeb = compose.split(/^\s{2}web:$/m)[1]?.split(/^\s{2}\w/m)[0] ?? ''
 const espelhadasNoCompose = new Set(
   [...blocoWeb.matchAll(/^\s+NUXT_([A-Z0-9_]+):/gm)].map((m) => m[1]),
@@ -165,7 +187,7 @@ if (comoJson) {
     console.error('Produção NÃO está pronta para receber este código:')
     for (const p of problemas) console.error(`  ✗ ${p}`)
   } else {
-    console.log(`✓ .env e docker-compose.yml consistentes (${resultado.variaveisDoWorker} variáveis do worker, ${espelhadasNoCompose.size} espelhos NUXT_).`)
+    console.log(`✓ .env e docker-compose.yml${naVps ? ` da VPS (${destino.host})` : ''} consistentes (${resultado.variaveisDoWorker} variáveis do worker, ${espelhadasNoCompose.size} espelhos NUXT_).`)
   }
 }
 

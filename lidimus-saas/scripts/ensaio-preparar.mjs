@@ -13,10 +13,12 @@
 // Os DADOS, esses sim, vêm da produção (backups/pre-deploy-*.sql). É o que faz
 // o ensaio pegar drift de schema real em vez de só exercitar um banco vazio.
 
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { destinoProducao } from './lidimus-alvos.mjs'
 import { executar, raizRepo, raizSaas } from './lidimus-update-comum.mjs'
+import { aspas, copiarDaVps, executarRemoto } from './lidimus-remoto.mjs'
 import { verificarEspelhoNuxt } from './sandbox-env.mjs'
 
 const CAMINHO_ENV_SANDBOX = resolve(raizSaas, '.env.sandbox')
@@ -99,13 +101,33 @@ export function dumpMaisRecente() {
   return dumps.length ? resolve(dir, dumps[dumps.length - 1]) : null
 }
 
+// Com a produção na VPS o dump é tirado lá e trazido por scp: o pg_dump grava
+// no disco da VPS em vez de atravessar a saída do SSH como string.
 export async function dumpDaProducao() {
+  const nome = `ensaio-origem-${Date.now()}.sql`
+  const pastaLocal = resolve(raizRepo, 'tmp')
+  mkdirSync(pastaLocal, { recursive: true })
+  const destino = resolve(pastaLocal, nome)
+
+  const producao = destinoProducao()
+  if (producao.tipo === 'vps') {
+    const remoto = `/tmp/${nome}`
+    const pgDump = ['docker', 'compose', '-f', 'docker-compose.yml', 'exec', '-T', 'postgres', 'pg_dump', '-U', 'lidimus', 'lidimus']
+    const r = await executarRemoto(producao.host,
+      `cd ${aspas(producao.dir)} || exit 97\n${pgDump.map(aspas).join(' ')} > ${aspas(remoto)} || { rm -f ${aspas(remoto)}; exit 1; }\n`,
+      { timeoutMs: 15 * 60 * 1000 })
+    if (!r.ok) throw new Error(`pg_dump da produção (VPS) falhou: ${r.erro || r.saida}`)
+    const copia = await copiarDaVps(producao.host, remoto, pastaLocal, nome)
+    await executarRemoto(producao.host, `rm -f ${aspas(remoto)}\n`, { timeoutMs: 30000 })
+    if (!copia.ok) throw new Error(`não consegui trazer o dump da VPS: ${copia.erro || copia.saida}`)
+    return destino
+  }
+
   const r = await executar('docker',
     ['compose', '-f', 'docker-compose.yml', 'exec', '-T', 'postgres', 'pg_dump', '-U', 'lidimus', 'lidimus'],
     { cwd: raizSaas, timeoutMs: 10 * 60 * 1000 })
   if (!r.ok) throw new Error(`pg_dump da produção falhou: ${r.erro}`)
 
-  const destino = resolve(raizRepo, 'tmp', `ensaio-origem-${Date.now()}.sql`)
   writeFileSync(destino, r.saida, 'utf8')
   return destino
 }
