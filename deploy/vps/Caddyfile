@@ -1,12 +1,32 @@
-# Certificado Let's Encrypt automático para os dois domínios.
-# Os domínios vêm do .env (LIDIMUS_DOMAIN, N8N_DOMAIN) via docker-compose.
+# Certificado Let's Encrypt automático para cada domínio listado aqui.
+# Os domínios vêm do .env via docker-compose — trocar de domínio é trocar o .env
+# e recriar o caddy, nunca editar este arquivo (docs/27-troca-de-dominio.md).
 #
-# A emissão exige que o DNS do domínio aponte para esta VPS com o proxy da
-# Cloudflare DESLIGADO (nuvem cinza). Com a nuvem laranja o desafio do Let's
-# Encrypt não chega aqui — ver README.md, passo 6.
-
+#   LIDIMUS_DOMAIN           canônico do site         (hoje lidimus.gvlar.com.br)
+#   LIDIMUS_DOMAINS_ANTIGOS  respondem 308 → canônico (ex.: lidimus.gvlar.com.br, www.lidimus.com.br)
+#   N8N_DOMAIN               canônico do n8n          (vira o WEBHOOK_URL)
+#   N8N_DOMAINS_ALIAS        servem o MESMO n8n, sem redirecionar
+#
+# Por que o n8n tem alias e não redirecionamento: o site da gvlar chama os
+# webhooks do n8n direto do navegador (botões "Estudo" e "Gerar com IA") e por
+# POST do servidor (W2K). Redirecionamento quebra POST e CORS; o alias mantém
+# tudo funcionando até a gvlar trocar o endereço do lado dela.
+#
+# As listas aceitam vários domínios separados por vírgula: o Caddy substitui
+# {$VAR} ANTES de interpretar o arquivo. Vazias, o docker-compose põe um
+# endereço http://*.invalid no lugar, que não pede certificado nem responde a
+# nada real — um bloco sem endereço seria lido como opções globais.
+#
+# A emissão exige que o DNS aponte para esta VPS com o proxy da Cloudflare
+# DESLIGADO (nuvem cinza). Com a nuvem laranja o desafio do Let's Encrypt não
+# chega aqui — ver README.md.
 {
 	email {$ACME_EMAIL}
+}
+
+(n8n) {
+	# Sem encode: o n8n faz streaming (SSE/push) e a compressão atrapalha.
+	reverse_proxy n8n:5678
 }
 
 {$LIDIMUS_DOMAIN} {
@@ -14,7 +34,16 @@
 	reverse_proxy web:3000
 }
 
+{$LIDIMUS_DOMAINS_ANTIGOS} {
+	# 308 e não 301: preserva método e corpo, então um POST que ainda chegue
+	# pelo domínio velho (Stripe, cliente de API desatualizado) não vira GET.
+	redir https://{$LIDIMUS_DOMAIN}{uri} 308
+}
+
 {$N8N_DOMAIN} {
-	# Sem encode: o n8n faz streaming (SSE/push) e a compressão atrapalha.
-	reverse_proxy n8n:5678
+	import n8n
+}
+
+{$N8N_DOMAINS_ALIAS} {
+	import n8n
 }

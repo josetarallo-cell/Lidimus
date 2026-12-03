@@ -30,6 +30,10 @@ services:
       ACME_EMAIL: ${ACME_EMAIL}
       LIDIMUS_DOMAIN: ${LIDIMUS_DOMAIN}
       N8N_DOMAIN: ${N8N_DOMAIN}
+      # Listas opcionais (ver Caddyfile). Vazias viram um endereço .invalid
+      # inofensivo, porque bloco sem endereço o Caddy leria como opções globais.
+      LIDIMUS_DOMAINS_ANTIGOS: ${LIDIMUS_DOMAINS_ANTIGOS:-http://sem-dominio-antigo.invalid}
+      N8N_DOMAINS_ALIAS: ${N8N_DOMAINS_ALIAS:-http://sem-alias-n8n.invalid}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data        # certificados — perder isto força reemissão (e rate limit do LE)
@@ -92,6 +96,11 @@ services:
     image: lidimus-saas-web:latest
     restart: unless-stopped
     env_file: .env
+    # Só no loopback da VPS: é por aqui que o deploy (scripts/lidimus-update.mjs,
+    # via ssh) confere /api/health antes e depois de recriar o container. Da
+    # internet, o único caminho continua sendo o Caddy.
+    ports:
+      - "127.0.0.1:3000:3000"
     # No container só NUXT_* sobrescreve o runtimeConfig do Nuxt — o resto foi
     # congelado no build. Mesmo mapeamento do docker-compose.yml que está em produção.
     environment:
@@ -159,6 +168,12 @@ services:
         USER node
     image: n8n-pako:2.16.0
     restart: unless-stopped
+    # host.docker.internal = gateway do Docker na VPS, onde o PC amarra o túnel
+    # SSH reverso (scripts/tunel-vps.mjs): 8099 é o agente do Lidimus Update, 3100
+    # o sandbox. Assim os workflows Lidimus Update/Aprovar e o callback do sandbox
+    # funcionam sem mudar uma linha — o nome é o mesmo de quando o n8n morava no PC.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     environment:
       DB_TYPE: postgresdb
       DB_POSTGRESDB_HOST: postgres
