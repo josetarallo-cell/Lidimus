@@ -1,2 +1,6 @@
-# O sh do container do Postgres quebra com CRLF ("set: -\r: invalid option").
-*.sh text eol=lf
+# Tudo aqui é lido por Linux, na VPS. Com CRLF:
+# - o sh do container do Postgres quebra ("set: -\r: invalid option");
+# - o Caddy e o compose até aceitam, mas o deploy compara estes arquivos com os
+#   da VPS (fase "configuracao" do lidimus-update.mjs) e acusaria diferença de
+#   quebra de linha em todo run.
+* text eol=lf
