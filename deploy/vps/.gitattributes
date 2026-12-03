@@ -1,0 +1,2 @@
+# O sh do container do Postgres quebra com CRLF ("set: -\r: invalid option").
+*.sh text eol=lf

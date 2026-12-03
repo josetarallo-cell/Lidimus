@@ -1,0 +1,20 @@
+# Certificado Let's Encrypt automático para os dois domínios.
+# Os domínios vêm do .env (LIDIMUS_DOMAIN, N8N_DOMAIN) via docker-compose.
+#
+# A emissão exige que o DNS do domínio aponte para esta VPS com o proxy da
+# Cloudflare DESLIGADO (nuvem cinza). Com a nuvem laranja o desafio do Let's
+# Encrypt não chega aqui — ver README.md, passo 6.
+
+{
+	email {$ACME_EMAIL}
+}
+
+{$LIDIMUS_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy web:3000
+}
+
+{$N8N_DOMAIN} {
+	# Sem encode: o n8n faz streaming (SSE/push) e a compressão atrapalha.
+	reverse_proxy n8n:5678
+}
