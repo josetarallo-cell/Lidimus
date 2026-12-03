@@ -57,6 +57,7 @@ function producao() {
     verificaEnv: true,
     verificaPush: true,
     exigeFilaVazia: true,
+    exigeRamoDeProducao: true,
 
     publicaNoGithub: true,
     consomeMarcador: true,
@@ -118,6 +119,11 @@ function ensaio() {
     verificaEnv: bool(process.env.LIDIMUS_ENSAIO_VERIFICA_ENV, true),
     verificaPush: bool(process.env.LIDIMUS_ENSAIO_VERIFICA_PUSH, true),
     exigeFilaVazia: bool(process.env.LIDIMUS_ENSAIO_FILA_VAZIA, true),
+    // Só o ensaio geral (a árvore real, às 3h30) confere a branch: buildar e
+    // selar a árvore de uma branch de obra gastaria a madrugada numa imagem que
+    // a produção recusaria às 5h. A matriz roda numa cópia com repositório
+    // próprio, sempre na main, e não precisa disto.
+    exigeRamoDeProducao: process.argv.includes('--geral'),
 
     // O ensaio empurra para um bare repo local (a matriz o cria em tmp), nunca
     // para o GitHub. Quando roda `--geral` sobre a árvore real, a fase do

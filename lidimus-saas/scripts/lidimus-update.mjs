@@ -28,7 +28,7 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync, unlinkSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import {
-  buscarComRepeticao, carimbo, compararArvores, executar, git, hashArvore,
+  buscarComRepeticao, carimbo, compararArvores, conferirRamoDeProducao, executar, git, hashArvore,
   lerEnvProducaoBruto, lerMarcador, montarLinkAprovacao, raizSaas,
   resumoPendencia, valorDoEnv, CAMINHO_MARCADOR,
 } from './lidimus-update-comum.mjs'
@@ -278,6 +278,15 @@ async function preflight() {
     abortar('preflight', `disco com ${livre.toFixed(1)} GB livres (mínimo ${alvo.espacoMinimoGb} GB) — o build cresceria o disco virtual do Docker até derrubar o Postgres de produção`)
   }
   log(`  disco: ${livre?.toFixed(1)} GB livres`)
+
+  // Antes do marcador: fora da branch de produção nem o convite de aprovação
+  // faz sentido, porque ele contaria como "pendente" o que está na branch de
+  // obra e o link aprovaria uma árvore que este gate recusaria.
+  if (alvo.exigeRamoDeProducao) {
+    const ramo = await conferirRamoDeProducao()
+    if (!ramo.ok) abortar('preflight', ramo.motivo)
+    log(`  branch: ${ramo.ramo}`)
+  }
 
   const marcador = lerMarcador()
   if (!marcador) {

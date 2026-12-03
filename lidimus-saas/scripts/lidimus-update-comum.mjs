@@ -83,6 +83,34 @@ export async function git(args, opcoes = {}) {
   return executar('git', args, { cwd: raizRepo, ...opcoes })
 }
 
+// A branch que vai para produção. Tudo o que o pipeline publica sai dela
+// (`push origin main`) e é ela que o sandbox aprovado precisa estar refletindo.
+//
+// Existe desde 03/12/2026, quando a migração para a VPS passou a ser feita na
+// branch `VPS`: o agente roda os scripts da pasta como ela está, então com a
+// pasta na branch de obra o deploy das 5h promoveria código pela metade para a
+// produção — e ainda empurraria para a `main` uma árvore que não é a dela.
+export const RAMO_PRODUCAO = process.env.LIDIMUS_RAMO_PRODUCAO || 'main'
+
+export async function ramoAtual() {
+  const r = await git(['rev-parse', '--abbrev-ref', 'HEAD'])
+  return r.ok ? r.saida.trim() : null
+}
+
+// Mensagem pronta para os dois lugares que recusam trabalhar fora da branch de
+// produção: o preflight do deploy e a gravação do marcador de aprovação.
+export async function conferirRamoDeProducao() {
+  const ramo = await ramoAtual()
+  if (ramo === RAMO_PRODUCAO) return { ok: true, ramo }
+  return {
+    ok: false,
+    ramo,
+    motivo: `a pasta está na branch "${ramo ?? 'desconhecida'}", não na "${RAMO_PRODUCAO}" — `
+      + `só a ${RAMO_PRODUCAO} vai para produção. Volte para ela (git switch ${RAMO_PRODUCAO}), `
+      + 'valide no sandbox e aprove de novo',
+  }
+}
+
 // Impressão digital do que está no disco AGORA.
 //
 // O sandbox builda a árvore de trabalho, não o último commit (docs/20-deploy.md
@@ -159,6 +187,11 @@ export async function aprovarSandbox(descricao, { aprovadoPor } = {}) {
   const texto = String(descricao || '').trim()
   if (!texto) throw new Error('falta a descrição do que foi validado')
 
+  // Aprovar fora da branch de produção grava um marcador que o deploy das 5h
+  // vai recusar de qualquer jeito — melhor dizer agora, a quem está aprovando.
+  const ramo = await conferirRamoDeProducao()
+  if (!ramo.ok) throw new Error(`não dá para aprovar: ${ramo.motivo}`)
+
   // Aprovar um sandbox que não está de pé é quase sempre engano: ou o container
   // caiu, ou o que foi testado foi o `nuxt dev` no host, que não passa pelo
   // build do container — justamente onde os erros de build aparecem.
@@ -208,6 +241,7 @@ export async function resumoPendencia() {
 
   const marcador = lerMarcador()
   const nomes = Object.keys(arquivos)
+  const ramo = await conferirRamoDeProducao()
 
   return {
     commit,
@@ -216,9 +250,12 @@ export async function resumoPendencia() {
     commits,
     commitsAFrente: commits.length,
     jaAprovado: Boolean(marcador),
+    ramo: ramo.ramo,
     // Sem árvore suja e sem commit à frente não há o que promover — é o dia em
-    // que ninguém mexeu em nada, e o lembrete deve ficar calado.
-    temMudanca: nomes.length > 0 || commits.length > 0,
+    // que ninguém mexeu em nada, e o lembrete deve ficar calado. Fora da branch
+    // de produção também: o que está no disco é obra em andamento, e um link
+    // para aprová-la seria recusado pelo próprio aceite.
+    temMudanca: ramo.ok && (nomes.length > 0 || commits.length > 0),
     descricaoSugerida: assunto.ok ? assunto.saida.slice(0, 80) : '',
   }
 }
