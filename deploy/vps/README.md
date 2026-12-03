@@ -118,7 +118,23 @@ docker compose cp lidimus.dump postgres:/tmp/ && docker compose cp evolution.dum
 docker compose exec postgres pg_restore -U postgres -d lidimus   --no-owner --role=lidimus   /tmp/lidimus.dump
 docker compose exec postgres pg_restore -U postgres -d evolution --no-owner --role=evolution /tmp/evolution.dump
 
-docker compose run --rm -v /opt/stack/n8n-export:/export:ro n8n import:entities --inputDir=/export --truncateTables
+# O import:entities do n8n 2.16 ("under development") tropeça duas vezes (03/12/2026):
+# 1. desliga as FKs com session_replication_role, que exige superusuário;
+# 2. o export traz workflows_tags.jsonl E workflowtagmapping.jsonl, que gravam
+#    na MESMA tabela -> "duplicate key ... pk_workflows_tags". Ele só aceita o
+#    entities.zip, então o zip é refeito sem o membro repetido.
+# A pasta precisa ser gravável pelo uid 1000: ele descompacta dentro dela.
+mkdir -p n8n-import && python3 - <<'PY'
+import zipfile
+with zipfile.ZipFile('n8n-export/entities.zip') as o, zipfile.ZipFile('n8n-import/entities.zip', 'w', zipfile.ZIP_DEFLATED) as d:
+    for i in o.infolist():
+        if i.filename != 'workflows_tags.jsonl': d.writestr(i, o.read(i.filename))
+PY
+chown -R 1000:1000 n8n-import
+docker compose exec -T postgres psql -U postgres -c "alter role n8n superuser"
+docker compose run --rm --no-deps -v /opt/stack/n8n-import:/export n8n import:entities --inputDir=/export --truncateTables
+docker compose exec -T postgres psql -U postgres -c "alter role n8n nosuperuser"
+rm -rf n8n-import
 
 rm -rf lidimus.dump evolution.dump n8n-export   # o export do n8n contém as credenciais
 ```
