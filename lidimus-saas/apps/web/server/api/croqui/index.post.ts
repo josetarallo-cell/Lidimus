@@ -4,6 +4,7 @@ import { useDb } from '../../lib/db'
 import { useQueues } from '../../lib/queue'
 import { requireAuth } from '../../lib/requireAuth'
 import { storeJobFile } from '../../lib/jobFile'
+import { baseDeRetorno, callbackDoN8n } from '../../lib/urlDeRetorno'
 import { exigirPermissaoDeCriar, vinculoDoUsuario } from '../../lib/orgAtiva'
 import { getJobForUser } from '../../lib/getJobForUser'
 import { checkRateLimit } from '../../lib/rateLimit'
@@ -29,7 +30,7 @@ export default defineEventHandler(async (event) => {
   exigirPermissaoDeCriar(vinculo)
   const orgId = vinculo.orgId
   await exigirAcesso(db, orgId, 'croqui')
-  const callbackUrl = `${config.publicBaseUrl}/api/webhooks/n8n-callback`
+  const callbackUrl = callbackDoN8n(config)
 
   // ─── Modo 2: reaproveitar matrícula já lida ─────────────────────────────────
   if (contentType.includes('application/json')) {
@@ -168,7 +169,7 @@ export default defineEventHandler(async (event) => {
     buffer,
     mimeType,
     originalName,
-    config.publicBaseUrl,
+    baseDeRetorno(config),
   )
 
   await matriculaOcrQueue.add('process', {

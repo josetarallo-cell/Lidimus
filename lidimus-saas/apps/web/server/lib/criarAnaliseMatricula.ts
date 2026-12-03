@@ -5,6 +5,7 @@ import { jobs, creditTransactions, creditCostFor, lockOrgCreditBalance, refundJo
 import { useDb } from './db'
 import { useQueues } from './queue'
 import { storeJobFile } from './jobFile'
+import { baseDeRetorno, callbackDoN8n } from './urlDeRetorno'
 import { checkRateLimit, vagasRestantes } from './rateLimit'
 import { exigirAcesso, avulsosDisponiveis, cortesiasDisponiveis } from './planAccess'
 import { countPdfPages } from './pdfPages'
@@ -316,13 +317,13 @@ export async function criarAnalisesMatriculaEmLote(
         m.arquivo,
         m.mimeType,
         m.originalName,
-        config.publicBaseUrl,
+        baseDeRetorno(config),
       )
 
       await matriculaOcrQueue.add('process', {
         jobId: job.id,
         fileAccessToken: accessToken,
-        callbackUrl: `${config.publicBaseUrl}/api/webhooks/n8n-callback`,
+        callbackUrl: callbackDoN8n(config),
         fileUrl,
         params,
       })

@@ -45,6 +45,7 @@ export const CHAVES_ESPELHADAS_NUXT = [
   'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'USD_BRL_RATE',
   'UPLOAD_RATE_LIMIT_PER_HOUR', 'API_RATE_LIMIT_PER_HOUR',
   'MAX_UPLOAD_SIZE_MB', 'MAX_BATCH_FILES', 'MAX_BATCH_TOTAL_MB',
+  'CALLBACK_BASE_URL',
 ]
 
 // Pega a divergência assim que alguém edita um lado e esquece o outro — o
@@ -93,7 +94,9 @@ export function lerEnvSandbox() {
   // um e-mail enviado ou um crédito debitado.
   const suspeitos = Object.entries(env).filter(([chave, valor]) => {
     if (chave === 'N8N_BASE_URL' || chave === 'N8N_API_KEY') return false // n8n é compartilhado de propósito
-    return /lidimus\.gvlar\.com|lidimus-job-files/.test(valor)
+    // O domínio antigo e o novo (lidimus.com.br, com ou sem www — mas não o
+    // n8n.lidimus.com.br, que é o n8n compartilhado) e o bucket de produção.
+    return /lidimus\.gvlar\.com|(^|\/\/|@)(www\.)?lidimus\.com\.br|lidimus-job-files/.test(valor)
   })
   if (suspeitos.length) {
     console.error('.env.sandbox aponta para produção nestas chaves:', suspeitos.map(([c]) => c).join(', '))

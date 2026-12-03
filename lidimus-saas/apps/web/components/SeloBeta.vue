@@ -14,7 +14,7 @@
 // assets/css/lidimus.css: espaçamento e z-index seguem os tokens estruturais,
 // que ainda não têm equivalente no sistema novo.
 
-const CONTATO = 'jose.tarallo@gmail.com'
+const CONTATO = EMAIL_CONTATO
 
 const dialogo = ref<HTMLDialogElement | null>(null)
 

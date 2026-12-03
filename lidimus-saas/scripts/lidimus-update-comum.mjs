@@ -270,9 +270,9 @@ export async function resumoPendencia() {
 const VALIDADE_HORAS = Number(process.env.LIDIMUS_TICKET_HORAS || 18)
 
 function chaveDeTicket() {
-  const token = valorDoEnv(lerEnvProducaoBruto(), 'LIDIMUS_UPDATE_TOKEN')
+  const token = valorDoEnv(lerEnvAgenteBruto(), 'LIDIMUS_UPDATE_TOKEN')
   if (!token || token.length < 32) {
-    throw new Error('LIDIMUS_UPDATE_TOKEN ausente ou curto demais no lidimus-saas/.env')
+    throw new Error('LIDIMUS_UPDATE_TOKEN ausente ou curto demais no lidimus-saas/.env.agente')
   }
   // Derivar em vez de usar o token cru: quem capturar um ticket não fica com a
   // credencial que dispara deploy no agente.
@@ -361,9 +361,40 @@ export function lerEnvProducaoBruto() {
   return readFileSync(CAMINHO_ENV_PROD, 'utf8')
 }
 
+// Configuração do AGENTE — o que o pipeline de deploy e as ferramentas do n8n
+// leem: token do agente, link de aprovação, endereço e chave da API do n8n,
+// URL pública do site, destino da produção (local ou VPS).
+//
+// Até a migração para a VPS isso morava no `.env` de produção, que era ao mesmo
+// tempo a configuração do site no ar. Com a produção na VPS o `.env` local deixa
+// de ser produção, e a configuração do agente ganha arquivo próprio. O `.env`
+// continua valendo como fallback para nada quebrar no dia da troca: os dois
+// textos são concatenados com o `.env.agente` primeiro, e `valorDoEnv` devolve
+// a primeira ocorrência — logo o `.env.agente` vence.
+export const CAMINHO_ENV_AGENTE = resolve(raizSaas, '.env.agente')
+
+export function lerEnvAgenteBruto() {
+  const partes = [CAMINHO_ENV_AGENTE, CAMINHO_ENV_PROD]
+    .filter((caminho) => existsSync(caminho))
+    .map((caminho) => readFileSync(caminho, 'utf8'))
+  if (!partes.length) {
+    throw new Error('nem lidimus-saas/.env.agente nem lidimus-saas/.env existem — sem configuração do agente')
+  }
+  return partes.join('\n')
+}
+
 export function valorDoEnv(bruto, chave) {
   const achado = bruto.match(new RegExp(`^${chave}=(.*)$`, 'm'))
   return achado ? achado[1].trim().replace(/^["']|["']$/g, '') : null
+}
+
+// Para endereço: sem valor, falha dizendo onde configurar. Era um fallback para
+// `https://n8n.gvlar.com.br` repetido em nove scripts — o tipo de endereço fixo
+// que, numa troca de domínio, continua apontando para o lugar velho sem avisar.
+export function exigirValor(bruto, chave) {
+  const valor = valorDoEnv(bruto, chave)
+  if (!valor) throw new Error(`${chave} ausente — configure em lidimus-saas/.env.agente`)
+  return valor
 }
 
 export function carimbo(data = new Date()) {

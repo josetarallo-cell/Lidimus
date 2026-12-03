@@ -15,7 +15,7 @@
 
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { lerEnvProducaoBruto, raizRepo, valorDoEnv } from './lidimus-update-comum.mjs'
+import { exigirValor, lerEnvAgenteBruto, raizRepo, valorDoEnv } from './lidimus-update-comum.mjs'
 
 const comoJson = process.argv.includes('--json')
 
@@ -77,8 +77,8 @@ function diferencaDeNos(local, remoto) {
   return { removidos, acrescentados, alterados }
 }
 
-const env = lerEnvProducaoBruto()
-const base = (valorDoEnv(env, 'N8N_BASE_URL') || 'https://n8n.gvlar.com.br').replace(/\/+$/, '')
+const env = lerEnvAgenteBruto()
+const base = exigirValor(env, 'N8N_BASE_URL').replace(/\/+$/, '')
 const chave = valorDoEnv(env, 'N8N_API_KEY')
 
 if (!chave) {

@@ -76,9 +76,10 @@ const annualNote = computed(() =>
   isAnual.value ? 'Equivale a 2 meses grátis · cobrança anual' : 'Cobrança mensal · cancele quando quiser',
 )
 
-const enterpriseMailto =
-  'mailto:jose.tarallo@gmail.com?subject=Lidimus%20Enterprise%20%E2%80%94%20contato%20comercial' +
-  '&body=Ol%C3%A1%2C%20tenho%20interesse%20no%20plano%20Enterprise%20do%20Lidimus.%0AEscrit%C3%B3rio%2Fempresa%3A%20%0AVolume%20estimado%20de%20documentos%2Fm%C3%AAs%3A%20'
+const enterpriseMailto = mailtoContato(
+  'Lidimus%20Enterprise%20%E2%80%94%20contato%20comercial',
+  'Ol%C3%A1%2C%20tenho%20interesse%20no%20plano%20Enterprise%20do%20Lidimus.%0AEscrit%C3%B3rio%2Fempresa%3A%20%0AVolume%20estimado%20de%20documentos%2Fm%C3%AAs%3A%20',
+)
 
 interface PlanoBase {
   nome: string

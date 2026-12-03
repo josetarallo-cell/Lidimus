@@ -133,7 +133,7 @@ watch(() => route.path, () => {
         Precisa de ajuda? Veja
         <NuxtLink to="/docs" class="app-footer-link">como cada ferramenta funciona</NuxtLink>
         ou
-        <a href="mailto:jose.tarallo@gmail.com?subject=Lidimus%20%E2%80%94%20suporte" class="app-footer-link">
+        <a :href="mailtoContato('Lidimus%20%E2%80%94%20suporte')" class="app-footer-link">
           fale com o suporte
         </a>.
       </p>

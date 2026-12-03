@@ -14,7 +14,7 @@
 
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { raizRepo, raizSaas } from './lidimus-update-comum.mjs'
+import { lerEnvAgenteBruto, raizRepo, raizSaas, valorDoEnv } from './lidimus-update-comum.mjs'
 
 // O ensaio lê estes para que a matriz de cenários possa perturbar um gate por
 // vez sem editar código. Só valem no alvo `ensaio`: em produção nada aqui é
@@ -29,6 +29,18 @@ export const CAMINHO_SELO_REPROVADO = resolve(raizRepo, '.lidimus', 'ensaio-repr
 // antes de qualquer coisa e retenta.
 export const CAMINHO_PUBLICACAO_PENDENTE = resolve(raizRepo, '.lidimus', 'publicacao-pendente.json')
 
+function urlPublicaDeProducao() {
+  const env = lerEnvAgenteBruto()
+  const url = valorDoEnv(env, 'LIDIMUS_URL_PUBLICA') || valorDoEnv(env, 'PUBLIC_BASE_URL')
+  if (!url) {
+    // Sem isto o smoke pularia o teste do site público e aprovaria um deploy que
+    // ninguém conferiu de fora.
+    console.error('LIDIMUS_URL_PUBLICA ausente em lidimus-saas/.env.agente')
+    process.exit(1)
+  }
+  return url.replace(/\/+$/, '')
+}
+
 function producao() {
   return {
     nome: 'producao',
@@ -39,7 +51,10 @@ function producao() {
     cwd: raizSaas,
 
     urlWeb: 'http://127.0.0.1:3000',
-    urlPublica: 'https://lidimus.gvlar.com.br',
+    // O endereço que o cliente digita. Muda com o domínio, por isso vem da
+    // configuração do agente; o PUBLIC_BASE_URL do .env local é o fallback de
+    // antes da virada para a VPS.
+    urlPublica: urlPublicaDeProducao(),
     // Saúde do sandbox é gate de preflight: promover algo que não está de pé em
     // 3100 é promover algo que ninguém validou.
     urlSandbox: 'http://127.0.0.1:3100',

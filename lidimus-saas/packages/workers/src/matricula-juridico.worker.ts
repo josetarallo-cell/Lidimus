@@ -12,7 +12,7 @@ export function startMatriculaJuridicoWorker(
   redisUrl: string,
   n8nWebhookUrl: string,
   callbackSecret: string,
-  publicBaseUrl: string,
+  baseDeRetorno: string,
   publisher: IORedis,
 ) {
   const worker = new Worker<MatriculaJuridicoJobPayload>(
@@ -33,7 +33,7 @@ export function startMatriculaJuridicoWorker(
         callbackUrl,
         callbackSecret,
         // Base para o n8n carregar as skills servidas pelo app
-        skillBaseUrl: `${publicBaseUrl}/api/skills`,
+        skillBaseUrl: `${baseDeRetorno}/api/skills`,
         params,
       })
     },

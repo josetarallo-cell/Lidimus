@@ -20,12 +20,12 @@
 
 import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { carimbo, lerEnvProducaoBruto, raizRepo, valorDoEnv } from './lidimus-update-comum.mjs'
+import { carimbo, exigirValor, lerEnvAgenteBruto, raizRepo, valorDoEnv } from './lidimus-update-comum.mjs'
 import { corrigirJsCode } from './n8n-parser-cauda-orfa-correcao.mjs'
 
 const simulacao = process.argv.includes('--dry-run')
-const env = lerEnvProducaoBruto()
-const base = (valorDoEnv(env, 'N8N_BASE_URL') || 'https://n8n.gvlar.com.br').replace(/\/+$/, '')
+const env = lerEnvAgenteBruto()
+const base = exigirValor(env, 'N8N_BASE_URL').replace(/\/+$/, '')
 const chave = valorDoEnv(env, 'N8N_API_KEY')
 
 if (!chave) {

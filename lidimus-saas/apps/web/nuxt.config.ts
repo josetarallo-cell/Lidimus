@@ -61,6 +61,10 @@ export default defineNuxtConfig({
     betterAuthSecret: process.env.BETTER_AUTH_SECRET,
     n8nCallbackSecret: process.env.N8N_CALLBACK_SECRET,
     publicBaseUrl: process.env.PUBLIC_BASE_URL,
+    // Por onde o n8n volta ao Lidimus: callbackUrl, fileUrl e skillBaseUrl.
+    // Vazio = PUBLIC_BASE_URL (ver server/lib/urlDeRetorno.ts). Na VPS vale
+    // http://web:3000 — n8n e web dividem a rede do compose.
+    callbackBaseUrl: process.env.CALLBACK_BASE_URL || '',
     googleCloudSaKeyJson: process.env.GOOGLE_CLOUD_SA_KEY_JSON,
     gcsBucketName: process.env.GCS_BUCKET_NAME || 'lidimus-job-files',
     // 60 e não 20 desde que a tela envia lote: com teto de 10 arquivos por lote,

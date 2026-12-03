@@ -80,7 +80,7 @@ const rota = useRoute()
             <h2>Ficou alguma dúvida?</h2>
             <p>
               Escreva para
-              <a href="mailto:jose.tarallo@gmail.com?subject=Lidimus%20%E2%80%94%20d%C3%BAvida">
+              <a :href="mailtoContato('Lidimus%20%E2%80%94%20d%C3%BAvida')">
                 o suporte
               </a>. Se a dúvida for sobre uma análise específica, mande o identificador dela — com
               ele conseguimos ver exatamente o que aconteceu.

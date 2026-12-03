@@ -4,6 +4,7 @@ import { useDb } from '../../lib/db'
 import { useQueues } from '../../lib/queue'
 import { requireAuth } from '../../lib/requireAuth'
 import { storeJobFile } from '../../lib/jobFile'
+import { baseDeRetorno, callbackDoN8n } from '../../lib/urlDeRetorno'
 import { exigirPermissaoDeCriar, vinculoDoUsuario } from '../../lib/orgAtiva'
 import { checkRateLimit } from '../../lib/rateLimit'
 import { exigirAcesso } from '../../lib/planAccess'
@@ -88,10 +89,10 @@ export default defineEventHandler(async (event) => {
     Buffer.from(filePart.data),
     mimeType,
     originalName,
-    config.publicBaseUrl,
+    baseDeRetorno(config),
   )
 
-  const callbackUrl = `${config.publicBaseUrl}/api/webhooks/n8n-callback`
+  const callbackUrl = callbackDoN8n(config)
 
   await kmlQueue.add('process', {
     jobId: job.id,

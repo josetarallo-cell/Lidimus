@@ -22,7 +22,11 @@ const N8N_CROQUI_WEBHOOK_PATH = process.env.N8N_CROQUI_WEBHOOK_PATH!
 const N8N_KML_WEBHOOK_PATH = process.env.N8N_KML_WEBHOOK_PATH!
 const N8N_INJECTION_WEBHOOK_PATH = process.env.N8N_INJECTION_WEBHOOK_PATH!
 const N8N_CALLBACK_SECRET = process.env.N8N_CALLBACK_SECRET!
-const PUBLIC_BASE_URL = process.env.PUBLIC_BASE_URL!
+// Por onde o n8n volta ao Lidimus (callback e skills). Vazio = PUBLIC_BASE_URL;
+// na VPS é http://web:3000, a rede interna do compose — ver
+// apps/web/server/lib/urlDeRetorno.ts, que faz a mesma escolha do lado do web.
+const BASE_DE_RETORNO = (process.env.CALLBACK_BASE_URL || process.env.PUBLIC_BASE_URL || '')
+  .trim().replace(/\/+$/, '')
 
 const required = [
   'DATABASE_URL', 'REDIS_URL', 'N8N_BASE_URL',
@@ -55,16 +59,16 @@ const publisher = createRedisConnection(REDIS_URL)
 // pelo callback do n8n: quando a revisão fecha (respondida, expirada ou sem
 // recorte), é daqui que a análise jurídica sai.
 const filas = createQueues(REDIS_URL)
-const CALLBACK_URL = `${PUBLIC_BASE_URL}/api/webhooks/n8n-callback`
+const CALLBACK_URL = `${BASE_DE_RETORNO}/api/webhooks/n8n-callback`
 const enfileirarJuridico = (payload: MatriculaJuridicoJobPayload) =>
   filas.matriculaJuridicoQueue.add('process', payload)
 
 const workers = [
   startMatriculaOcrWorker(db, REDIS_URL, N8N_BASE_URL + N8N_MATRICULA_OCR_WEBHOOK_PATH, N8N_CALLBACK_SECRET, publisher),
   startMatriculaRevisaoWorker(db, REDIS_URL, enfileirarJuridico, CALLBACK_URL, publisher),
-  startMatriculaJuridicoWorker(db, REDIS_URL, N8N_BASE_URL + N8N_MATRICULA_JURIDICO_WEBHOOK_PATH, N8N_CALLBACK_SECRET, PUBLIC_BASE_URL, publisher),
+  startMatriculaJuridicoWorker(db, REDIS_URL, N8N_BASE_URL + N8N_MATRICULA_JURIDICO_WEBHOOK_PATH, N8N_CALLBACK_SECRET, BASE_DE_RETORNO, publisher),
   startMatriculaDocWorker(db, REDIS_URL, N8N_BASE_URL + N8N_MATRICULA_DOC_WEBHOOK_PATH, N8N_CALLBACK_SECRET, publisher),
-  startCroquiWorker(db, REDIS_URL, N8N_BASE_URL + N8N_CROQUI_WEBHOOK_PATH, N8N_CALLBACK_SECRET, PUBLIC_BASE_URL, publisher),
+  startCroquiWorker(db, REDIS_URL, N8N_BASE_URL + N8N_CROQUI_WEBHOOK_PATH, N8N_CALLBACK_SECRET, BASE_DE_RETORNO, publisher),
   startKmlWorker(db, REDIS_URL, N8N_BASE_URL + N8N_KML_WEBHOOK_PATH, N8N_CALLBACK_SECRET, publisher),
   startInjectionWorker(db, REDIS_URL, N8N_BASE_URL + N8N_INJECTION_WEBHOOK_PATH, N8N_CALLBACK_SECRET, publisher),
 ]

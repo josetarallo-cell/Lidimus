@@ -1,6 +1,11 @@
 <script setup lang="ts">
 definePageMeta({ layout: false })
 
+// O endereço de quem está lendo, como em docs/api.vue — um domínio escrito aqui
+// ficaria para trás na troca de domínio.
+const url = useRequestURL()
+const BASE = `${url.protocol}//${url.host}`
+
 useHead({
   title: 'Análise de matrícula — Lidimus',
   meta: [
@@ -245,7 +250,7 @@ const SECOES = [
         Escritório e Enterprise:
       </p>
       <div class="bloco">
-        <pre v-pre><code>curl -X POST https://lidimus.gvlar.com.br/api/v1/matriculas \
+        <pre><code>curl -X POST {{ BASE }}/api/v1/matriculas \
   -H "Authorization: Bearer $LIDIMUS_API_KEY" \
   -F "file=@matricula.pdf"</code></pre>
       </div>

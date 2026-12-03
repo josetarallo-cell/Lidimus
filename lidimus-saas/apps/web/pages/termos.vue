@@ -70,7 +70,7 @@ const LEGAIS = [
         <h2>Dúvidas sobre estes Termos</h2>
         <p>
           Escreva para
-          <a href="mailto:jose.tarallo@gmail.com?subject=Lidimus%20%E2%80%94%20Termos%20de%20Uso">
+          <a :href="mailtoContato('Lidimus%20%E2%80%94%20Termos%20de%20Uso')">
             o suporte
           </a>. Para pedidos relativos aos seus dados pessoais, o canal e o procedimento estão na
           <NuxtLink to="/privacidade#direitos">Política de Privacidade</NuxtLink>.

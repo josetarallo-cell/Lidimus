@@ -28,9 +28,9 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync, unlinkSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import {
-  buscarComRepeticao, carimbo, compararArvores, conferirRamoDeProducao, executar, git, hashArvore,
-  lerEnvProducaoBruto, lerMarcador, montarLinkAprovacao, raizSaas,
-  resumoPendencia, valorDoEnv, CAMINHO_MARCADOR,
+  buscarComRepeticao, carimbo, compararArvores, conferirRamoDeProducao, executar, exigirValor, git,
+  hashArvore, lerEnvAgenteBruto, lerMarcador, montarLinkAprovacao, raizSaas,
+  resumoPendencia, CAMINHO_MARCADOR,
 } from './lidimus-update-comum.mjs'
 import {
   escolherAlvo, lerSelo,
@@ -45,9 +45,9 @@ const ehGeral = process.argv.includes('--geral')
 const alvo = escolherAlvo()
 
 // Onde o link de aprovação do WhatsApp aponta (webhook do workflow
-// "Lidimus Aprovar"). Vive no .env de produção junto do LIDIMUS_UPDATE_TOKEN.
-const URL_APROVAR = valorDoEnv(lerEnvProducaoBruto(), 'LIDIMUS_APROVAR_URL')
-  || 'https://n8n.gvlar.com.br/webhook/lidimus-aprovar'
+// "Lidimus Aprovar"). Vive na configuração do agente junto do
+// LIDIMUS_UPDATE_TOKEN e muda com o domínio do n8n — por isso não tem padrão.
+const URL_APROVAR = exigirValor(lerEnvAgenteBruto(), 'LIDIMUS_APROVAR_URL')
 
 // SQL que não pode rodar sozinho às 5h. O histórico tem casos reais: a
 // migration 0015_papeis_equipe faz DELETE FROM organizations e dropa

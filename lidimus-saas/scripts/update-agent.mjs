@@ -31,7 +31,7 @@ import { spawn } from 'node:child_process'
 import { mkdirSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import {
-  aprovarSandbox, conferirTicket, hashArvore, lerEnvProducaoBruto,
+  aprovarSandbox, conferirTicket, exigirValor, hashArvore, lerEnvAgenteBruto,
   montarLinkAprovacao, raizRepo, raizSaas, resumoPendencia, valorDoEnv,
 } from './lidimus-update-comum.mjs'
 
@@ -39,14 +39,15 @@ const PORTA = Number(process.env.PORTA_UPDATE_AGENT || 8099)
 const ENDERECO = '127.0.0.1'
 const ROTA = '/lidimus-update'
 
-const envProducao = lerEnvProducaoBruto()
-const URL_APROVAR = valorDoEnv(envProducao, 'LIDIMUS_APROVAR_URL')
-  || 'https://n8n.gvlar.com.br/webhook/lidimus-aprovar'
+const envAgente = lerEnvAgenteBruto()
+// Onde o link de aprovação do WhatsApp aponta (webhook do workflow "Lidimus
+// Aprovar"). Muda com o domínio do n8n, por isso não tem valor padrão.
+const URL_APROVAR = exigirValor(envAgente, 'LIDIMUS_APROVAR_URL')
 
-const token = valorDoEnv(envProducao, 'LIDIMUS_UPDATE_TOKEN')
+const token = valorDoEnv(envAgente, 'LIDIMUS_UPDATE_TOKEN')
 if (!token || token.length < 32) {
   console.error(
-    'LIDIMUS_UPDATE_TOKEN ausente ou curto demais no lidimus-saas/.env.\n' +
+    'LIDIMUS_UPDATE_TOKEN ausente ou curto demais no lidimus-saas/.env.agente.\n' +
     'Gere um com:  node -e "console.log(require(\'crypto\').randomBytes(32).toString(\'hex\'))"',
   )
   process.exit(1)

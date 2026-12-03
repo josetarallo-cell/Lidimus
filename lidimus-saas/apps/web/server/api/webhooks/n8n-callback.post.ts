@@ -8,6 +8,7 @@ import { prepararLeitura } from '../../lib/revisaoDaLeitura'
 import { computarAutenticidadeFinal } from '../../lib/autenticidadeFinal'
 import { jobs, refundJobCredits } from '@lidimus/db'
 import { publishJobEvent } from '../../lib/jobEvents'
+import { callbackDoN8n } from '../../lib/urlDeRetorno'
 import { createHmac, timingSafeEqual } from 'crypto'
 
 // Índice compacto dos tokens do OCR, com caixa e confiança por palavra. Vem
@@ -234,7 +235,7 @@ export default defineEventHandler(async (event) => {
       [body.stage]: result,
       ...(usage ? { _usage: usage } : {}),
     }
-    const callbackUrl = `${config.publicBaseUrl}/api/webhooks/n8n-callback`
+    const callbackUrl = callbackDoN8n(config)
     const params = ((job.inputMeta as Record<string, unknown>)?.params ?? {}) as Record<string, unknown>
 
     if (body.stage === 'ocr') {
@@ -400,7 +401,7 @@ export default defineEventHandler(async (event) => {
       [body.stage]: result,
       ...(usage ? { _usage: usage } : {}),
     }
-    const callbackUrl = `${config.publicBaseUrl}/api/webhooks/n8n-callback`
+    const callbackUrl = callbackDoN8n(config)
 
     if (body.stage === 'ocr') {
       // O PDF já foi lido — o binário não é mais necessário na extração

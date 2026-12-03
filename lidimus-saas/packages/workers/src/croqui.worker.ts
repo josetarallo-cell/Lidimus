@@ -12,7 +12,7 @@ export function startCroquiWorker(
   redisUrl: string,
   n8nWebhookUrl: string,
   callbackSecret: string,
-  publicBaseUrl: string,
+  baseDeRetorno: string,
   publisher: IORedis,
 ) {
   const worker = new Worker<CroquiJobPayload>(
@@ -33,7 +33,7 @@ export function startCroquiWorker(
         callbackUrl,
         callbackSecret,
         // Base para o n8n carregar a skill croqui-matricula servida pelo app
-        skillBaseUrl: `${publicBaseUrl}/api/skills`,
+        skillBaseUrl: `${baseDeRetorno}/api/skills`,
         params,
       })
     },

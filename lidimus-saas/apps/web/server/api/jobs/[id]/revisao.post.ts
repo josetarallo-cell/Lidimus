@@ -8,6 +8,7 @@ import { useQueues } from '../../../lib/queue'
 import { requireAuth } from '../../../lib/requireAuth'
 import { getJobForUser } from '../../../lib/getJobForUser'
 import { publishJobEvent } from '../../../lib/jobEvents'
+import { callbackDoN8n } from '../../../lib/urlDeRetorno'
 
 // Fim da etapa de revisão pelo caminho do usuário: as correções entram no texto
 // e a análise jurídica sai com o texto corrigido.
@@ -130,7 +131,7 @@ export default defineEventHandler(async (event) => {
   const { matriculaJuridicoQueue, connection } = useQueues()
   await matriculaJuridicoQueue.add('process', {
     jobId,
-    callbackUrl: `${config.publicBaseUrl}/api/webhooks/n8n-callback`,
+    callbackUrl: callbackDoN8n(config),
     textoOcr: resultado.texto,
     totalPaginas: typeof ocr.total_paginas === 'number' ? ocr.total_paginas : undefined,
     params: ((bruto.inputMeta as Record<string, unknown>)?.params ?? {}) as never,
