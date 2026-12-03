@@ -12,7 +12,18 @@ e se acessam por túnel SSH.
 | `postgres-init/01-bancos.sh` | cria os bancos `lidimus`, `n8n`, `evolution` no primeiro `up` |
 | `.env.example` | modelo do `.env` (único arquivo de segredos da stack) |
 
-Comandos marcados **[PC]** rodam no PowerShell desta máquina; **[VPS]** dentro do `ssh root@179.198.99.182`.
+Comandos marcados **[PC]** rodam no PowerShell desta máquina; **[VPS]** dentro do `ssh lidimus-vps`.
+
+O alias `lidimus-vps` (antes `gvlar-vps`, que continua valendo) está no
+`~/.ssh/config` do PC. Use o `ssh` do Windows (`C:\Windows\System32\OpenSSH`),
+que conversa com o ssh-agent onde a chave está carregada; o do Git Bash não o
+enxerga. Os scripts do `lidimus-saas` já fazem isso.
+
+**Depois da virada, a VPS é a produção e o PC é o sandbox.** O deploy diário
+continua sendo `pnpm sandbox:ok` → Lidimus Update das 5h: as imagens são
+construídas no PC, enviadas por SSH e promovidas na VPS
+(`LIDIMUS_PRODUCAO_DESTINO=vps` no `lidimus-saas/.env.agente`,
+docs/25-lidimus-update.md). Este README cobre a montagem inicial e o socorro à mão.
 
 ---
 
@@ -30,8 +41,8 @@ free -h   # Swap: 2.0Gi
 
 **[PC]**
 ```powershell
-ssh root@179.198.99.182 "mkdir -p /opt/stack"
-scp -r C:\Users\Servidor\Documents\git\lidimus\deploy\vps\* root@179.198.99.182:/opt/stack/
+ssh lidimus-vps "mkdir -p /opt/stack"
+scp -r C:\Users\Servidor\Documents\git\lidimus\deploy\vps\* lidimus-vps:/opt/stack/
 ```
 
 **[VPS]** — criar o `.env` a partir do modelo:
@@ -49,14 +60,15 @@ nano .env
 O `nuxt build` não cabe em 4 GB/1 vCPU. As imagens vão prontas daqui: são as
 mesmas que estão em produção agora.
 
-**[PC]** — não use `docker save | ssh` no PowerShell 5.1: o pipe dele converte binário em texto e corrompe o tar.
+**[PC]** — não use `docker save | ssh` no PowerShell 5.1: o pipe dele converte
+binário em texto e corrompe o tar. O script abaixo faz o stream pelo Node
+(`docker save` → gzip → `ssh docker load`) e confere a tag do lado de lá:
 ```powershell
-docker save lidimus-saas-web:latest lidimus-saas-worker:latest -o $env:TEMP\lidimus-imagens.tar
-scp $env:TEMP\lidimus-imagens.tar root@179.198.99.182:/root/
+cd C:\Users\Servidor\Documents\git\lidimus\lidimus-saas
+node scripts/lidimus-remoto.mjs enviar lidimus-saas-web:latest lidimus-saas-worker:latest
 ```
 **[VPS]**
 ```bash
-docker load -i /root/lidimus-imagens.tar && rm /root/lidimus-imagens.tar
 cd /opt/stack && docker compose build n8n
 ```
 
@@ -95,8 +107,8 @@ docker stop evolution-api
 docker exec evolution-db pg_dump -U evolution -Fc -d evolution -f /tmp/evolution.dump
 docker cp evolution-db:/tmp/evolution.dump $env:TEMP\evolution.dump
 
-scp $env:TEMP\lidimus.dump $env:TEMP\evolution.dump root@179.198.99.182:/opt/stack/
-scp -r $env:TEMP\n8n-export root@179.198.99.182:/opt/stack/
+scp $env:TEMP\lidimus.dump $env:TEMP\evolution.dump lidimus-vps:/opt/stack/
+scp -r $env:TEMP\n8n-export lidimus-vps:/opt/stack/
 ```
 
 **[VPS]** — importar:
@@ -111,11 +123,34 @@ docker compose run --rm -v /opt/stack/n8n-export:/export:ro n8n import:entities 
 rm -rf lidimus.dump evolution.dump n8n-export   # o export do n8n contém as credenciais
 ```
 
-## 5. Desativar o que depende desta máquina
+## 5. Túnel reverso PC → VPS
 
-No n8n da VPS, **antes** de abrir o tráfego, desative os workflows que chamam
-`http://host.docker.internal:8099` (o agente do Lidimus Update, que roda no PC):
-**Lidimus Update** e **Lidimus Aprovar**. Na VPS eles só falhariam.
+Os workflows **Lidimus Update** e **Lidimus Aprovar** chamam
+`http://host.docker.internal:8099` (o agente do deploy, que roda no PC), e o
+sandbox do PC usa este n8n, que devolve o callback em
+`http://host.docker.internal:3100`. Na VPS, `host.docker.internal` é o gateway
+do Docker (`extra_hosts: host-gateway` no compose; nesta VPS, `172.16.0.1`), e
+o túnel do PC abre exatamente essas duas portas nele, invisíveis da internet.
+
+**[VPS]** (feito em 03/12/2026):
+`/etc/ssh/sshd_config.d/60-lidimus-tunel.conf` com `GatewayPorts clientspecified`.
+
+**[PC]** — o túnel liga com `LIDIMUS_PRODUCAO_DESTINO=vps` (ou
+`LIDIMUS_TUNEL_VPS=1`, para testar antes) no `lidimus-saas/.env.agente`. Sobe
+pelo atalho "Lidimus - tunel VPS" em Inicializar e o vigia do agente o religa a
+cada 15 min:
+```powershell
+wscript scripts\tunel-vps-oculto.vbs
+node scripts/tunel-vps.mjs --status        # "conectado": true
+```
+**[VPS]** — conferir de dentro do n8n:
+```bash
+docker compose exec n8n wget -qO- -S http://host.docker.internal:8099/status 2>&1 | head -1   # 401 = agente vivo
+docker compose exec n8n wget -qO- http://host.docker.internal:3100/api/health                 # só com o sandbox de pé
+```
+Durante o ensaio (com o PC ainda em produção), mantenha **todos** os workflows
+da VPS desativados: senão o "Lidimus Update" das 5h e os agendamentos da gvlar
+e do DailyTasks disparam duas vezes.
 
 ## 6. DNS e subida
 
@@ -143,7 +178,7 @@ uma mensagem de teste pela Evolution.
 ## Administração por túnel
 
 ```powershell
-ssh -L 5432:127.0.0.1:5432 -L 8080:127.0.0.1:8080 root@179.198.99.182
+ssh -L 5432:127.0.0.1:5432 -L 8080:127.0.0.1:8080 lidimus-vps
 ```
 Com o túnel aberto: migrations do Drizzle com
 `DATABASE_URL=postgresql://lidimus:<senha>@localhost:5432/lidimus`, e o manager
@@ -153,5 +188,16 @@ estar livre (pare o Postgres da produção antiga ou use `-L 15432:...`).
 ## Rollback
 
 Até apagar os volumes antigos, voltar é: DNS de volta para os CNAMEs do túnel,
-e `docker compose start` nos dois composes do PC. O que foi gravado na VPS
-depois da virada não volta junto.
+`docker compose start` nos dois composes do PC e
+`LIDIMUS_PRODUCAO_DESTINO=local` no `lidimus-saas/.env.agente` (o deploy das 5h
+volta a mirar o PC). O que foi gravado na VPS depois da virada não volta junto.
+
+## Deploy e backups na VPS
+
+- O deploy troca só **imagens** (`lidimus-saas-{web,worker}:latest`). O compose
+  e o `Caddyfile` daqui são sincronizados à mão (`scp` + `docker compose up -d`).
+  Todo deploy compara os dois com os de `/opt/stack` e avisa no relatório se
+  divergirem.
+- O dump de antes de cada deploy fica em `/opt/stack/backups` (os 7 mais
+  recentes) e uma cópia vem para `backups/` no PC.
+- Troca de domínio: docs/27-troca-de-dominio.md.

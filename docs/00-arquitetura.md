@@ -1,5 +1,12 @@
 # Arquitetura
 
+> **Migração para a VPS (dez/2026).** Este documento descreve a produção no PC.
+> Depois da virada, web, worker, Postgres, Redis, n8n e Evolution rodam na VPS
+> atrás do Caddy ([deploy/vps/](../deploy/vps/README.md)); o `cloudflared` sai, o
+> n8n devolve os callbacks pela rede interna (`CALLBACK_BASE_URL=http://web:3000`)
+> e o PC fica com o sandbox. O n8n também serve à gvlar (outro projeto): ver
+> "Dois projetos" no CLAUDE.md.
+
 Visão geral do sistema Lidimus: o que roda onde, como os dados fluem e o que cada peça faz.
 
 ## Componentes

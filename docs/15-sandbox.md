@@ -1,5 +1,10 @@
 # Sandbox — desenvolver sem tocar em produção
 
+> **Com a produção na VPS (dez/2026)** o sandbox continua aqui, igual. O que muda:
+> o n8n passa a ser o da VPS e só alcança o callback do sandbox
+> (`host.docker.internal:3100`) pelo túnel reverso (`scripts/tunel-vps.mjs`).
+> Sem túnel, as análises do sandbox ficam presas em `processing` até o watchdog.
+
 O `docker-compose.yml` **não é um compose de dev**: ele inclui o serviço `cloudflared`, que publica o container `web` em `https://lidimus.gvlar.com.br`. O `.env` ao lado dele é o de produção. Consequência: `pnpm dev`, `pnpm dev:local` e qualquer `docker compose up` naquele arquivo mexem no site no ar — mesmo banco, mesma fila, mesmo bucket, mesmo Resend.
 
 Este documento descreve o ambiente paralelo, isolado, para trabalhar em alterações de código.

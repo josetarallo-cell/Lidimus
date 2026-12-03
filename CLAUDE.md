@@ -4,7 +4,38 @@ Orientação para o Claude Code neste repositório. O projeto é todo em portugu
 
 Lidimus é um SaaS de análise documental imobiliária: o cliente envia a matrícula de um imóvel (PDF) e recebe um **relatório técnico**. O sistema também gera croqui, memorial descritivo a partir de KML, verifica a autenticidade de PDFs e detecta injeção de prompt em PDFs. A documentação de verdade está em [docs/](docs/) — este arquivo resume e aponta para ela.
 
-## ⚠️ Esta máquina é a produção
+## Dois projetos
+
+| | **Lidimus** (este repositório) | **gvlar** (outro repositório, `josetarallo-cell/gvlar`) |
+|---|---|---|
+| O que é | SaaS para profissionais que pesquisam matrículas de imóveis, memoriais descritivos e autenticidade de documentos (prevenção de fraude) | Negócio de imóveis, terrenos e galpões |
+| Endereço | `lidimus.gvlar.com.br`, que passa a ser `lidimus.com.br` | `gvlar.com.br` / `app.gvlar.com.br`, com hospedagem própria na Hostinger, **fora da VPS** |
+| Infra | VPS da Hostinger (`ssh lidimus-vps`): web, worker, Postgres, Redis, Caddy | nada próprio na VPS |
+
+O **n8n** e a **Evolution** (WhatsApp) rodam na infra do Lidimus e servem aos dois projetos. O endereço final do n8n é `n8n.lidimus.com.br` (hoje `n8n.gvlar.com.br`).
+
+| Dono | Workflows |
+|---|---|
+| Lidimus | lidimus-OCR, -Juridico, -Doc, -croqui, Descritor de Terreno KML, PDF Report Analyzer, Lidimus Update, Lidimus Aprovar |
+| gvlar | Gerar Estudo Onepage (botão "Estudo" do terreno), Gerar Descrição Imóvel (botão "Gerar com IA"), W2K Ingestão/Processar/Notificar/Agendador (kanban de terrenos) |
+| independente | DailyTasks |
+
+- **As rotas da gvlar não mudam.** Tudo o que o n8n chama em `gvlar.com.br` continua igual. Só `lidimus.gvlar.com.br` vira `lidimus.com.br`.
+- A gvlar chama os webhooks do n8n direto do navegador e do servidor, com o endereço fixo no código de lá. Por isso o n8n antigo fica como **alias** (sem redirecionar) até o repositório `gvlar` ser atualizado ([docs/27-troca-de-dominio.md](docs/27-troca-de-dominio.md)).
+
+## ⚠️ Onde está a produção: migração para a VPS em andamento (dez/2026)
+
+**Até a virada, a produção continua NESTA máquina** (descrita logo abaixo). A virada é uma chave só, `LIDIMUS_PRODUCAO_DESTINO=local|vps` no `lidimus-saas/.env.agente`. Depois dela, a VPS é a produção e o PC fica só com o sandbox e com o build das imagens. Regras que já valem:
+
+- **VPS**: `ssh lidimus-vps` (alias no `~/.ssh/config`; `gvlar-vps` é o nome antigo). Use sempre o `ssh` do Windows (`C:\Windows\System32\OpenSSH\ssh.exe`, que é o que o PowerShell chama), porque só ele enxerga o ssh-agent onde está a chave. A stack fica em `/opt/stack` e é versionada em [deploy/vps/](deploy/vps/).
+- Comandos na VPS rodam **lá** (`ssh lidimus-vps 'cd /opt/stack && docker compose …'`). Nunca use `DOCKER_HOST=ssh://`: o compose leria o `.env` e os caminhos deste PC.
+- Imagens são construídas **no PC** (o `nuxt build` não cabe em 4 GB) e enviadas com `node scripts/lidimus-remoto.mjs enviar <tag>`. Não use `docker save | ssh` no PowerShell, que corrompe binário.
+- **O deploy continua sendo `pnpm sandbox:ok`.** Com `destino=vps`, o Lidimus Update das 5h envia a imagem do ensaio, faz o dump lá (com cópia em `backups/` no PC), migra, recria e faz o smoke na VPS ([scripts/lidimus-remoto.mjs](lidimus-saas/scripts/lidimus-remoto.mjs)).
+- **Túnel reverso** ([scripts/tunel-vps.mjs](lidimus-saas/scripts/tunel-vps.mjs)): abre as portas 8099 (agente do deploy) e 3100 (sandbox) deste PC no gateway Docker da VPS, que é por onde o n8n de lá chega a `host.docker.internal`. Sem túnel não há deploy nem callback para o sandbox; o site segue no ar.
+- **Só a branch `main` vai para produção** (`LIDIMUS_RAMO_PRODUCAO`). Fora dela, o `sandbox:ok`, o ensaio e o deploy recusam. A obra da migração está na branch `VPS`, que será mesclada na virada.
+- **Endereço nunca fica escrito no código.** O site usa `PUBLIC_BASE_URL`; o retorno do n8n usa `CALLBACK_BASE_URL` (na VPS, `http://web:3000`, pela rede interna); os scripts do agente usam `LIDIMUS_URL_PUBLICA`, `N8N_BASE_URL` e `LIDIMUS_APROVAR_URL` do `.env.agente`. Serviços externos presos ao domínio (Google OAuth, Stripe, Resend) e o passo a passo da troca estão em [docs/27-troca-de-dominio.md](docs/27-troca-de-dominio.md).
+
+### Produção atual (PC, até a virada)
 
 O `lidimus-saas/docker-compose.yml` e o `.env` **servem o site no ar** (`cloudflared` → `https://lidimus.gvlar.com.br`). Não são de desenvolvimento.
 
@@ -37,7 +68,7 @@ Detalhes: [docs/15-sandbox.md](docs/15-sandbox.md), [docs/10-ambiente-local.md](
 - `n8n/`: exports JSON dos workflows. **Podem estar defasados em relação ao que está no ar.**
 - `docs/`: documentação numerada (00 arquitetura, 15 sandbox, 25 automação de deploy, 30 banco, 40 hotfix, 90 troubleshooting…).
 - `.claude/skills/`: skills jurídicas. Parte delas é copiada para `apps/web/server/assets/skills/` e servida aos workflows do n8n por `server/api/skills/[name].get.ts`. Depois de editar uma skill, atualize a cópia.
-- `deploy/vps/`: stack planejada para VPS (Caddy + n8n + Evolution). Ainda não está em uso.
+- `deploy/vps/`: stack da VPS (Caddy + Postgres + Redis + web + worker + n8n + Evolution). O `README.md` de lá cobre a montagem e o socorro à mão. Os arquivos têm LF obrigatório (`.gitattributes`).
 - `backups/`, `tmp/` e `.lidimus/` estão no gitignore. `backups/` guarda dumps com **dados de clientes**: nunca versionar nem publicar.
 
 ## Comandos (em `lidimus-saas/`)

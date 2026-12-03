@@ -116,6 +116,41 @@ na produção.
 | `scripts/ensaio-preparar.mjs` | host | Gera o `.env.ensaio` e clona o banco de produção para o ensaio |
 | `scripts/n8n-diff.mjs` | host | Compara os workflows do n8n com os JSONs de `n8n/` |
 | `scripts/verificar-env-producao.mjs` | host | Confere `.env` + `docker-compose.yml` antes de subir |
+| `scripts/lidimus-remoto.mjs` | host | Executa na VPS, por SSH, o que o pipeline executava no Docker local; envia imagens |
+| `scripts/tunel-vps.mjs` + `tunel-vps-oculto.vbs` | host, Inicializar + vigia | Túnel reverso: o n8n da VPS alcança o agente (8099) e o sandbox (3100) |
+| `lidimus-saas/.env.agente` | host, fora do git | Configuração do agente (token, URLs, destino da produção). Cai no `.env` se faltar |
+
+## Produção na VPS (`LIDIMUS_PRODUCAO_DESTINO=vps`)
+
+A partir da migração de dezembro de 2026 a produção mora numa VPS
+(`/opt/stack`, [deploy/vps/](../deploy/vps/README.md)), e o PC fica com o sandbox e
+com os builds. O perfil continua se chamando `producao`: muda só para onde ele
+aponta, por uma chave no `lidimus-saas/.env.agente`.
+
+| | `local` (até a virada) | `vps` |
+|---|---|---|
+| `docker` / `docker compose` | neste PC | na VPS, por `ssh lidimus-vps sh -s` (script pelo stdin, nunca `DOCKER_HOST`) |
+| Imagem | `docker tag` da candidata do ensaio | a candidata vai do PC para a VPS (`docker save` → gzip → `ssh docker load`, idempotente pela tag) e então o `tag` é feito lá. O ensaio geral das 3h30 já pré-envia; sem selo, builda no PC e envia |
+| Dump | `backups/` no PC | `/opt/stack/backups` (7 mais recentes) + cópia por `scp` em `backups/` no PC |
+| Saúde e smoke | `127.0.0.1:3000` | `curl 127.0.0.1:3000` rodado na VPS (o laço de tentativas roda lá, num SSH só) |
+| Disco mínimo | 20 GB (`LIDIMUS_ESPACO_MINIMO_GB`) | 8 GB na VPS (`LIDIMUS_ESPACO_MINIMO_GB_VPS`) |
+| `.env` conferido | `lidimus-saas/.env` | só os **nomes** das chaves de `/opt/stack/.env` (nenhum valor sai da VPS), contra `deploy/vps/docker-compose.yml` |
+| Configuração | — | `docker-compose.yml` e `Caddyfile` de `/opt/stack` comparados por sha256 com `deploy/vps/`; divergência só avisa |
+| Limpeza | local | imagens e dumps na VPS; candidatas e cache de build no PC |
+
+O n8n também passa a morar na VPS e continua chamando
+`host.docker.internal:8099`: o túnel reverso (`scripts/tunel-vps.mjs`) abre essa
+porta, e a 3100 do sandbox, no gateway Docker da VPS. Por isso nenhum workflow
+mudou. Com o PC desligado o site segue no ar; só o deploy e o sandbox param.
+
+**Virar e desvirar** é trocar `LIDIMUS_PRODUCAO_DESTINO` e conferir com
+`pnpm update:simular`, que mostra `"destino": "vps (lidimus-vps:/opt/stack)"`
+no relatório.
+
+**Só a `main` vai para produção.** O preflight, o ensaio geral e o
+`sandbox:ok` recusam outra branch (`LIDIMUS_RAMO_PRODUCAO`, padrão `main`), e o
+lembrete das 22h fica calado. Uma branch de obra deixada no checkout adia o
+deploy com o motivo no WhatsApp, em vez de subir código pela metade.
 
 ### Por que precisa de um agente no host
 

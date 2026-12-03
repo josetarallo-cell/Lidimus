@@ -1,5 +1,11 @@
 # Banco de dados
 
+> **Com a produção na VPS (dez/2026)**, `pnpm db:migrate` neste PC migra o banco
+> antigo, que já não é produção. Em produção as migrations rodam pelo deploy
+> (`compose run --rm --no-deps web pnpm --filter db migrate` na VPS). À mão, use
+> o túnel `ssh -L` de [deploy/vps/README.md](../deploy/vps/README.md#administração-por-túnel).
+> Os dumps de antes de cada deploy ficam em `/opt/stack/backups` e têm cópia em `backups/`.
+
 Postgres 16, acessado via Drizzle ORM (`packages/db`). Este documento cobre acesso, consultas, migrations, backup e restore.
 
 ## Dois bancos, portas diferentes

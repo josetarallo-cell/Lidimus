@@ -1,5 +1,10 @@
 # Ensaio — testar o deploy sem arriscar a produção
 
+> **Com a produção na VPS (dez/2026)** o ensaio continua rodando no PC (é aqui que
+> as imagens são construídas). O ensaio geral passa a **pré-enviar** as
+> candidatas seladas para a VPS, e o `ensaio-preparar --do-zero` tira o dump de
+> lá. A matriz de cenários não muda: ela usa o perfil `ensaio`, sempre local.
+
 O `lidimus-update.mjs` é o script mais perigoso do repositório: ele builda,
 aplica migrations, recria containers e empurra para o GitHub, sozinho, às 5h da
 manhã. Até 27/08/2026 ele **só rodava em produção** — não existia nenhum outro

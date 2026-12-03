@@ -1,5 +1,10 @@
 # Deploy na VPS
 
+> **Obsoleto em parte.** O `docker-compose.prod.yml` descrito aqui foi substituído
+> pela stack de [deploy/vps/](../deploy/vps/README.md) (Caddy + n8n + Evolution,
+> imagens construídas no PC). Para a VPS, siga o README de lá e
+> [25-lidimus-update.md](25-lidimus-update.md#produção-na-vps-lidimus_producao_destinovps).
+
 Passo a passo para colocar (ou atualizar) o Lidimus em produção usando `docker-compose.prod.yml`.
 
 > **O deploy do dia a dia é automático.** O que está descrito aqui é o

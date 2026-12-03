@@ -155,3 +155,27 @@ Se ambos respondem (`200`, `{"status":"ok"}`), produção está inteira e não h
 **Causa comum:** alguém rodou SQL manual em produção que já criou o que a migration tentaria criar, ou a migration já foi aplicada mas o histórico local (`drizzle/meta/_journal.json`) está desatualizado.
 
 **Solução:** nunca editar uma migration já aplicada — investigar o estado real do schema no banco (`\d nome_tabela` no psql) antes de decidir se a migration precisa ser marcada como já aplicada ou se precisa ser corrigida com uma nova migration. Ver [30-banco-de-dados.md](30-banco-de-dados.md).
+
+---
+
+### Script mandado à VPS pelo PowerShell: a primeira linha dá `not found`
+
+**Sintoma:** `$script | ssh lidimus-vps sh -s` executa tudo, menos a primeira linha, que falha com algo como `sh: 1: ﻿set: not found` (repare no caractere invisível antes do comando). Visto em 03/12/2026.
+
+**Causa:** o PowerShell 5.1 põe um BOM UTF-8 no começo do que manda pelo pipe para um executável nativo. O `sh` lê o BOM como parte do primeiro comando.
+
+**Solução:** pelos scripts, nada a fazer: o `executarRemoto` (`scripts/lidimus-remoto.mjs`) manda o script pelo stdin do Node, sem BOM. À mão, use o Bash, ou comece o script com uma linha vazia ou um comentário. O mesmo pipe também corrompe binário: imagem Docker vai por `node scripts/lidimus-remoto.mjs enviar <tag>`, nunca por `docker save | ssh`.
+
+---
+
+### O n8n da VPS não alcança `host.docker.internal:8099` (deploy) ou `:3100` (sandbox)
+
+**Como funciona:** o túnel reverso do PC (`scripts/tunel-vps.mjs`) abre essas portas no IP da `docker0` da VPS, que é para onde `host.docker.internal` aponta (`extra_hosts: host-gateway`). **Nesta VPS esse IP é `172.16.0.1`, não o `172.17.0.1` de costume**, e o túnel o lê da própria VPS a cada conexão.
+
+**Conferir, em ordem:**
+1. `node scripts/tunel-vps.mjs --status` no PC deve mostrar `"conectado": true`. Se não houver instância, o túnel está desligado no `.env.agente` (`LIDIMUS_PRODUCAO_DESTINO=vps` ou `LIDIMUS_TUNEL_VPS=1`) ou o vigia ainda não o religou (`wscript scripts\tunel-vps-oculto.vbs`). O log fica em `tmp/tunel-vps.log`.
+2. Na VPS, `ss -ltn | grep -E ':(8099|3100) '` deve mostrar `172.16.0.1:…`. Se aparecer `127.0.0.1:…`, falta `GatewayPorts clientspecified` (`/etc/ssh/sshd_config.d/60-lidimus-tunel.conf`).
+3. `curl -s -o /dev/null -w '%{http_code}' http://172.16.0.1:8099/status` na VPS: `401` é agente vivo. Conexão recusada com o túnel conectado é agente caído no PC.
+4. `ssh saiu … remote port forwarding failed` no log é uma sessão antiga ainda segurando a porta do lado da VPS. Ela cai sozinha em até 90 s (`ServerAliveInterval` × `ServerAliveCountMax`), e o túnel tenta de novo.
+
+**Lentidão:** cada handshake SSH com a VPS leva perto de 10 s. O túnel faz dois por conexão (lê o gateway e abre o `-R`), então conta como conectado uns 25 s depois de subir.
