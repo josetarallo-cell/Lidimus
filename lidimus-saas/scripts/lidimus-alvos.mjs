@@ -50,7 +50,10 @@ export function destinoProducao() {
 
 function urlPublicaDeProducao() {
   const env = lerEnvAgenteBruto()
-  const url = valorDoEnv(env, 'LIDIMUS_URL_PUBLICA') || valorDoEnv(env, 'PUBLIC_BASE_URL')
+  // O ambiente vence o arquivo, como no destino: é o que permite ensaiar na VPS
+  // antes do DNS apontar para ela (o domínio ainda responde pelo PC) e forçar um
+  // rollback apontando o smoke para um endereço morto (04/12/2026).
+  const url = process.env.LIDIMUS_URL_PUBLICA || valorDoEnv(env, 'LIDIMUS_URL_PUBLICA') || valorDoEnv(env, 'PUBLIC_BASE_URL')
   if (!url) {
     // Sem isto o smoke pularia o teste do site público e aprovaria um deploy que
     // ninguém conferiu de fora.

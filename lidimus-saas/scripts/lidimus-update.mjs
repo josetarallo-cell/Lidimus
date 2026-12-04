@@ -46,6 +46,11 @@ const ehDryRun = process.argv.includes('--dry-run')
 // verdadeiros — é o ensaio noturno. Sem ele, o alvo `ensaio` é o da matriz de
 // cenários, que roda sobre uma cópia da árvore em tmp.
 const ehGeral = process.argv.includes('--geral')
+// Implanta de verdade, mas não commita nem empurra para o GitHub. Existe para o
+// deploy de ensaio feito à mão (04/12/2026, VPS antes da virada): rodando fora
+// da `main` com LIDIMUS_RAMO_PRODUCAO, a fase do GitHub faria `git push origin
+// main` com o que estivesse na main local. Nunca é passado pelo agente das 5h.
+const ehSemPublicar = process.argv.includes('--sem-publicar')
 const alvo = escolherAlvo()
 
 // Onde o link de aprovação do WhatsApp aponta (webhook do workflow
@@ -475,7 +480,7 @@ async function levantarMudancas() {
 }
 
 async function tentarPublicacaoPendente() {
-  if (!alvo.publicaNoGithub || !existsSync(CAMINHO_PUBLICACAO_PENDENTE)) return
+  if (!alvo.publicaNoGithub || ehSemPublicar || !existsSync(CAMINHO_PUBLICACAO_PENDENTE)) return
 
   let pendencia
   try {
@@ -908,6 +913,11 @@ async function publicarNoGithub() {
     log('  (dry-run: commit e push pulados)')
     return
   }
+  if (ehSemPublicar) {
+    relatorio.github.pulado = '--sem-publicar'
+    log('  (--sem-publicar: commit e push pulados)')
+    return
+  }
 
   const sujo = await git(['status', '--porcelain'])
 
@@ -1129,7 +1139,7 @@ function expurgarBackups() {
 
 // ---------------------------------------------------------------- roteiro
 try {
-  log(`Lidimus Update — alvo ${alvo.nome}${ehGeral ? ' (ensaio geral)' : ''}${ehDryRun ? ' (dry-run)' : ''}\n`)
+  log(`Lidimus Update — alvo ${alvo.nome}${ehGeral ? ' (ensaio geral)' : ''}${ehDryRun ? ' (dry-run)' : ''}${ehSemPublicar ? ' (sem publicar)' : ''}\n`)
 
   await preflight()
   await levantarMudancas()

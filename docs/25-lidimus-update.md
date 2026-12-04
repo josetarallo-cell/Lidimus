@@ -152,6 +152,21 @@ no relatório.
 lembrete das 22h fica calado. Uma branch de obra deixada no checkout adia o
 deploy com o motivo no WhatsApp, em vez de subir código pela metade.
 
+**Deploy de ensaio à mão** (como o da VPS antes da virada, em 04/12/2026):
+```powershell
+$env:LIDIMUS_PRODUCAO_DESTINO='vps'; $env:LIDIMUS_RAMO_PRODUCAO='VPS'
+# o domínio ainda responde pelo PC: o "site público" do smoke vira um ssh -L até o web da VPS
+Start-Process ssh '-N -L 3300:127.0.0.1:3000 lidimus-vps' -WindowStyle Hidden
+$env:LIDIMUS_URL_PUBLICA='http://127.0.0.1:3300'
+pnpm sandbox:ok "ensaio na VPS"
+node scripts/lidimus-update.mjs --sem-publicar
+```
+O `--sem-publicar` implanta de verdade, mas pula a fase do GitHub: fora da
+`main`, ela faria `git push origin main` com o que estivesse na main local. O
+`LIDIMUS_URL_PUBLICA` do ambiente vence o do `.env.agente`, e apontá-lo para um
+endereço morto (`http://127.0.0.1:9`) é o jeito de forçar o smoke a falhar e
+ver o rollback acontecer. Feche o PowerShell depois: as variáveis ficam na sessão.
+
 ### Por que precisa de um agente no host
 
 O container do n8n não tem o socket do Docker, não tem o código-fonte e está
