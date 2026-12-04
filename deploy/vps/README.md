@@ -120,9 +120,25 @@ scp $env:TEMP\lidimus.dump $env:TEMP\evolution.dump lidimus-vps:/opt/stack/
 scp -r $env:TEMP\n8n-export lidimus-vps:/opt/stack/
 ```
 
-**[VPS]** — importar:
+**[VPS]** — importar. Se a VPS ainda tem a cópia do ensaio de 04/12/2026
+(banco do Lidimus com a organização "Ensaio VPS", n8n com todos os workflows
+desativados e a tabela `_lidimus_ativos_no_pc`), zere antes. A role `lidimus`
+guarda o fuso UTC, então ele sobrevive ao DROP:
 ```bash
 cd /opt/stack
+docker compose stop web worker n8n
+docker compose exec -T postgres psql -U postgres -c "drop database lidimus with (force)" -c "create database lidimus owner lidimus"
+docker compose exec -T postgres psql -U postgres -d n8n -c "drop table if exists _lidimus_ativos_no_pc"
+```
+O n8n não precisa de DROP: o `--truncateTables` abaixo substitui tudo, e o
+export do PC traz o `active` de cada workflow como está lá.
+
+As imagens que vão para o ar precisam ser da branch `VPS` (ou da `main` depois
+da mescla): as da `main` de antes da virada não conhecem o `CALLBACK_BASE_URL`,
+e o n8n devolveria o resultado ao domínio público em vez de `http://web:3000`.
+O deploy de ensaio de 04/12/2026 já deixou na VPS a imagem certa como `:latest`.
+
+```bash
 docker compose cp lidimus.dump postgres:/tmp/ && docker compose cp evolution.dump postgres:/tmp/
 docker compose exec postgres pg_restore -U postgres -d lidimus   --no-owner --role=lidimus   /tmp/lidimus.dump
 docker compose exec postgres pg_restore -U postgres -d evolution --no-owner --role=evolution /tmp/evolution.dump
