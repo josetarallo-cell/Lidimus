@@ -83,6 +83,15 @@ docker compose logs -f n8n          # espere "Editor is now accessible", Ctrl+C
 docker compose stop n8n
 ```
 
+Fuso: o container do Postgres roda em `America/Sao_Paulo` (o fuso da Evolution
+desde sempre), mas a role `lidimus` fica em **UTC**, como a produção do PC.
+O `postgres-init` já faz isso em volume novo. Num volume criado antes de
+04/12/2026, rode à mão e reinicie web e worker:
+```bash
+docker compose exec -T postgres psql -U postgres -c "ALTER ROLE lidimus SET timezone TO 'UTC'"
+docker compose exec -T postgres psql -U lidimus -d lidimus -Atc "show timezone"   # UTC
+```
+
 ## 4. Migrar os dados (janela de manutenção)
 
 A partir daqui a produção atual fica parada até o passo 6. Escolha um horário

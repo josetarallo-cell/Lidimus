@@ -179,3 +179,13 @@ Se ambos respondem (`200`, `{"status":"ok"}`), produção está inteira e não h
 4. `ssh saiu … remote port forwarding failed` no log é uma sessão antiga ainda segurando a porta do lado da VPS. Ela cai sozinha em até 90 s (`ServerAliveInterval` × `ServerAliveCountMax`), e o túnel tenta de novo.
 
 **Lentidão:** cada handshake SSH com a VPS leva perto de 10 s. O túnel faz dois por conexão (lê o gateway e abre o `-R`), então conta como conectado uns 25 s depois de subir.
+
+---
+
+### Na VPS, datas de criação aparecem 3 h atrás (ou jobs "nascem" depois de terminar)
+
+**Sintoma:** visto no ensaio de 04/12/2026, num job que levou 2,5 min: `criadoEm` às 10:40 Z e `concluidoEm` às 13:43 Z.
+
+**Causa:** as colunas do Lidimus são `timestamp without time zone`. O que o app grava chega em UTC (o Drizzle manda ISO), mas o `default now()` sai no fuso da sessão. O Postgres da VPS herdou `America/Sao_Paulo` do `TZ` do container, que o `initdb` gravou no `postgresql.conf`. A produção do PC sempre rodou em UTC. Com fusos misturados, toda comparação com `now()` (sessão vencida, prazo de convite, fim do período do plano) erra por 3 h.
+
+**Solução:** UTC na role, não no servidor. A Evolution, que divide o mesmo Postgres, sempre rodou em São Paulo com o mesmo tipo de coluna, por isso o servidor fica como está. O `deploy/vps/postgres-init/01-bancos.sh` faz `ALTER ROLE lidimus SET timezone TO 'UTC'`. Em volume antigo, rode isso à mão e reinicie web e worker (o fuso vale a partir da próxima conexão). Conferir: `psql -U lidimus -d lidimus -Atc "show timezone"` deve responder `UTC`.
