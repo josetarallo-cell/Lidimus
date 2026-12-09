@@ -26,13 +26,17 @@ POST do servidor (W2K). Redirecionamento quebra POST e CORS.
 
 ```
 LIDIMUS_DOMAIN=lidimus.com.br
-LIDIMUS_DOMAINS_ANTIGOS=lidimus.gvlar.com.br,www.lidimus.com.br
+LIDIMUS_DOMAINS_ANTIGOS="lidimus.gvlar.com.br, www.lidimus.com.br"
 N8N_DOMAIN=n8n.lidimus.com.br
 N8N_DOMAINS_ALIAS=n8n.gvlar.com.br
 PUBLIC_BASE_URL=https://lidimus.com.br
 BETTER_AUTH_URL=https://lidimus.com.br
 BETTER_AUTH_TRUSTED_ORIGINS=https://lidimus.com.br
 ```
+
+A lista leva **vírgula e espaço, entre aspas**. Escrita `a,b`, o Caddy a lê
+como um endereço só, recusa o arquivo inteiro e o site cai (aconteceu na
+virada de 08/12/2026, por uns 2 minutos).
 
 `CALLBACK_BASE_URL=http://web:3000` **não muda**: o n8n devolve os resultados
 pela rede interna, então jobs em andamento durante a troca não se perdem.

@@ -9,10 +9,10 @@ Lidimus é um SaaS de análise documental imobiliária: o cliente envia a matrí
 | | **Lidimus** (este repositório) | **gvlar** (outro repositório, `josetarallo-cell/gvlar`) |
 |---|---|---|
 | O que é | SaaS para profissionais que pesquisam matrículas de imóveis, memoriais descritivos e autenticidade de documentos (prevenção de fraude) | Negócio de imóveis, terrenos e galpões |
-| Endereço | `lidimus.gvlar.com.br`, que passa a ser `lidimus.com.br` | `gvlar.com.br` / `app.gvlar.com.br`, com hospedagem própria na Hostinger, **fora da VPS** |
+| Endereço | `lidimus.com.br` (desde 08/12/2026; `lidimus.gvlar.com.br` redireciona) | `gvlar.com.br` / `app.gvlar.com.br`, com hospedagem própria na Hostinger, **fora da VPS** |
 | Infra | VPS da Hostinger (`ssh lidimus-vps`): web, worker, Postgres, Redis, Caddy | nada próprio na VPS |
 
-O **n8n** e a **Evolution** (WhatsApp) rodam na infra do Lidimus e servem aos dois projetos. O endereço final do n8n é `n8n.lidimus.com.br` (hoje `n8n.gvlar.com.br`).
+O **n8n** e a **Evolution** (WhatsApp) rodam na infra do Lidimus e servem aos dois projetos. O n8n está em `n8n.lidimus.com.br`, e `n8n.gvlar.com.br` segue como alias.
 
 | Dono | Workflows |
 |---|---|
@@ -23,36 +23,35 @@ O **n8n** e a **Evolution** (WhatsApp) rodam na infra do Lidimus e servem aos do
 - **As rotas da gvlar não mudam.** Tudo o que o n8n chama em `gvlar.com.br` continua igual. Só `lidimus.gvlar.com.br` vira `lidimus.com.br`.
 - A gvlar chama os webhooks do n8n direto do navegador e do servidor, com o endereço fixo no código de lá. Por isso o n8n antigo fica como **alias** (sem redirecionar) até o repositório `gvlar` ser atualizado ([docs/27-troca-de-dominio.md](docs/27-troca-de-dominio.md)).
 
-## ⚠️ Onde está a produção: migração para a VPS em andamento (dez/2026)
+## ⚠️ Onde está a produção: na VPS desde 08/12/2026
 
-**Até a virada, a produção continua NESTA máquina** (descrita logo abaixo). A virada é uma chave só, `LIDIMUS_PRODUCAO_DESTINO=local|vps` no `lidimus-saas/.env.agente`. Depois dela, a VPS é a produção e o PC fica só com o sandbox e com o build das imagens. Regras que já valem:
+**A produção é a VPS da Hostinger** (`https://lidimus.com.br`, n8n em `https://n8n.lidimus.com.br`). Os endereços antigos continuam respondendo: `lidimus.gvlar.com.br` faz 308 para o novo, e `n8n.gvlar.com.br` é alias do mesmo n8n até o repositório `gvlar` ser atualizado. O PC ficou com o sandbox, com o build das imagens e com o agente do deploy (`LIDIMUS_PRODUCAO_DESTINO=vps` no `lidimus-saas/.env.agente`).
 
 - **VPS**: `ssh lidimus-vps` (alias no `~/.ssh/config`; `gvlar-vps` é o nome antigo). Use sempre o `ssh` do Windows (`C:\Windows\System32\OpenSSH\ssh.exe`, que é o que o PowerShell chama), porque só ele enxerga o ssh-agent onde está a chave. A stack fica em `/opt/stack` e é versionada em [deploy/vps/](deploy/vps/).
-- Comandos na VPS rodam **lá** (`ssh lidimus-vps 'cd /opt/stack && docker compose …'`). Nunca use `DOCKER_HOST=ssh://`: o compose leria o `.env` e os caminhos deste PC.
+- Comandos na VPS rodam **lá** (`ssh lidimus-vps 'cd /opt/stack && docker compose …'`). Nunca use `DOCKER_HOST=ssh://`: o compose leria o `.env` e os caminhos deste PC. Num script mandado por stdin (`ssh … bash -s <<EOF`), todo `docker compose exec -T` precisa de `</dev/null`, senão ele engole o resto do script.
 - Imagens são construídas **no PC** (o `nuxt build` não cabe em 4 GB) e enviadas com `node scripts/lidimus-remoto.mjs enviar <tag>`. Não use `docker save | ssh` no PowerShell, que corrompe binário.
-- **O deploy continua sendo `pnpm sandbox:ok`.** Com `destino=vps`, o Lidimus Update das 5h envia a imagem do ensaio, faz o dump lá (com cópia em `backups/` no PC), migra, recria e faz o smoke na VPS ([scripts/lidimus-remoto.mjs](lidimus-saas/scripts/lidimus-remoto.mjs)).
+- **O deploy continua sendo `pnpm sandbox:ok`.** O Lidimus Update das 5h envia a imagem do ensaio, faz o dump lá (com cópia em `backups/` no PC), migra, recria e faz o smoke na VPS ([scripts/lidimus-remoto.mjs](lidimus-saas/scripts/lidimus-remoto.mjs)).
 - **Túnel reverso** ([scripts/tunel-vps.mjs](lidimus-saas/scripts/tunel-vps.mjs)): abre as portas 8099 (agente do deploy) e 3100 (sandbox) deste PC no gateway Docker da VPS, que é por onde o n8n de lá chega a `host.docker.internal`. Sem túnel não há deploy nem callback para o sandbox; o site segue no ar.
-- **Só a branch `main` vai para produção** (`LIDIMUS_RAMO_PRODUCAO`). Fora dela, o `sandbox:ok`, o ensaio e o deploy recusam. A obra da migração está na branch `VPS`, que será mesclada na virada.
+- **Só a branch `main` vai para produção** (`LIDIMUS_RAMO_PRODUCAO`). Fora dela, o `sandbox:ok`, o ensaio e o deploy recusam.
 - **Endereço nunca fica escrito no código.** O site usa `PUBLIC_BASE_URL`; o retorno do n8n usa `CALLBACK_BASE_URL` (na VPS, `http://web:3000`, pela rede interna); os scripts do agente usam `LIDIMUS_URL_PUBLICA`, `N8N_BASE_URL` e `LIDIMUS_APROVAR_URL` do `.env.agente`. Serviços externos presos ao domínio (Google OAuth, Stripe, Resend) e o passo a passo da troca estão em [docs/27-troca-de-dominio.md](docs/27-troca-de-dominio.md).
+- O DNS de `lidimus.com.br` fica no hPanel, em VPS → Gerenciador de DNS (o domínio é externo, então não aparece em "Domínios"). O de `gvlar.com.br` fica na Cloudflare, com os registros do Lidimus em nuvem cinza.
 
-### Produção atual (PC, até a virada)
+### O PC depois da virada
 
-O `lidimus-saas/docker-compose.yml` e o `.env` **servem o site no ar** (`cloudflared` → `https://lidimus.gvlar.com.br`). Não são de desenvolvimento.
+O `lidimus-saas/docker-compose.yml` e o `.env` eram a produção antiga. Estão **parados**, com os volumes guardados como rollback (deploy/vps/README.md → Rollback). O banco de lá parou em 08/12/2026 e não recebe mais nada.
 
-| | Produção | Sandbox |
+| | Produção antiga (parada) | Sandbox |
 |---|---|---|
 | Compose / env | `docker-compose.yml` / `.env` | `docker-compose.sandbox.yml` / `.env.sandbox` |
 | Web / Postgres / Redis | 3000 / 5432 / 6379 | **3100 / 5433 / 6380** |
 | Containers | `lidimus-saas-*` | `lidimus-sandbox-*` |
 
-- Desenvolva **sempre** no sandbox (`pnpm sandbox:*`, `pnpm dev:sandbox`). `pnpm dev` e `pnpm dev:local` (porta 3001) carregam o `.env` de produção: conta criada ali é conta no site, e job enviado ali debita crédito de cliente.
-- Nunca rode `docker compose down -v` no `docker-compose.yml` (apaga o banco dos clientes). O reset descartável é `pnpm sandbox:reset`.
-- `pnpm db:migrate` migra **a produção**; `pnpm sandbox:migrate` migra o sandbox.
-- `docker compose up -d --build` builda da **árvore de trabalho**, não do último commit: código pela metade vai junto para o ar.
-- O **n8n é compartilhado** entre sandbox e produção (`https://n8n.gvlar.com.br`, fora deste compose). Editar um workflow altera a produção na hora, e todo teste ponta a ponta gasta APIs pagas (Document AI, Mistral, Anthropic…). Teste com PDFs de 1 ou 2 páginas.
-- O build do sandbox consome a RAM do host (16 GB) e deixa a produção lenta. Não rode builds em segundo plano nem em paralelo.
+- Desenvolva **sempre** no sandbox (`pnpm sandbox:*`, `pnpm dev:sandbox`). `pnpm dev`, `pnpm dev:local` e `pnpm db:migrate` usam o `.env` da produção antiga: não subam nem migrem nada ali, e nunca rode `docker compose down -v` nesse compose (apaga o rollback).
+- `pnpm sandbox:migrate` migra o sandbox. A produção é migrada pelo deploy, na VPS.
+- O **n8n é compartilhado** entre sandbox e produção (`https://n8n.lidimus.com.br`, na VPS). Editar um workflow altera a produção na hora, e todo teste ponta a ponta gasta APIs pagas (Document AI, Mistral, Anthropic…). Teste com PDFs de 1 ou 2 páginas.
+- O build do sandbox consome a RAM do PC (16 GB). Não rode builds em segundo plano nem em paralelo.
 
-Detalhes: [docs/15-sandbox.md](docs/15-sandbox.md), [docs/10-ambiente-local.md](docs/10-ambiente-local.md).
+Detalhes: [docs/15-sandbox.md](docs/15-sandbox.md), [docs/10-ambiente-local.md](docs/10-ambiente-local.md), [deploy/vps/README.md](deploy/vps/README.md).
 
 ## Layout do repositório
 

@@ -12,8 +12,11 @@
 # POST do servidor (W2K). Redirecionamento quebra POST e CORS; o alias mantém
 # tudo funcionando até a gvlar trocar o endereço do lado dela.
 #
-# As listas aceitam vários domínios separados por vírgula: o Caddy substitui
-# {$VAR} ANTES de interpretar o arquivo. Vazias, o docker-compose põe um
+# As listas aceitam vários domínios separados por VÍRGULA E ESPAÇO, entre aspas
+# no .env (LIDIMUS_DOMAINS_ANTIGOS="a.com.br, b.com.br"): o Caddy substitui
+# {$VAR} ANTES de interpretar o arquivo, e "a,b" sem espaço vira um endereço só,
+# recusado com "Site addresses cannot contain a comma" — o Caddy inteiro não
+# sobe e o site cai (virada de 08/12/2026). Vazias, o docker-compose põe um
 # endereço http://*.invalid no lugar, que não pede certificado nem responde a
 # nada real — um bloco sem endereço seria lido como opções globais.
 #
