@@ -10,9 +10,10 @@
 // qualquer agente lê no README de lá.
 //
 // Uso: node design-system/gerar-tokens.mjs [--verificar]
-//   --verificar  não escreve; sai com 1 se o tokens.css estiver defasado.
+//   --verificar  não escreve; sai com 1 se o tokens.css estiver defasado ou se
+//                algum .vue/.css usar um apelido legado (ver APELIDO abaixo).
 
-import { readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -65,13 +66,44 @@ for (const grupo of t.type.groups) {
 
 const css = linhas.join('\n') + '\n'
 
+// Apelidos legados que a fase 3 do rebrand (15/12/2026) apagou de lidimus.css:
+// --ld-* da "Prancha Viva" e --color-*/--font-*/--space-* do "Modernista".
+// Uma tela que volte a usá-los perde a cor ou a fonte sem erro nenhum (var()
+// de nome inexistente vale vazio), então a verificação os procura. Os --ld-*
+// estruturais (mono, sombra, ease, dur, z, largura) continuam valendo e não casam aqui.
+const APELIDO =
+  /var\(--(?:ld-(?!font-mono\b|shadow-|ease\b|dur-|z-|largura-)[a-z0-9-]+|color-[a-z0-9-]+|font-(?!texto\b)[a-z-]+|space-[a-z0-9-]+|rule(?:-fina)?|shadow-cartaz[a-z-]*|motion-[a-z-]+)\b/
+
+function arquivosDoApp(dir, saida = []) {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    if (['node_modules', '.nuxt', '.output', 'public'].includes(e.name)) continue
+    const p = join(dir, e.name)
+    if (e.isDirectory()) arquivosDoApp(p, saida)
+    else if (/\.(vue|css)$/.test(e.name)) saida.push(p)
+  }
+  return saida
+}
+
 if (process.argv.includes('--verificar')) {
   const atual = existsSync(destino) ? readFileSync(destino, 'utf8') : ''
   if (atual !== css) {
     console.error('assets/css/tokens.css está defasado em relação a design-system/tokens.json. Rode `pnpm ds:tokens`.')
     process.exit(1)
   }
-  console.log('tokens.css em dia.')
+  const raiz = join(aqui, '..')
+  const achados = []
+  for (const arq of arquivosDoApp(raiz)) {
+    readFileSync(arq, 'utf8').split(/\r?\n/).forEach((linha, i) => {
+      const m = linha.match(APELIDO)
+      if (m) achados.push(`${arq.slice(raiz.length + 1)}:${i + 1}  ${m[0]})`)
+    })
+  }
+  if (achados.length) {
+    console.error('Apelido legado em uso (troque pelo token do design system, ver DESIGN.md):')
+    for (const a of achados) console.error('  ' + a)
+    process.exit(1)
+  }
+  console.log('tokens.css em dia; nenhum apelido legado em uso.')
 } else {
   writeFileSync(destino, css)
   console.log(`tokens.css gerado (${t.color.tokens.length} cores, ${temas.length} temas).`)

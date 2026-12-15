@@ -151,10 +151,10 @@ onUnmounted(() => {
           </svg>
         </span>
 
-        <p v-if="job && etapas.length" class="painel-kicker cond">
+        <p v-if="job && etapas.length" class="painel-kicker">
           Etapa {{ indice + 1 }} de {{ etapas.length }}
         </p>
-        <p v-else-if="!job" class="painel-kicker cond">Na fila</p>
+        <p v-else-if="!job" class="painel-kicker">Na fila</p>
 
         <h2 class="painel-titulo">{{ job ? titulo : 'Preparando a análise' }}</h2>
 

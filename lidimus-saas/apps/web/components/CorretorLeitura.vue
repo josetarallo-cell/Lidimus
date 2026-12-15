@@ -115,7 +115,7 @@ function contexto(bruto: string, lado: 'antes' | 'depois'): string {
 <template>
   <section class="corretor" aria-labelledby="corretor-titulo">
     <header class="corretor-topo">
-      <p class="corretor-kicker cond">Conferência da leitura</p>
+      <p class="corretor-kicker">Conferência da leitura</p>
       <h2 id="corretor-titulo" class="corretor-titulo">
         {{
           candidatos.length === 1
@@ -132,10 +132,10 @@ function contexto(bruto: string, lado: 'antes' | 'depois'): string {
     <ol class="corretor-lista">
       <li v-for="(c, i) in candidatos" :key="c.id" class="item">
         <div class="item-cabecalho">
-          <span class="item-ordem cond" aria-hidden="true">{{ i + 1 }}</span>
+          <span class="item-ordem" aria-hidden="true">{{ i + 1 }}</span>
           <div class="item-rotulos">
             <p class="item-motivo">{{ c.rotulo }}</p>
-            <p class="item-onde cond">
+            <p class="item-onde">
               Página {{ c.pagina }}
               <template v-if="c.repeticoes?.length">
                 · aparece mais {{ c.repeticoes.length }}

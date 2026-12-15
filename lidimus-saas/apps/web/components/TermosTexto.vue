@@ -35,7 +35,7 @@ const emDesenvolvimento = import.meta.dev
     </p>
 
     <section class="tt-secao">
-      <h3 class="cond tt-secao-titulo">1. O que o Lidimus é — e o que não é</h3>
+      <h3 class="tt-secao-titulo">1. O que o Lidimus é — e o que não é</h3>
       <p>
         O Lidimus é uma <strong>ferramenta de apoio à análise documental</strong>. A plataforma
         recebe documentos enviados pelo usuário — matrículas e certidões imobiliárias, arquivos
@@ -53,7 +53,7 @@ const emDesenvolvimento = import.meta.dev
     </section>
 
     <section class="tt-secao">
-      <h3 class="cond tt-secao-titulo">2. Responsabilidade sobre os documentos enviados</h3>
+      <h3 class="tt-secao-titulo">2. Responsabilidade sobre os documentos enviados</h3>
       <p>
         <strong>O Lidimus não se responsabiliza pelos documentos enviados pelo usuário: apenas
         os analisa.</strong> A plataforma não os produz, não os emite, não os autentica e não
@@ -86,7 +86,7 @@ const emDesenvolvimento = import.meta.dev
     </section>
 
     <section class="tt-secao">
-      <h3 class="cond tt-secao-titulo">3. Natureza automatizada do resultado</h3>
+      <h3 class="tt-secao-titulo">3. Natureza automatizada do resultado</h3>
       <p>
         As análises são geradas por processamento automatizado e por modelos de inteligência
         artificial, que <strong>podem conter erros, omissões, leituras equivocadas ou
@@ -103,7 +103,7 @@ const emDesenvolvimento = import.meta.dev
     </section>
 
     <section class="tt-secao">
-      <h3 class="cond tt-secao-titulo">4. Conta, acesso e equipe</h3>
+      <h3 class="tt-secao-titulo">4. Conta, acesso e equipe</h3>
       <p>
         O cadastro exige informações verdadeiras e atualizadas. As credenciais de acesso e as
         chaves de API são pessoais e intransferíveis: o usuário responde por toda atividade
@@ -117,7 +117,7 @@ const emDesenvolvimento = import.meta.dev
     </section>
 
     <section class="tt-secao">
-      <h3 class="cond tt-secao-titulo">5. Planos, créditos e cobrança</h3>
+      <h3 class="tt-secao-titulo">5. Planos, créditos e cobrança</h3>
       <p>
         O uso das ferramentas consome créditos, debitados conforme o volume processado — em
         regra, por página de documento. O custo é exibido antes de cada envio e o saldo fica
@@ -138,7 +138,7 @@ const emDesenvolvimento = import.meta.dev
     </section>
 
     <section class="tt-secao">
-      <h3 class="cond tt-secao-titulo">6. Uso permitido e condutas vedadas</h3>
+      <h3 class="tt-secao-titulo">6. Uso permitido e condutas vedadas</h3>
       <p>A conta é para uso profissional e legítimo. É vedado ao usuário:</p>
       <ul class="tt-lista">
         <li>enviar documento para o qual não tenha autorização de uso;</li>
@@ -166,7 +166,7 @@ const emDesenvolvimento = import.meta.dev
     </section>
 
     <section class="tt-secao">
-      <h3 class="cond tt-secao-titulo">7. Documentos, dados pessoais e privacidade</h3>
+      <h3 class="tt-secao-titulo">7. Documentos, dados pessoais e privacidade</h3>
       <p>
         Os documentos enviados pertencem ao usuário e são utilizados exclusivamente para
         executar a análise solicitada. Os arquivos ficam armazenados por período limitado,
@@ -192,7 +192,7 @@ const emDesenvolvimento = import.meta.dev
     </section>
 
     <section class="tt-secao">
-      <h3 class="cond tt-secao-titulo">8. Disponibilidade do serviço</h3>
+      <h3 class="tt-secao-titulo">8. Disponibilidade do serviço</h3>
       <p>
         A plataforma é oferecida <strong>no estado em que se encontra</strong>. O Lidimus não
         garante funcionamento ininterrupto ou livre de falhas e pode realizar manutenções,
@@ -203,7 +203,7 @@ const emDesenvolvimento = import.meta.dev
     </section>
 
     <section class="tt-secao">
-      <h3 class="cond tt-secao-titulo">9. Limitação de responsabilidade</h3>
+      <h3 class="tt-secao-titulo">9. Limitação de responsabilidade</h3>
       <p>
         Na máxima extensão permitida pela lei, o Lidimus não responde por lucros cessantes,
         perda de negócio, perda de chance, danos indiretos ou por decisões tomadas com base no
@@ -218,7 +218,7 @@ const emDesenvolvimento = import.meta.dev
     </section>
 
     <section class="tt-secao">
-      <h3 class="cond tt-secao-titulo">10. Propriedade intelectual</h3>
+      <h3 class="tt-secao-titulo">10. Propriedade intelectual</h3>
       <p>
         A plataforma, seu código, marca, identidade visual, textos e metodologia de análise
         pertencem ao Lidimus. O usuário mantém a titularidade dos documentos que envia e pode
@@ -227,7 +227,7 @@ const emDesenvolvimento = import.meta.dev
     </section>
 
     <section class="tt-secao">
-      <h3 class="cond tt-secao-titulo">11. Vigência, alterações e encerramento</h3>
+      <h3 class="tt-secao-titulo">11. Vigência, alterações e encerramento</h3>
       <p>
         Estes Termos vigoram enquanto a conta existir. O Lidimus pode alterá-los, publicando a
         versão atualizada com nova data de vigência; alterações relevantes serão comunicadas e
@@ -238,7 +238,7 @@ const emDesenvolvimento = import.meta.dev
     </section>
 
     <section class="tt-secao">
-      <h3 class="cond tt-secao-titulo">12. Lei aplicável e foro</h3>
+      <h3 class="tt-secao-titulo">12. Lei aplicável e foro</h3>
       <p>
         Aplica-se a legislação brasileira. Fica eleito o foro da comarca de
         <strong>[CIDADE/UF]</strong> para dirimir controvérsias, salvo hipótese legal diversa.

@@ -32,7 +32,7 @@ Modelo de negócio: créditos por análise, planos Croqui / Essencial / Profissi
 
 - **Ferramenta técnica intimidadora** — visual de terminal/dev tool, densidade hostil, jargão de máquina. O escrevente de cartório precisa se sentir em casa.
 - **Legaltech corporativo frio** — fotos de stock, tom impessoal de grande consultoria, dourado e serifa de escritório. O marinho da marca é tecnológico e preciso (com petróleo, linha fina e ícones de linha), não o azul institucional de banco.
-- As identidades anteriores ("A Prancha Viva", verde, e "Modernista", vermelho com Archivo) **não são cânone**: sobrevivem só como apelidos de token até a migração terminar.
+- As identidades anteriores ("A Prancha Viva", verde, e "Modernista", vermelho com Archivo) **não são cânone**: viraram apelidos de token durante a migração e foram apagados em 15/12/2026.
 
 ## Design Principles
 

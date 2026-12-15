@@ -138,7 +138,7 @@ components:
 
 - **Tokens.** Os valores vivem em `design-system/tokens.json` (cópia fiel do design system) e chegam ao app por `assets/css/tokens.css`, **gerado** por `pnpm ds:tokens`. Nunca edite o tokens.css à mão, e nunca escreva em `.vue`/`.css` um hex, `rgb()` ou nome de fonte que um token já carrega. Tons intermediários saem de `color-mix(in srgb, var(--token) N%, var(--fundo-elevado))`, nunca de um hex novo.
 - **Nomes.** Código novo usa só os nomes do design system: `--fundo`, `--fundo-elevado`, `--linha`, `--texto`, `--texto-suave`, `--marinho`, `--petroleo`, `--verde`, `--alerta`, `--perigo`, `--foco`, os pares `--sobre-*`, `--espaco-*`, `--raio-*`, `--font-texto` e as classes `.display`, `.titulo-1`…`.titulo-3`, `.destaque`, `.corpo`, `.corpo-pequeno` e `.rotulo`.
-- **Legado.** Os tokens `--ld-*` (identidade "A Prancha Viva") e `--color-*`/`--font-*`/`--space-*` (landing "Modernista") continuam existindo só como **apelidos** dos novos, em `assets/css/lidimus.css`. Foi assim que o app inteiro trocou de marca de uma vez. Não os use em código novo; ao mexer numa tela, troque os dela pelos nomes novos.
+- **Legado.** Os tokens `--ld-*` (identidade "A Prancha Viva") e `--color-*`/`--font-*`/`--space-*` (landing "Modernista") viraram apelidos dos novos durante a troca de marca e foram **apagados** em 15/12/2026. Em `assets/css/lidimus.css` sobram só os estruturais: `--ld-font-mono`, `--ld-shadow-flutuante`/`--ld-shadow-sobreposto`, `--ld-ease`, `--ld-dur-*` e `--ld-z-*` (e `--ld-largura-quadro`, no layout). O `pnpm ds:verificar` acusa qualquer nome antigo em `.vue`/`.css`.
 - **Logo.** Os arquivos estão em `public/`: `logo.svg` (completo, fundo claro), `logo-branco.svg` (completo, fundo escuro), `logo-simbolo.svg` e `logo-simbolo-branco.svg` (só o L). `favicon.svg` é o símbolo. Nunca redesenhe o logo em SVG inline.
 
 ### Migração (rebrand de 14/12/2026, para o lançamento)
@@ -148,9 +148,9 @@ components:
    - **Feito também:** as ferramentas. Envio e resultado do croqui, do memorial KML e do detector de injeção (com `BlocoRiscoInjecao` e os quatro `Evidencia*`), a tela de espera comum (`EstadoProcessando`, `CenaLeitura`, `PranchaEsqueleto`) e o `MedidorArco`. Todas as folhas de resultado são brancas e planas, com título `titulo-2` e rótulos em caixa-alta. A autenticidade não tem tela própria: é o `BlocoAutenticidade`, dentro do relatório de matrícula.
    - **Feito por último:** conta (perfil, equipe, créditos, assinatura, API), admin (clientes, faturamento, custos, filas), a documentação pública e as páginas legais (`DocsPagina` + `assets/css/docs.css`) e o modal dos Termos, que usa a moldura do modal BETA. Tabelas com cabeçalho em `fundo` e rótulo em caixa-alta, como a do painel.
    - **Fora das telas, para decidir à parte:** o desenho do croqui (`packages/croqui/src/svg.ts`, que o cliente baixa em SVG e sai no PDF) ainda usa Georgia e o verde da marca antiga; também ficaram de fora os e-mails (`server/lib/emailLayout.ts`), o Word do relatório (`packages/docx`), `public/og.png` e `public/verificacao-autenticidade.html`.
-3. **Fase 3 (próxima):** apagar os apelidos de `lidimus.css`. Nenhuma tela usa mais `--ld-*`/`--color-*` de cor, fonte ou espaço; os tokens estruturais (`--ld-font-mono`, `--ld-shadow-*`, `--ld-ease`, `--ld-dur-*`, `--ld-z-*`, `--ld-largura-*`) ficam.
+3. **Fase 3 (feita em 15/12/2026):** apelidos apagados de `lidimus.css`, junto com o utilitário `.cond`; os tokens estruturais (`--ld-font-mono`, `--ld-shadow-*`, `--ld-ease`, `--ld-dur-*`, `--ld-z-*`, `--ld-largura-*`) ficaram. O `pnpm ds:verificar` passou a procurar nome antigo nas telas.
 
-A troca mecânica dos apelidos de uma tela é feita por `node design-system/migrar-apelidos.mjs <arquivos> [--dry-run]`: o script troca cada `--ld-*`/`--color-*` pela expressão nova e lista o que sobrou para revisar à mão. O layout da tela continua sendo trabalho à mão, com print em desktop e em 390px.
+A troca mecânica foi feita por um script (`design-system/migrar-apelidos.mjs`, removido na fase 3; está no histórico do git, no commit 865b7ae). O layout de cada tela foi refeito à mão, com print em desktop e em 390px.
 
 Abaixo de 640px, `.display`, `.titulo-1` e `.titulo-2` encolhem (40, 30 e 24px), por regra global em `lidimus.css`: os tamanhos do sistema são de desktop e um `titulo-1` de 40px quebrava título curto em duas linhas no celular.
 
@@ -289,7 +289,7 @@ O cabeçalho do relatório (`components/BlocoCarimbo.vue`, com `PranchaFalha.vue
 - **Do** usar ícones de linha (`Icone` ou Lucide) e motion de 150 a 250ms só para mudança de estado, com alternativa em `prefers-reduced-motion`.
 
 ### Don't:
-- **Don't** escrever hex, `rgb()` ou nome de fonte em componente; o tokens.css é gerado e o lidimus.css só apelida.
+- **Don't** escrever hex, `rgb()` ou nome de fonte em componente; o tokens.css é gerado e o lidimus.css só guarda primitivas e tokens estruturais.
 - **Don't** usar `--ld-*` ou `--color-*` em código novo.
 - **Don't** pôr turquesa, menta ou celeste sobre branco, nem o logo para fundo escuro sobre fundo claro.
 - **Don't** usar `linha` como borda de controle.

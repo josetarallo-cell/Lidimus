@@ -9,13 +9,14 @@
    e as classes .display, .titulo-1…3, .destaque, .corpo,
    .corpo-pequeno e .rotulo. Tela nova usa SÓ esses nomes.
 
-   Rebrand de 14/12/2026: os blocos --ld-* ("A Prancha Viva", verde) e
-   --color-* ("Modernista", vermelho) abaixo deixaram de ter valor
-   próprio e viraram APELIDOS dos tokens novos. Foi assim que o app
-   inteiro trocou de marca sem reescrever os ~1.400 usos de uma vez;
-   cada tela migra para os nomes novos na fase 2 e os apelidos somem
-   na fase 3. Não acrescente apelido nem use --ld-* nem --color-* em
-   código novo (o `pnpm ds:verificar` acusa).
+   Rebrand de 14 e 15/12/2026: os sistemas anteriores ("A Prancha
+   Viva", prefixo --ld-, e "Modernista", prefixos --color-, --font- e
+   --space-) viraram
+   apelidos dos tokens novos, cada tela migrou para os nomes novos e os
+   apelidos foram apagados. Daqui só sobram os tokens estruturais que o
+   design system não tem (mono, sombras, movimento, camadas). Não
+   recrie apelido: o `pnpm ds:verificar` acusa o uso de um nome antigo,
+   que sem definição vale vazio e some sem erro nenhum.
    ============================================================ */
 
 *,
@@ -55,57 +56,20 @@ body {
   }
 }
 
-/* ── Apelidos legados: identidade "A Prancha Viva" (--ld-*) ───────────── */
+/* ── Tokens estruturais ──────────────────────────────────────────────────
+   O design system Lidimus não tem fonte de código, sombra, movimento nem
+   escala de camadas; estes ficam aqui com o prefixo antigo, que o DESIGN.md
+   nomeia. A largura do conteúdo (--ld-largura-quadro) mora no layout. */
 :root {
-  /* Cores */
-  --ld-verde: var(--petroleo);              /* era a cor de ação e de marca */
-  --ld-verde-profundo: var(--marinho);      /* hover/active da ação */
-  --ld-verde-selo: color-mix(in srgb, var(--petroleo) 10%, var(--fundo-elevado));
-  --ld-tinta: var(--texto);
-  --ld-tinta-suave: var(--texto-suave);
-  --ld-papel: var(--fundo);
-  /* 2ª camada neutra: o design system não tem uma; sai da linha sobre o fundo */
-  --ld-bancada: color-mix(in srgb, var(--linha) 40%, var(--fundo));
-  --ld-filete: var(--linha);
-  --ld-carimbo: var(--perigo);
-  --ld-carimbo-tinta: var(--perigo);
-  --ld-carimbo-selo: color-mix(in srgb, var(--perigo) 9%, var(--fundo-elevado));
-  --ld-ocre: var(--alerta);
-  --ld-ocre-selo: color-mix(in srgb, var(--alerta) 8%, var(--fundo-elevado));
-  --ld-folha: var(--fundo-elevado);
-
-  /* Certidão: o papel amarelado e o guilhoché saíram com a marca nova
-     (superfícies planas, sem textura); a moldura do laudo fica no neutro. */
-  --ld-anil: var(--marinho);
-  --ld-certidao-papel: var(--fundo);
-  --ld-certidao-conteudo: color-mix(in srgb, var(--petroleo) 6%, var(--fundo-elevado));
-  --ld-certidao-filete: var(--linha);
-
-  /* Tipografia: a marca tem uma família só (Exo 2). A mono não é marca:
-     fica para código, hash e chave de API, e usa a do sistema. */
-  --ld-font-serif: var(--font-texto);
-  --ld-font-sans: var(--font-texto);
+  /* A mono não é marca: fica para código, hash e chave de API, e usa a do
+     sistema. */
   --ld-font-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace;
-
-  /* Espaçamento: xs…lg coincidem com a escala do design system; xl e 2xl
-     não existem lá e ficam com o valor antigo até a tela migrar. */
-  --ld-space-xs: var(--espaco-1);
-  --ld-space-sm: var(--espaco-2);
-  --ld-space-md: var(--espaco-4);
-  --ld-space-lg: var(--espaco-6);
-  --ld-space-xl: 40px;
-  --ld-space-2xl: 64px;
-
-  /* Raios */
-  --ld-r-xs: var(--raio-de-canto);
-  --ld-r-sm: var(--raio-de-canto);
-  --ld-r-md: var(--raio-cartao);
 
   /* Sombras — só para o que flutua de verdade (menu, modal, toast) */
   --ld-shadow-flutuante: 0 4px 16px -4px color-mix(in srgb, var(--marinho) 18%, transparent);
   --ld-shadow-sobreposto: 0 24px 48px -16px color-mix(in srgb, var(--marinho) 30%, transparent);
 
-  /* Motion */
+  /* Movimento */
   --ld-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ld-dur-estado: 180ms;
   --ld-dur-superficie: 240ms;
@@ -119,53 +83,7 @@ body {
   --ld-z-tooltip: 60;
 }
 
-/* ── Apelidos legados: sistema "Modernista" (--color-*), da landing ───── */
-:root {
-  --color-bg: var(--fundo);
-  --color-surface: color-mix(in srgb, var(--linha) 40%, var(--fundo));
-  --color-text: var(--texto);
-  --color-text-muted: var(--texto-suave);
-  --color-accent: var(--petroleo);
-  --color-divider: var(--linha);
-
-  /* A rampa do vermelho vira a do petróleo: clara para cima, marinho para baixo */
-  --color-accent-100: color-mix(in srgb, var(--petroleo) 8%, var(--fundo-elevado));
-  --color-accent-300: color-mix(in srgb, var(--petroleo) 30%, var(--fundo-elevado));
-  --color-accent-400: color-mix(in srgb, var(--petroleo) 55%, var(--fundo-elevado));
-  --color-accent-500: color-mix(in srgb, var(--petroleo) 80%, var(--fundo-elevado));
-  --color-accent-600: color-mix(in srgb, var(--petroleo) 65%, var(--marinho));
-  --color-accent-700: var(--marinho);
-  --color-accent-800: var(--marinho);
-  --color-accent-900: var(--marinho);
-
-  --color-folha: var(--fundo-elevado);
-
-  --font-heading: var(--font-texto);
-  --font-body: var(--font-texto);
-  --font-cond: var(--font-texto);
-  --font-mono: var(--ld-font-mono);
-
-  --space-xs: var(--espaco-1);
-  --space-sm: var(--espaco-2);
-  --space-md: var(--espaco-4);
-  --space-lg: var(--espaco-6);
-  --space-xl: 40px;
-  --space-2xl: 64px;
-
-  --rule: 2px;
-  --rule-fina: 1px;
-
-  /* A sombra sólida do Cartaz não existe na marca nova: superfícies planas */
-  --shadow-cartaz: none;
-  --shadow-cartaz-curto: none;
-
-  --motion-ease: cubic-bezier(0.16, 0.8, 0.24, 1);
-  --motion-dur: 180ms;
-  --motion-dur-superficie: 240ms;
-}
-
 /* Utilitários */
-.cond { font-family: var(--font-texto); }
 .mono { font-family: var(--ld-font-mono); }
 .grayscale { filter: grayscale(1) contrast(1.08); }
 
