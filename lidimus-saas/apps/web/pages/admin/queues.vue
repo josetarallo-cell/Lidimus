@@ -51,7 +51,7 @@ function classeContagem(status: string, value: number): string {
     <AdminNav />
 
     <header class="filas-cabecalho">
-      <h1>Monitoramento de filas</h1>
+      <h1 class="titulo-1">Monitoramento de filas</h1>
       <div class="filas-acoes">
         <span class="filas-atualizado">Atualizado: {{ lastUpdated }}</span>
         <button class="ld-btn ld-btn--secondary ld-btn--sm" @click="refresh()">Atualizar</button>
@@ -99,47 +99,45 @@ function classeContagem(status: string, value: number): string {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--ld-space-md);
+  gap: var(--espaco-4);
   flex-wrap: wrap;
-  margin-bottom: var(--ld-space-lg);
+  margin-bottom: var(--espaco-6);
 }
 .filas-cabecalho h1 {
   margin: 0;
-  font-family: var(--ld-font-serif);
-  font-weight: 600;
-  font-size: 1.75rem;
-  line-height: 1.2;
+  color: var(--texto);
+  text-wrap: balance;
 }
 .filas-acoes {
   display: flex;
   align-items: center;
-  gap: var(--ld-space-sm);
+  gap: var(--espaco-2);
   flex-wrap: wrap;
 }
 .filas-atualizado {
   font-size: 0.875rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   font-variant-numeric: tabular-nums;
 }
 .filas-carregando {
-  margin: var(--ld-space-2xl) 0;
+  margin: calc(var(--espaco-8) * 2) 0;
   text-align: center;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 
 .filas-lista {
   display: flex;
   flex-direction: column;
-  gap: var(--ld-space-lg);
+  gap: var(--espaco-6);
 }
 .fila {
-  padding: var(--ld-space-lg);
+  padding: var(--espaco-6);
 }
 .fila-nome {
-  margin: 0 0 var(--ld-space-md);
+  margin: 0 0 var(--espaco-4);
   display: flex;
   align-items: center;
-  gap: var(--ld-space-sm);
+  gap: var(--espaco-2);
   font-size: 1.125rem;
   font-weight: 600;
 }
@@ -147,39 +145,39 @@ function classeContagem(status: string, value: number): string {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--ld-filete);
+  background: var(--linha);
   flex: none;
 }
 .fila-indicador--ativa {
-  background: var(--ld-verde);
+  background: var(--petroleo);
 }
 .fila-contagens {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
-  gap: var(--ld-space-sm);
+  gap: var(--espaco-2);
 }
 .contagem {
-  border: 1px solid var(--ld-filete);
-  border-radius: var(--ld-r-sm);
-  background: var(--ld-papel);
-  padding: var(--ld-space-md) var(--ld-space-sm);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-de-canto);
+  background: var(--fundo);
+  padding: var(--espaco-4) var(--espaco-2);
   text-align: center;
 }
 .contagem--ativa {
-  background: var(--ld-verde-selo);
-  border-color: var(--ld-verde);
+  background: color-mix(in srgb, var(--petroleo) 10%, var(--fundo-elevado));
+  border-color: var(--petroleo);
 }
 .contagem--falha {
-  background: var(--ld-carimbo-selo);
-  border-color: var(--ld-carimbo);
+  background: color-mix(in srgb, var(--perigo) 9%, var(--fundo-elevado));
+  border-color: var(--perigo);
 }
 .contagem--espera {
-  background: var(--ld-ocre-selo);
-  border-color: var(--ld-ocre);
+  background: color-mix(in srgb, var(--alerta) 8%, var(--fundo-elevado));
+  border-color: var(--alerta);
 }
 .contagem-valor {
   display: block;
-  font-family: var(--ld-font-serif);
+  font-family: var(--font-texto);
   font-size: 1.5rem;
   font-weight: 600;
   line-height: 1.2;
@@ -189,6 +187,6 @@ function classeContagem(status: string, value: number): string {
   display: block;
   margin-top: 2px;
   font-size: 0.75rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 </style>

@@ -130,7 +130,7 @@ async function remover(c: CustoOperacional) {
 <template>
   <div>
     <header class="admin-cabecalho">
-      <h1>Custos</h1>
+      <h1 class="titulo-1">Custos</h1>
       <p>Consumo de tokens por modelo dos workflows e custos operacionais do negócio.</p>
     </header>
 
@@ -276,41 +276,43 @@ async function remover(c: CustoOperacional) {
 
 <style scoped>
 .admin-cabecalho {
-  margin-bottom: var(--ld-space-lg);
+  margin-bottom: var(--espaco-6);
 }
 .admin-cabecalho h1 {
-  margin: 0 0 var(--ld-space-xs);
-  font-family: var(--ld-font-serif);
-  font-weight: 600;
-  font-size: 1.75rem;
-  line-height: 1.2;
+  margin: 0 0 var(--espaco-1);
+  color: var(--texto);
+  text-wrap: balance;
 }
 .admin-cabecalho p {
   margin: 0;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   font-size: 0.9375rem;
 }
 
 .indicadores {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: var(--ld-space-lg);
-  margin-bottom: var(--ld-space-lg);
+  gap: var(--espaco-6);
+  margin-bottom: var(--espaco-6);
 }
 .indicador {
-  padding: var(--ld-space-lg);
+  padding: var(--espaco-6);
 }
 .indicador--destaque {
-  border-color: var(--ld-verde);
+  border-color: var(--petroleo);
 }
 .indicador-rotulo {
   margin: 0 0 2px;
-  font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
 }
 .indicador-valor {
   margin: 0;
-  font-family: var(--ld-font-serif);
+  font-family: var(--font-texto);
   font-weight: 600;
   font-size: 1.625rem;
   line-height: 1.2;
@@ -319,45 +321,45 @@ async function remover(c: CustoOperacional) {
 .indicador-nota {
   margin: 4px 0 0;
   font-size: 0.75rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 
 .bloco {
   padding: 0;
-  margin-bottom: var(--ld-space-lg);
+  margin-bottom: var(--espaco-6);
 }
 .bloco-cabecalho {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--ld-space-md);
+  gap: var(--espaco-4);
   flex-wrap: wrap;
-  padding: var(--ld-space-md) var(--ld-space-lg);
-  border-bottom: 1px solid var(--ld-filete);
+  padding: var(--espaco-4) var(--espaco-6);
+  border-bottom: 1px solid var(--linha);
 }
 .bloco-titulo {
   margin: 0;
-  font-size: 1.125rem;
+  font-size: 20px;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 26px;
 }
 .bloco-sub {
   font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 
 /* Gráfico */
 .grafico {
-  padding: var(--ld-space-lg);
+  padding: var(--espaco-6);
   display: flex;
   flex-direction: column;
-  gap: var(--ld-space-md);
+  gap: var(--espaco-4);
 }
 .grafico-linha {
   display: grid;
   grid-template-columns: minmax(140px, 200px) 1fr auto;
   align-items: center;
-  gap: var(--ld-space-md);
+  gap: var(--espaco-4);
 }
 .grafico-rotulo {
   display: flex;
@@ -372,32 +374,32 @@ async function remover(c: CustoOperacional) {
 }
 .grafico-wf {
   font-size: 0.75rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .grafico-trilho {
   height: 14px;
-  background: var(--ld-bancada);
-  border-radius: var(--ld-r-sm);
+  background: color-mix(in srgb, var(--linha) 40%, var(--fundo));
+  border-radius: var(--raio-de-canto);
   overflow: hidden;
 }
 .grafico-barra {
   height: 100%;
-  background: var(--ld-verde);
-  border-radius: var(--ld-r-sm);
+  background: var(--petroleo);
+  border-radius: var(--raio-de-canto);
   min-width: 2px;
 }
 .grafico-valor {
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   white-space: nowrap;
 }
 
 .vazio {
   margin: 0;
-  padding: var(--ld-space-lg);
+  padding: var(--espaco-6);
   font-size: 0.9375rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .vazio code {
   font-family: var(--ld-font-mono, monospace);
@@ -408,8 +410,8 @@ async function remover(c: CustoOperacional) {
 .form-custo {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--ld-space-sm);
-  padding: var(--ld-space-lg) var(--ld-space-lg) var(--ld-space-sm);
+  gap: var(--espaco-2);
+  padding: var(--espaco-6) var(--espaco-6) var(--espaco-2);
 }
 .form-custo .ld-input {
   flex: 0 1 auto;
@@ -422,7 +424,7 @@ async function remover(c: CustoOperacional) {
 }
 .form-erro {
   margin: 0;
-  padding: 0 var(--ld-space-lg) var(--ld-space-sm);
+  padding: 0 var(--espaco-6) var(--espaco-2);
 }
 
 /* Tabelas */
@@ -436,13 +438,16 @@ async function remover(c: CustoOperacional) {
 }
 .tabela th {
   text-align: left;
-  background: var(--ld-bancada);
-  color: var(--ld-tinta-suave);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  padding: 10px var(--ld-space-lg);
-  border-top: 1px solid var(--ld-filete);
-  border-bottom: 1px solid var(--ld-filete);
+  background: var(--fundo);
+  color: var(--texto-suave);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 10px var(--espaco-6);
+  border-top: 1px solid var(--linha);
+  border-bottom: 1px solid var(--linha);
   white-space: nowrap;
 }
 .th-num {
@@ -452,8 +457,8 @@ async function remover(c: CustoOperacional) {
   text-align: center;
 }
 .tabela td {
-  padding: 12px var(--ld-space-lg);
-  border-bottom: 1px solid var(--ld-filete);
+  padding: 12px var(--espaco-6);
+  border-bottom: 1px solid var(--linha);
   vertical-align: middle;
 }
 .tabela tbody tr:last-child td {
@@ -466,10 +471,10 @@ async function remover(c: CustoOperacional) {
   display: block;
   font-weight: 400;
   font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .celula-suave {
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .celula-num {
   text-align: right;
@@ -477,7 +482,7 @@ async function remover(c: CustoOperacional) {
   white-space: nowrap;
 }
 .celula-periodo {
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   font-size: 0.8125rem;
 }
 .celula-acao {
@@ -487,28 +492,28 @@ async function remover(c: CustoOperacional) {
   opacity: 0.55;
 }
 .chip {
-  border: 1px solid var(--ld-filete);
+  border: 1px solid var(--linha);
   background: none;
   border-radius: 999px;
   padding: 3px 12px;
-  font-family: var(--ld-font-sans);
+  font-family: var(--font-texto);
   font-size: 0.8125rem;
   font-weight: 500;
   cursor: pointer;
 }
 .chip--on {
-  color: var(--ld-verde-profundo);
-  border-color: var(--ld-verde);
-  background: var(--ld-verde-selo);
+  color: var(--marinho);
+  border-color: var(--petroleo);
+  background: color-mix(in srgb, var(--petroleo) 10%, var(--fundo-elevado));
 }
 .chip--off {
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .link-remover {
   border: none;
   background: none;
-  color: var(--ld-ocre);
-  font-family: var(--ld-font-sans);
+  color: var(--alerta);
+  font-family: var(--font-texto);
   font-size: 0.875rem;
   cursor: pointer;
   text-decoration: underline;
@@ -516,7 +521,7 @@ async function remover(c: CustoOperacional) {
 }
 .vazio-celula {
   text-align: center;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   font-size: 0.9375rem;
 }
 </style>

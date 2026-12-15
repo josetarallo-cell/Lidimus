@@ -254,47 +254,47 @@ const emDesenvolvimento = import.meta.dev
 /* Estes estilos vinham de TermosModal.vue e precisaram vir junto: CSS com
    `scoped` no pai não atravessa a fronteira do componente filho, então o texto
    perderia a formatação inteira se ficassem lá. */
-/* Tokens de alerta jurídico que já existem no sistema (--ld-carimbo-*), em vez
-   de hex solto: é literalmente o caso de uso para o qual foram criados. */
+/* Pendência jurídica em aberto: o tom de perigo do sistema, em caixa. */
 .tt-pendencia {
-  margin: 0 0 var(--ld-space-md);
-  padding: var(--ld-space-sm) var(--ld-space-md);
-  border: 1px solid var(--ld-carimbo);
-  background: var(--ld-carimbo-selo);
-  color: var(--ld-carimbo-tinta);
+  margin: 0 0 var(--espaco-4);
+  padding: var(--espaco-2) var(--espaco-4);
+  border: 1px solid var(--perigo);
+  border-radius: var(--raio-de-canto);
+  background: color-mix(in srgb, var(--perigo) 9%, var(--fundo-elevado));
+  color: var(--perigo);
   font-size: 0.8125rem;
   line-height: 1.5;
   max-width: 70ch;
 }
 .tt-abertura {
-  margin: 0 0 var(--ld-space-lg);
+  margin: 0 0 var(--espaco-6);
   font-size: 0.9375rem;
   line-height: 1.6;
   max-width: 68ch;
   text-wrap: pretty;
 }
 .tt-secao {
-  padding-top: var(--ld-space-md);
-  border-top: 1px solid var(--color-divider);
+  padding-top: var(--espaco-4);
+  border-top: 1px solid var(--linha);
 }
 .tt-secao + .tt-secao {
-  margin-top: var(--ld-space-md);
+  margin-top: var(--espaco-4);
 }
 .tt-secao-titulo {
-  margin: 0 0 var(--ld-space-xs);
-  font-size: 0.8125rem;
+  margin: 0 0 var(--espaco-2);
+  font-size: 12px;
+  line-height: 16px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  line-height: 1.3;
+  color: var(--petroleo);
 }
 .tt-secao p,
 .tt-lista {
-  margin: 0 0 var(--ld-space-sm);
+  margin: 0 0 var(--espaco-2);
   font-size: 0.9375rem;
   line-height: 1.55;
-  /* 78% de ink sobre branco ≈ 9:1 — folga confortável sobre o piso AA */
-  color: color-mix(in srgb, var(--color-text) 78%, transparent);
+  color: var(--texto-suave);
   max-width: 70ch;
   text-wrap: pretty;
 }
@@ -303,7 +303,7 @@ const emDesenvolvimento = import.meta.dev
   margin-bottom: 0;
 }
 .tt-secao strong {
-  color: var(--color-text);
+  color: var(--texto);
   font-weight: 700;
 }
 .tt-lista {
@@ -316,7 +316,7 @@ const emDesenvolvimento = import.meta.dev
   font-size: 0.875rem;
 }
 .tt-link {
-  color: var(--color-accent);
+  color: var(--petroleo);
   text-underline-offset: 2px;
 }
 </style>

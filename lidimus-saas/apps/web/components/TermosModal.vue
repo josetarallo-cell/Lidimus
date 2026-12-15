@@ -8,9 +8,7 @@
 // cláusulas mora em TermosTexto.vue, para que modal e página não possam
 // divergir — ver a justificativa lá.
 //
-// Sistema Modernista (tokens --color-*), como manda a nota normativa em
-// assets/css/lidimus.css: espaçamento e z-index seguem os tokens estruturais,
-// que ainda não têm equivalente no sistema novo.
+// A moldura é a mesma do modal BETA (SeloBeta.vue), no design system Lidimus.
 
 import { VIGENCIA_TERMOS } from '~/shared/termos'
 
@@ -32,19 +30,12 @@ defineExpose({ abrir, fechar })
     <div class="tm-folha">
       <header class="tm-topo">
         <div>
-          <p class="cond tm-marca">Lidimus</p>
-          <h2 id="tm-titulo" class="tm-titulo">Termos e Condições de Uso</h2>
+          <p class="rotulo tm-marca">Lidimus</p>
+          <h2 id="tm-titulo" class="titulo-2 tm-titulo">Termos e Condições de Uso</h2>
           <p class="tm-vigencia">Vigentes desde {{ VIGENCIA_TERMOS }}</p>
         </div>
         <button type="button" class="tm-fechar" aria-label="Fechar termos" @click="fechar">
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-            <path
-              d="M3 3l10 10M13 3L3 13"
-              stroke="currentColor"
-              stroke-width="1.75"
-              stroke-linecap="square"
-            />
-          </svg>
+          <DsIcone nome="fechar" :tamanho="18" />
         </button>
       </header>
 
@@ -56,7 +47,7 @@ defineExpose({ abrir, fechar })
         <p class="tm-nota">
           Leia com atenção: o aceite no cadastro se refere a esta versão dos Termos.
         </p>
-        <button type="button" class="tm-cta" autofocus @click="fechar">Fechar</button>
+        <button type="button" class="ld-btn ld-btn--primary tm-cta" autofocus @click="fechar">Fechar</button>
       </footer>
     </div>
   </dialog>
@@ -67,31 +58,28 @@ defineExpose({ abrir, fechar })
   /* dialog nativo sobe para a top layer; o z-index só ordena contra camadas
      próprias, mas manter a escala evita número mágico. */
   z-index: var(--ld-z-modal);
-  width: min(46rem, calc(100vw - 2 * var(--ld-space-md)));
-  max-height: calc(100dvh - 2 * var(--ld-space-lg));
+  width: min(46rem, calc(100vw - 2 * var(--espaco-4)));
+  max-height: calc(100dvh - 2 * var(--espaco-6));
   padding: 0;
   border: none;
-  border-radius: 0;
+  border-radius: var(--raio-cartao);
   background: transparent;
-  color: var(--color-text);
-  font-family: var(--font-body);
+  color: var(--texto);
+  font-family: var(--font-texto);
   overflow: visible;
 }
 .tm::backdrop {
-  background: color-mix(in srgb, var(--color-text) 62%, transparent);
-}
-/* O anel de foco global é verde (identidade antiga) e destoaria da folha. */
-.tm :focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+  background: color-mix(in srgb, var(--marinho) 62%, transparent);
 }
 
 .tm-folha {
-  background: var(--fundo-elevado);
-  border-top: 2px solid var(--color-text);
   max-height: inherit;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+  background: var(--fundo-elevado);
+  border-radius: var(--raio-cartao);
+  box-shadow: var(--ld-shadow-sobreposto);
 }
 
 /* ── Cabeçalho ──────────────────────────────────────────── */
@@ -100,52 +88,45 @@ defineExpose({ abrir, fechar })
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--ld-space-md);
-  padding: var(--ld-space-lg) var(--ld-space-lg) var(--ld-space-md);
+  gap: var(--espaco-4);
+  padding: var(--espaco-6) var(--espaco-6) var(--espaco-4);
+  border-bottom: 1px solid var(--linha);
 }
 .tm-marca {
-  margin: 0 0 var(--ld-space-xs);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  margin: 0 0 var(--espaco-1);
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--color-text) 66%, transparent);
+  color: var(--petroleo);
 }
 .tm-titulo {
   margin: 0;
-  font-family: var(--font-heading);
-  font-weight: 800;
-  font-size: clamp(1.375rem, 3.6vw, 1.875rem);
-  line-height: 1.08;
-  letter-spacing: -0.015em;
-  text-transform: uppercase;
+  color: var(--texto);
   text-wrap: balance;
 }
 .tm-vigencia {
-  margin: 6px 0 0;
-  font-size: 0.8125rem;
-  color: color-mix(in srgb, var(--color-text) 66%, transparent);
+  margin: var(--espaco-1) 0 0;
+  font-size: 13px;
+  color: var(--texto-suave);
 }
 .tm-fechar {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   padding: 0;
-  border: 1px solid var(--color-divider);
-  border-radius: 0;
+  border: 1px solid var(--texto-suave);
+  border-radius: var(--raio-de-canto);
   background: transparent;
-  color: var(--color-text);
+  color: var(--texto);
   cursor: pointer;
   transition:
     background var(--ld-dur-estado) var(--ld-ease),
     border-color var(--ld-dur-estado) var(--ld-ease);
 }
 .tm-fechar:hover {
-  background: var(--color-surface);
-  border-color: var(--color-text);
+  background: var(--fundo);
+  border-color: var(--texto);
 }
 
 /* ── Corpo ──────────────────────────────────────────────── */
@@ -155,7 +136,7 @@ defineExpose({ abrir, fechar })
 .tm-corpo {
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0 var(--ld-space-lg) var(--ld-space-md);
+  padding: var(--espaco-2) var(--espaco-6) var(--espaco-4);
 }
 
 /* ── Rodapé ─────────────────────────────────────────────── */
@@ -164,38 +145,23 @@ defineExpose({ abrir, fechar })
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--ld-space-md);
+  gap: var(--espaco-4);
   flex-wrap: wrap;
-  padding: var(--ld-space-md) var(--ld-space-lg);
-  border-top: 2px solid var(--color-text);
+  padding: var(--espaco-4) var(--espaco-6);
+  border-top: 1px solid var(--linha);
   background: var(--fundo-elevado);
 }
 .tm-nota {
   margin: 0;
   flex: 1 1 22ch;
-  font-size: 0.8125rem;
+  font-size: 13px;
   line-height: 1.45;
-  color: color-mix(in srgb, var(--color-text) 74%, transparent);
+  color: var(--texto-suave);
   max-width: 52ch;
   text-wrap: pretty;
 }
 .tm-cta {
   flex-shrink: 0;
-  border: none;
-  border-radius: 0;
-  background: var(--color-accent);
-  color: var(--sobre-petroleo);
-  font-family: var(--font-cond);
-  font-size: 0.875rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 11px 28px;
-  cursor: pointer;
-  transition: background var(--ld-dur-estado) var(--ld-ease);
-}
-.tm-cta:hover {
-  background: var(--color-accent-600);
 }
 
 /* ── Entrada ────────────────────────────────────────────── */

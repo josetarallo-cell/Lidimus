@@ -25,6 +25,10 @@ async function sair() {
 const route = useRoute()
 const FERRAMENTAS_ROTAS = ['/matriculas', '/croqui', '/kml', '/injection']
 const ferramentasAtivo = computed(() => FERRAMENTAS_ROTAS.some((r) => route.path.startsWith(r)))
+// /conta e /conta/creditos são páginas irmãs, não pai e filha: o
+// router-link-active do Vue Router não acende "Conta" nas subpáginas. Idem Admin.
+const contaAtiva = computed(() => route.path.startsWith('/conta'))
+const adminAtivo = computed(() => route.path.startsWith('/admin'))
 
 // As telas de administração são tabelas largas de operação, não leitura corrida:
 // o quadro abre além dos 72rem do resto do app (ver .app-shell--largo).
@@ -111,8 +115,15 @@ watch(() => route.path, () => {
               </NuxtLink>
             </div>
           </div>
-          <NuxtLink to="/conta" class="app-nav-link">Conta</NuxtLink>
-          <NuxtLink v-if="me?.isPlatformAdmin" to="/admin/clientes" class="app-nav-link">Admin</NuxtLink>
+          <NuxtLink to="/conta" class="app-nav-link" :class="{ 'router-link-active': contaAtiva }">Conta</NuxtLink>
+          <NuxtLink
+            v-if="me?.isPlatformAdmin"
+            to="/admin/clientes"
+            class="app-nav-link"
+            :class="{ 'router-link-active': adminAtivo }"
+          >
+            Admin
+          </NuxtLink>
           <button type="button" class="ld-btn ld-btn--secondary ld-btn--sm app-nav-sair" :disabled="saindo" @click="sair">
             {{ saindo ? 'Saindo…' : 'Sair' }}
           </button>

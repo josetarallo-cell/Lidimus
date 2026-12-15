@@ -86,7 +86,7 @@ async function trocarSenha() {
 <template>
   <div>
     <header class="conta-cabecalho">
-      <h1>Conta</h1>
+      <h1 class="titulo-1">Conta</h1>
     </header>
 
     <ContaNav />
@@ -173,43 +173,41 @@ async function trocarSenha() {
 
 <style scoped>
 .conta-cabecalho {
-  margin-bottom: var(--ld-space-lg);
+  margin-bottom: var(--espaco-6);
 }
 .conta-cabecalho h1 {
   margin: 0;
-  font-family: var(--ld-font-serif);
-  font-weight: 600;
-  font-size: 1.75rem;
-  line-height: 1.2;
+  color: var(--texto);
+  text-wrap: balance;
 }
 
 .conta-grade {
   display: grid;
   grid-template-columns: 1fr;
   max-width: 40rem;
-  gap: var(--ld-space-lg);
+  gap: var(--espaco-6);
   align-items: start;
 }
 
 .bloco {
-  padding: var(--ld-space-lg);
+  padding: var(--espaco-6);
 }
 .bloco-titulo {
-  margin: 0 0 var(--ld-space-md);
-  font-size: 1.125rem;
+  margin: 0 0 var(--espaco-4);
+  font-size: 20px;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 26px;
 }
 
 .perfil-topo {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--ld-space-md);
+  gap: var(--espaco-4);
 }
 .perfil-acoes {
   display: flex;
-  gap: var(--ld-space-sm);
+  gap: var(--espaco-2);
   flex-shrink: 0;
 }
 .btn-linha {
@@ -222,11 +220,15 @@ async function trocarSenha() {
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--ld-space-md);
+  gap: var(--espaco-4);
 }
 .perfil-item dt {
-  font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
   margin-bottom: 2px;
 }
 .perfil-item dd {
@@ -238,12 +240,12 @@ async function trocarSenha() {
 .senha-form {
   display: flex;
   flex-direction: column;
-  gap: var(--ld-space-md);
+  gap: var(--espaco-4);
   align-items: flex-start;
 }
 .nome-acoes {
   display: flex;
-  gap: var(--ld-space-sm);
+  gap: var(--espaco-2);
 }
 /* Só a largura é local — visual vem das primitivas ld-campo/ld-label/ld-input */
 .campo {
@@ -253,6 +255,6 @@ async function trocarSenha() {
 .senha-erro {
   margin: 0;
   font-size: 0.875rem;
-  color: var(--ld-carimbo-tinta);
+  color: var(--perigo);
 }
 </style>

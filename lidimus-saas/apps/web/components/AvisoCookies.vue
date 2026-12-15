@@ -2,7 +2,7 @@
 // Aviso de cookies — informativo, um botão.
 //
 // Deliberadamente NÃO é o banner de "aceitar todos / rejeitar todos /
-// configurar". O Lidimus não define nenhum cookie não-necessário: só sessão,
+// configurar". A Lidimus não define nenhum cookie não-necessário: só sessão,
 // CSRF do login Google, aceite dos Termos e os cookies de borda da Cloudflare.
 // Para cookie necessário a base legal é legítimo interesse ou execução de
 // contrato (Guia Orientativo da ANPD, 18/10/2022) — consentimento seria

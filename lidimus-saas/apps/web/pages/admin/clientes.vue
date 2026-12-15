@@ -163,7 +163,7 @@ async function suspender(cliente: Cliente) {
 <template>
   <div>
     <header class="admin-cabecalho">
-      <h1>Clientes</h1>
+      <h1 class="titulo-1">Clientes</h1>
     </header>
 
     <AdminNav />
@@ -325,20 +325,18 @@ async function suspender(cliente: Cliente) {
 
 <style scoped>
 .admin-cabecalho {
-  margin-bottom: var(--ld-space-lg);
+  margin-bottom: var(--espaco-6);
 }
 .admin-cabecalho h1 {
   margin: 0;
-  font-family: var(--ld-font-serif);
-  font-weight: 600;
-  font-size: 1.75rem;
-  line-height: 1.2;
+  color: var(--texto);
+  text-wrap: balance;
 }
 
 .acao-erro {
-  margin: 0 0 var(--ld-space-md);
+  margin: 0 0 var(--espaco-4);
   font-size: 0.875rem;
-  color: var(--ld-carimbo-tinta);
+  color: var(--perigo);
 }
 
 .tabela-rolagem {
@@ -351,20 +349,23 @@ async function suspender(cliente: Cliente) {
 }
 .tabela th {
   text-align: left;
-  background: var(--ld-bancada);
-  color: var(--ld-tinta-suave);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  padding: 10px var(--ld-space-lg);
-  border-bottom: 1px solid var(--ld-filete);
+  background: var(--fundo);
+  color: var(--texto-suave);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 10px var(--espaco-6);
+  border-bottom: 1px solid var(--linha);
   white-space: nowrap;
 }
 .th-num {
   text-align: right;
 }
 .tabela td {
-  padding: 12px var(--ld-space-lg);
-  border-bottom: 1px solid var(--ld-filete);
+  padding: 12px var(--espaco-6);
+  border-bottom: 1px solid var(--linha);
   vertical-align: middle;
 }
 .tabela tbody tr:last-child td {
@@ -378,22 +379,22 @@ async function suspender(cliente: Cliente) {
 /* Qualificador do nome, não um segundo nome: peso e tamanho abaixo dele para a
    coluna continuar sendo varrida pelo nome do cliente. */
 .celula-tipo {
-  margin-left: var(--ld-space-xs);
+  margin-left: var(--espaco-1);
   font-size: 0.75rem;
   font-weight: 400;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .celula-email {
   display: block;
   font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .celula-num {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 .celula-data {
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -414,7 +415,7 @@ async function suspender(cliente: Cliente) {
   flex-wrap: wrap;
   justify-content: flex-end;
   align-items: center;
-  gap: var(--ld-space-xs);
+  gap: var(--espaco-1);
   min-width: 25rem;
 }
 .acoes-fila .ld-btn {
@@ -422,31 +423,31 @@ async function suspender(cliente: Cliente) {
 }
 .celula-vazia {
   text-align: center;
-  color: var(--ld-tinta-suave);
-  padding: var(--ld-space-xl) var(--ld-space-lg);
+  color: var(--texto-suave);
+  padding: calc(var(--espaco-8) + var(--espaco-2)) var(--espaco-6);
 }
 .sem-assinatura {
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 
 .concessao {
   display: inline-flex;
   align-items: center;
-  gap: var(--ld-space-xs);
+  gap: var(--espaco-1);
 }
 .concessao-input {
   width: 7rem;
-  border: 1px solid var(--ld-filete);
-  border-radius: var(--ld-r-sm);
-  background: var(--ld-folha);
-  color: var(--ld-tinta);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-de-canto);
+  background: var(--fundo-elevado);
+  color: var(--texto);
   padding: 6px 10px;
   font-size: 0.875rem;
   font-family: inherit;
   font-variant-numeric: tabular-nums;
 }
 .concessao-input:focus-visible {
-  outline: 2px solid var(--ld-verde);
+  outline: 2px solid var(--petroleo);
   outline-offset: 1px;
 }
 /* Os 7rem do campo de créditos cortariam "Profissional (contrato)" no meio —

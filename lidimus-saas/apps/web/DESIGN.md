@@ -143,18 +143,18 @@ components:
 
 ### Migração (rebrand de 14/12/2026, para o lançamento)
 1. **Fase 1 (feita):** tokens, fonte, logos e apelidos. O app inteiro já está em marinho, petróleo e Exo 2, com o layout antigo.
-2. **Fase 2:** cada grupo de telas ganha o layout do sistema e troca `--ld-*`/`--color-*` pelos nomes novos:
+2. **Fase 2 (feita em 15/12/2026):** cada grupo de telas ganha o layout do sistema e troca `--ld-*`/`--color-*` pelos nomes novos:
    - **Feito:** landing (`pages/index.vue`), autenticação e convite (todas pela moldura `components/AuthMoldura.vue`), selo e modal BETA, aviso de cookies, e as primitivas globais `.ld-btn`, `.ld-campo`, `.ld-input`, `.ld-erro` e `.ld-painel`. Depois, o painel e as matrículas: layout do app (`layouts/default.vue`), boas-vindas, painel, envio (unitário e lote), acompanhamento, corretor de leitura e relatório, com os componentes que eles usam (`UploadCard`, `EtapasPipeline`, `EstadoProcessando`, `CenaLeitura`, `MedidorArco`, `BlocoCarimbo`, `BlocoAutenticidade`, `PranchaFalha`, `PranchaEsqueleto`). O `.ld-carimbo` global virou uma etiqueta de risco plana, sem rotação.
    - **Feito também:** as ferramentas. Envio e resultado do croqui, do memorial KML e do detector de injeção (com `BlocoRiscoInjecao` e os quatro `Evidencia*`), a tela de espera comum (`EstadoProcessando`, `CenaLeitura`, `PranchaEsqueleto`) e o `MedidorArco`. Todas as folhas de resultado são brancas e planas, com título `titulo-2` e rótulos em caixa-alta. A autenticidade não tem tela própria: é o `BlocoAutenticidade`, dentro do relatório de matrícula.
-   - **Falta:** conta, planos, admin, docs e páginas legais.
+   - **Feito por último:** conta (perfil, equipe, créditos, assinatura, API), admin (clientes, faturamento, custos, filas), a documentação pública e as páginas legais (`DocsPagina` + `assets/css/docs.css`) e o modal dos Termos, que usa a moldura do modal BETA. Tabelas com cabeçalho em `fundo` e rótulo em caixa-alta, como a do painel.
    - **Fora das telas, para decidir à parte:** o desenho do croqui (`packages/croqui/src/svg.ts`, que o cliente baixa em SVG e sai no PDF) ainda usa Georgia e o verde da marca antiga; também ficaram de fora os e-mails (`server/lib/emailLayout.ts`), o Word do relatório (`packages/docx`), `public/og.png` e `public/verificacao-autenticidade.html`.
-3. **Fase 3:** apagar os apelidos de `lidimus.css`.
+3. **Fase 3 (próxima):** apagar os apelidos de `lidimus.css`. Nenhuma tela usa mais `--ld-*`/`--color-*` de cor, fonte ou espaço; os tokens estruturais (`--ld-font-mono`, `--ld-shadow-*`, `--ld-ease`, `--ld-dur-*`, `--ld-z-*`, `--ld-largura-*`) ficam.
 
 A troca mecânica dos apelidos de uma tela é feita por `node design-system/migrar-apelidos.mjs <arquivos> [--dry-run]`: o script troca cada `--ld-*`/`--color-*` pela expressão nova e lista o que sobrou para revisar à mão. O layout da tela continua sendo trabalho à mão, com print em desktop e em 390px.
 
 Abaixo de 640px, `.display`, `.titulo-1` e `.titulo-2` encolhem (40, 30 e 24px), por regra global em `lidimus.css`: os tamanhos do sistema são de desktop e um `titulo-1` de 40px quebrava título curto em duas linhas no celular.
 
-Enquanto a fase 2 não termina, uma tela com layout "Modernista" (réguas de 2px, cantos retos, caixa-alta condensada) já vestida com as cores novas é o estado esperado, não um bug.
+Com a fase 2 encerrada, uma tela com o layout "Modernista" (réguas de 2px, cantos retos, caixa-alta condensada) é defeito a corrigir, não estado de transição.
 
 ### Componentes do design system em Vue (`components/ds/`)
 Tradução fiel dos componentes do artefato, com auto-import do Nuxt pelo prefixo da pasta: `<DsIcone nome="escudo" />`, `<DsQuadro tipo="entrada|nucleo|saida" titulo itens />`, `<DsCartaoFuncionalidade icone titulo itens />`, `<DsFaixaBeneficios titulo itens />`, `<DsEtiquetaRisco nivel="baixo|medio|alto" />` e `<DsRodapeLema />`. As classes são `ds-*` (e não `ld-*`, como no artefato) porque `.ld-selo` e outras já existem no app com outro sentido. O `DsIcone` traz os 11 desenhos do sistema e, num bloco separado, os equivalentes do Lucide que faltavam (`seta-baixo`, `mapa`, `check`, `mais`, `menos`, `menu`, `fechar`). O `SeloLamina` não foi portado: é peça de material comercial.

@@ -61,7 +61,7 @@ function deltaFmt(delta: number): string {
 <template>
   <div>
     <header class="conta-cabecalho">
-      <h1>Créditos</h1>
+      <h1 class="titulo-1">Créditos</h1>
     </header>
 
     <ContaNav />
@@ -140,48 +140,50 @@ function deltaFmt(delta: number): string {
 
 <style scoped>
 .conta-cabecalho {
-  margin-bottom: var(--ld-space-lg);
+  margin-bottom: var(--espaco-6);
 }
 .conta-cabecalho h1 {
   margin: 0;
-  font-family: var(--ld-font-serif);
-  font-weight: 600;
-  font-size: 1.75rem;
-  line-height: 1.2;
+  color: var(--texto);
+  text-wrap: balance;
 }
 
 .saldo {
-  padding: var(--ld-space-lg);
+  padding: var(--espaco-6);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--ld-space-lg);
+  gap: var(--espaco-6);
   flex-wrap: wrap;
-  margin-bottom: var(--ld-space-lg);
+  margin-bottom: var(--espaco-6);
 }
 .saldo-rotulo {
   margin: 0 0 2px;
-  font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
 }
 .saldo-valor {
   margin: 0;
-  font-family: var(--ld-font-serif);
+  font-family: var(--font-texto);
   font-weight: 600;
   font-size: 2rem;
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
 }
 .saldo-valor span {
-  font-family: var(--ld-font-sans);
+  font-family: var(--font-texto);
   font-weight: 400;
   font-size: 1rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .saldo-aviso {
-  margin: var(--ld-space-xs) 0 0;
+  margin: var(--espaco-1) 0 0;
   font-size: 0.875rem;
-  color: var(--ld-ocre);
+  color: var(--alerta);
 }
 /* Ocupa o lugar do botão de compra para quem não administra a conta */
 .saldo-nota {
@@ -189,27 +191,31 @@ function deltaFmt(delta: number): string {
   max-width: 26ch;
   font-size: 0.875rem;
   line-height: 1.45;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   text-align: right;
 }
 
 .avulso {
-  padding: var(--ld-space-lg);
+  padding: var(--espaco-6);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--ld-space-lg);
+  gap: var(--espaco-6);
   flex-wrap: wrap;
-  margin-bottom: var(--ld-space-lg);
+  margin-bottom: var(--espaco-6);
 }
 .avulso-rotulo {
   margin: 0 0 2px;
-  font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
 }
 .avulso-titulo {
   margin: 0 0 4px;
-  font-family: var(--ld-font-serif);
+  font-family: var(--font-texto);
   font-weight: 600;
   font-size: 1.125rem;
   line-height: 1.3;
@@ -218,18 +224,18 @@ function deltaFmt(delta: number): string {
   margin: 0;
   max-width: 46ch;
   font-size: 0.9375rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   line-height: 1.5;
 }
 .avulso-saldo {
-  margin: var(--ld-space-sm) 0 0;
+  margin: var(--espaco-2) 0 0;
   font-size: 0.875rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .avulso-saldo strong {
-  font-family: var(--ld-font-serif);
+  font-family: var(--font-texto);
   font-size: 1rem;
-  color: var(--ld-tinta);
+  color: var(--texto);
   font-variant-numeric: tabular-nums;
 }
 
@@ -238,17 +244,17 @@ function deltaFmt(delta: number): string {
 }
 .historico-titulo {
   margin: 0;
-  padding: var(--ld-space-md) var(--ld-space-lg);
-  border-bottom: 1px solid var(--ld-filete);
-  font-size: 1.125rem;
+  padding: var(--espaco-4) var(--espaco-6);
+  border-bottom: 1px solid var(--linha);
+  font-size: 20px;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 26px;
 }
 .historico-vazio {
   margin: 0;
-  padding: var(--ld-space-xl) var(--ld-space-lg);
+  padding: calc(var(--espaco-8) + var(--espaco-2)) var(--espaco-6);
   text-align: center;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   font-size: 0.9375rem;
 }
 
@@ -262,27 +268,30 @@ function deltaFmt(delta: number): string {
 }
 .tabela th {
   text-align: left;
-  background: var(--ld-bancada);
-  color: var(--ld-tinta-suave);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  padding: 10px var(--ld-space-lg);
-  border-bottom: 1px solid var(--ld-filete);
+  background: var(--fundo);
+  color: var(--texto-suave);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 10px var(--espaco-6);
+  border-bottom: 1px solid var(--linha);
   white-space: nowrap;
 }
 .th-delta {
   text-align: right;
 }
 .tabela td {
-  padding: 12px var(--ld-space-lg);
-  border-bottom: 1px solid var(--ld-filete);
+  padding: 12px var(--espaco-6);
+  border-bottom: 1px solid var(--linha);
   vertical-align: middle;
 }
 .tabela tbody tr:last-child td {
   border-bottom: none;
 }
 .celula-data {
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -292,7 +301,7 @@ function deltaFmt(delta: number): string {
   white-space: nowrap;
 }
 .celula-delta--positivo {
-  color: var(--ld-verde-profundo);
+  color: var(--marinho);
   font-weight: 500;
 }
 </style>

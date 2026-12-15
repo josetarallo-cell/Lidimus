@@ -24,7 +24,7 @@ function moeda(cents: number): string {
 <template>
   <div>
     <header class="admin-cabecalho">
-      <h1>Faturamento</h1>
+      <h1 class="titulo-1">Faturamento</h1>
     </header>
 
     <AdminNav />
@@ -74,33 +74,35 @@ function moeda(cents: number): string {
 
 <style scoped>
 .admin-cabecalho {
-  margin-bottom: var(--ld-space-lg);
+  margin-bottom: var(--espaco-6);
 }
 .admin-cabecalho h1 {
   margin: 0;
-  font-family: var(--ld-font-serif);
-  font-weight: 600;
-  font-size: 1.75rem;
-  line-height: 1.2;
+  color: var(--texto);
+  text-wrap: balance;
 }
 
 .indicadores {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: var(--ld-space-lg);
-  margin-bottom: var(--ld-space-lg);
+  gap: var(--espaco-6);
+  margin-bottom: var(--espaco-6);
 }
 .indicador {
-  padding: var(--ld-space-lg);
+  padding: var(--espaco-6);
 }
 .indicador-rotulo {
   margin: 0 0 2px;
-  font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
 }
 .indicador-valor {
   margin: 0;
-  font-family: var(--ld-font-serif);
+  font-family: var(--font-texto);
   font-weight: 600;
   font-size: 1.75rem;
   line-height: 1.2;
@@ -112,11 +114,11 @@ function moeda(cents: number): string {
 }
 .distribuicao-titulo {
   margin: 0;
-  padding: var(--ld-space-md) var(--ld-space-lg);
-  border-bottom: 1px solid var(--ld-filete);
-  font-size: 1.125rem;
+  padding: var(--espaco-4) var(--espaco-6);
+  border-bottom: 1px solid var(--linha);
+  font-size: 20px;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 26px;
 }
 
 .tabela-rolagem {
@@ -129,20 +131,23 @@ function moeda(cents: number): string {
 }
 .tabela th {
   text-align: left;
-  background: var(--ld-bancada);
-  color: var(--ld-tinta-suave);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  padding: 10px var(--ld-space-lg);
-  border-bottom: 1px solid var(--ld-filete);
+  background: var(--fundo);
+  color: var(--texto-suave);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 10px var(--espaco-6);
+  border-bottom: 1px solid var(--linha);
   white-space: nowrap;
 }
 .th-num {
   text-align: right;
 }
 .tabela td {
-  padding: 12px var(--ld-space-lg);
-  border-bottom: 1px solid var(--ld-filete);
+  padding: 12px var(--espaco-6);
+  border-bottom: 1px solid var(--linha);
   vertical-align: middle;
 }
 .tabela tbody tr:last-child td {

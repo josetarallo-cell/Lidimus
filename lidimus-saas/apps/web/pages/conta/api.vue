@@ -101,14 +101,14 @@ async function revogar(id: string, nomeChave: string) {
 <template>
   <div>
     <header class="conta-cabecalho">
-      <h1>Conta</h1>
+      <h1 class="titulo-1">Conta</h1>
     </header>
 
     <ContaNav />
 
     <p v-if="!souDono" class="ld-painel bloco aviso-simples">
       As chaves de integração são administradas por quem é proprietário da conta. Fale com essa
-      pessoa se a sua equipe precisa integrar o Lidimus a outro sistema.
+      pessoa se a sua equipe precisa integrar a Lidimus a outro sistema.
     </p>
 
     <template v-else>
@@ -249,61 +249,59 @@ async function revogar(id: string, nomeChave: string) {
 
 <style scoped>
 .conta-cabecalho {
-  margin-bottom: var(--ld-space-lg);
+  margin-bottom: var(--espaco-6);
 }
 .conta-cabecalho h1 {
   margin: 0;
-  font-family: var(--ld-font-serif);
-  font-weight: 600;
-  font-size: 1.75rem;
-  line-height: 1.2;
+  color: var(--texto);
+  text-wrap: balance;
 }
 
 .bloco {
-  padding: var(--ld-space-lg);
-  margin-bottom: var(--ld-space-lg);
+  padding: var(--espaco-6);
+  margin-bottom: var(--espaco-6);
 }
 .bloco-titulo {
-  margin: 0 0 var(--ld-space-md);
-  font-size: 1.125rem;
+  margin: 0 0 var(--espaco-4);
+  font-size: 20px;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 26px;
 }
 .bloco--tabela {
   padding: 0;
 }
 .bloco--tabela .bloco-titulo {
-  padding: var(--ld-space-md) var(--ld-space-lg);
-  border-bottom: 1px solid var(--ld-filete);
+  padding: var(--espaco-4) var(--espaco-6);
+  border-bottom: 1px solid var(--linha);
   margin: 0;
 }
 .bloco-texto {
   margin: 0;
   font-size: 0.9375rem;
   line-height: 1.55;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   max-width: 68ch;
 }
 .aviso-simples {
   margin: 0;
   font-size: 0.9375rem;
   line-height: 1.55;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   max-width: 68ch;
 }
 .link-forte {
-  color: var(--ld-verde);
+  color: var(--petroleo);
   font-weight: 600;
 }
 
 /* O consumo compartilhado é a consequência que viaja junto com a chave — fica em
    aviso intermediário (ocre), não em texto de apoio que se lê por cima. */
 .aviso-consumo {
-  margin: var(--ld-space-md) 0 0;
-  padding: var(--ld-space-md);
-  border-radius: var(--ld-r-sm);
-  background: var(--ld-ocre-selo);
-  color: var(--ld-ocre);
+  margin: var(--espaco-4) 0 0;
+  padding: var(--espaco-4);
+  border-radius: var(--raio-de-canto);
+  background: color-mix(in srgb, var(--alerta) 8%, var(--fundo-elevado));
+  color: var(--alerta);
   font-size: 0.9375rem;
   line-height: 1.55;
   max-width: 68ch;
@@ -315,24 +313,24 @@ async function revogar(id: string, nomeChave: string) {
 
 /* ── Token recém-emitido ─────────────────────────────────── */
 .bloco--token {
-  border-color: var(--ld-ocre);
+  border-color: var(--alerta);
 }
 .token-aviso {
-  margin: 0 0 var(--ld-space-md);
+  margin: 0 0 var(--espaco-4);
   font-size: 0.9375rem;
   line-height: 1.55;
-  color: var(--ld-tinta);
+  color: var(--texto);
   max-width: 68ch;
 }
 .token-caixa {
   display: flex;
   align-items: center;
-  gap: var(--ld-space-sm);
+  gap: var(--espaco-2);
   flex-wrap: wrap;
-  padding: var(--ld-space-md);
-  border: 1px solid var(--ld-filete);
-  border-radius: var(--ld-r-sm);
-  background: var(--ld-bancada);
+  padding: var(--espaco-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-de-canto);
+  background: color-mix(in srgb, var(--linha) 40%, var(--fundo));
 }
 .token-valor {
   font-family: var(--ld-font-mono);
@@ -341,10 +339,10 @@ async function revogar(id: string, nomeChave: string) {
   flex: 1 1 20rem;
 }
 .token-nota {
-  margin: var(--ld-space-md) 0;
+  margin: var(--espaco-4) 0;
   font-size: 0.8125rem;
   line-height: 1.5;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   max-width: 68ch;
 }
 
@@ -352,7 +350,7 @@ async function revogar(id: string, nomeChave: string) {
 .emitir-form {
   display: flex;
   flex-direction: column;
-  gap: var(--ld-space-md);
+  gap: var(--espaco-4);
   align-items: flex-start;
 }
 .campo {
@@ -361,11 +359,11 @@ async function revogar(id: string, nomeChave: string) {
 }
 .campo-dica {
   font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .ciente {
   display: flex;
-  gap: var(--ld-space-sm);
+  gap: var(--espaco-2);
   align-items: flex-start;
   font-size: 0.9375rem;
   line-height: 1.5;
@@ -380,9 +378,9 @@ async function revogar(id: string, nomeChave: string) {
 /* ── Tabela ──────────────────────────────────────────────── */
 .tabela-vazia {
   margin: 0;
-  padding: var(--ld-space-lg);
+  padding: var(--espaco-6);
   font-size: 0.9375rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .tabela-rolagem {
   overflow-x: auto;
@@ -394,17 +392,20 @@ async function revogar(id: string, nomeChave: string) {
 }
 .tabela th {
   text-align: left;
-  background: var(--ld-bancada);
-  color: var(--ld-tinta-suave);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  padding: 10px var(--ld-space-lg);
-  border-bottom: 1px solid var(--ld-filete);
+  background: var(--fundo);
+  color: var(--texto-suave);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 10px var(--espaco-6);
+  border-bottom: 1px solid var(--linha);
   white-space: nowrap;
 }
 .tabela td {
-  padding: 12px var(--ld-space-lg);
-  border-bottom: 1px solid var(--ld-filete);
+  padding: 12px var(--espaco-6);
+  border-bottom: 1px solid var(--linha);
   vertical-align: middle;
 }
 .tabela tbody tr:last-child td {
@@ -414,7 +415,7 @@ async function revogar(id: string, nomeChave: string) {
   font-weight: 500;
 }
 .celula-data {
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -429,21 +430,21 @@ async function revogar(id: string, nomeChave: string) {
 .prefixo {
   font-family: var(--ld-font-mono);
   font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .situacao {
   font-size: 0.8125rem;
   white-space: nowrap;
 }
 .situacao--ativa {
-  color: var(--ld-verde-profundo);
+  color: var(--marinho);
   font-weight: 500;
 }
 .situacao--revogada,
 .situacao--expirada {
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .acao-erro {
-  margin: 0 0 var(--ld-space-md);
+  margin: 0 0 var(--espaco-4);
 }
 </style>

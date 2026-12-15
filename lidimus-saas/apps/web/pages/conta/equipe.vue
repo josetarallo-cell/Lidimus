@@ -201,7 +201,7 @@ async function salvarNome() {
 <template>
   <div>
     <header class="conta-cabecalho">
-      <h1>Conta</h1>
+      <h1 class="titulo-1">Conta</h1>
     </header>
 
     <ContaNav />
@@ -491,32 +491,30 @@ async function salvarNome() {
 
 <style scoped>
 .conta-cabecalho {
-  margin-bottom: var(--ld-space-lg);
+  margin-bottom: var(--espaco-6);
 }
 .conta-cabecalho h1 {
   margin: 0;
-  font-family: var(--ld-font-serif);
-  font-weight: 600;
-  font-size: 1.75rem;
-  line-height: 1.2;
+  color: var(--texto);
+  text-wrap: balance;
 }
 
 .bloco {
-  padding: var(--ld-space-lg);
-  margin-bottom: var(--ld-space-lg);
+  padding: var(--espaco-6);
+  margin-bottom: var(--espaco-6);
 }
 .bloco-titulo {
-  margin: 0 0 var(--ld-space-md);
-  font-size: 1.125rem;
+  margin: 0 0 var(--espaco-4);
+  font-size: 20px;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 26px;
 }
 .bloco--tabela {
   padding: 0;
 }
 .bloco--tabela .bloco-titulo {
-  padding: var(--ld-space-md) var(--ld-space-lg);
-  border-bottom: 1px solid var(--ld-filete);
+  padding: var(--espaco-4) var(--espaco-6);
+  border-bottom: 1px solid var(--linha);
   margin: 0;
 }
 
@@ -525,33 +523,33 @@ async function salvarNome() {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--ld-space-md);
+  gap: var(--espaco-4);
   flex-wrap: wrap;
 }
 .org-topo .bloco-titulo {
-  margin-bottom: var(--ld-space-xs);
+  margin-bottom: var(--espaco-1);
 }
 .org-nome {
   margin: 0;
-  font-family: var(--ld-font-serif);
+  font-family: var(--font-texto);
   font-size: 1.25rem;
   line-height: 1.3;
 }
 .org-form {
   display: flex;
   flex-direction: column;
-  gap: var(--ld-space-md);
+  gap: var(--espaco-4);
   align-items: flex-start;
-  margin-top: var(--ld-space-md);
+  margin-top: var(--espaco-4);
 }
 .org-form-acoes {
   display: flex;
-  gap: var(--ld-space-sm);
+  gap: var(--espaco-2);
 }
 .org-assentos {
-  margin: var(--ld-space-md) 0 0;
+  margin: var(--espaco-4) 0 0;
   font-size: 0.9375rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 
 /* ── Conta individual ────────────────────────────────────── */
@@ -560,17 +558,17 @@ async function salvarNome() {
 .bloco-intro,
 .bloco-rodape {
   line-height: 1.5;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   max-width: 60ch;
 }
 .bloco-intro {
-  margin: 0 0 var(--ld-space-md);
+  margin: 0 0 var(--espaco-4);
   font-size: 0.9375rem;
 }
 .bloco-rodape {
-  margin: var(--ld-space-lg) 0 0;
-  padding-top: var(--ld-space-md);
-  border-top: 1px solid var(--ld-filete);
+  margin: var(--espaco-6) 0 0;
+  padding-top: var(--espaco-4);
+  border-top: 1px solid var(--linha);
   font-size: 0.8125rem;
 }
 
@@ -578,7 +576,7 @@ async function salvarNome() {
 .convite-form {
   display: flex;
   flex-direction: column;
-  gap: var(--ld-space-md);
+  gap: var(--espaco-4);
   align-items: flex-start;
 }
 /* Só a largura é local — o visual vem das primitivas ld-campo/ld-label/ld-input */
@@ -588,27 +586,27 @@ async function salvarNome() {
 }
 .convite-dica {
   font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .convite-ok {
   margin: 0;
   font-size: 0.875rem;
-  color: var(--ld-verde-profundo);
+  color: var(--marinho);
 }
 .convite-upgrade {
   margin: 0;
   font-size: 0.9375rem;
   line-height: 1.5;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   max-width: 60ch;
 }
 .convite-upgrade-link {
-  color: var(--ld-verde);
+  color: var(--petroleo);
   font-weight: 600;
   white-space: nowrap;
 }
 .acao-erro {
-  margin: 0 0 var(--ld-space-md);
+  margin: 0 0 var(--espaco-4);
 }
 
 /* ── Tabelas ─────────────────────────────────────────────── */
@@ -622,17 +620,20 @@ async function salvarNome() {
 }
 .tabela th {
   text-align: left;
-  background: var(--ld-bancada);
-  color: var(--ld-tinta-suave);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  padding: 10px var(--ld-space-lg);
-  border-bottom: 1px solid var(--ld-filete);
+  background: var(--fundo);
+  color: var(--texto-suave);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 10px var(--espaco-6);
+  border-bottom: 1px solid var(--linha);
   white-space: nowrap;
 }
 .tabela td {
-  padding: 12px var(--ld-space-lg);
-  border-bottom: 1px solid var(--ld-filete);
+  padding: 12px var(--espaco-6);
+  border-bottom: 1px solid var(--linha);
   vertical-align: middle;
 }
 .tabela tbody tr:last-child td {
@@ -642,7 +643,7 @@ async function salvarNome() {
   font-weight: 500;
 }
 .celula-data {
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -655,7 +656,7 @@ async function salvarNome() {
   font-size: 0.8125rem;
 }
 .celula-acao .btn-linha + .btn-linha {
-  margin-left: var(--ld-space-xs);
+  margin-left: var(--espaco-1);
 }
 
 /* ── Cargo e edição inline ───────────────────────────────── */
@@ -665,17 +666,17 @@ async function salvarNome() {
 .cargo-nivel {
   display: block;
   font-size: 0.75rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 
 .linha-edicao td {
-  background: var(--ld-bancada);
+  background: color-mix(in srgb, var(--linha) 40%, var(--fundo));
 }
 .edicao-form {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: var(--ld-space-md);
+  gap: var(--espaco-4);
 }
 .edicao-campo {
   width: 100%;
@@ -683,17 +684,17 @@ async function salvarNome() {
 }
 .edicao-acoes {
   display: flex;
-  gap: var(--ld-space-xs);
+  gap: var(--espaco-1);
 }
 .edicao-ajuda {
   flex-basis: 100%;
   margin: 0;
   font-size: 0.8125rem;
   line-height: 1.45;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   max-width: 70ch;
 }
 .acao-erro--tabela {
-  padding: 0 var(--ld-space-lg) var(--ld-space-md);
+  padding: 0 var(--espaco-6) var(--espaco-4);
 }
 </style>

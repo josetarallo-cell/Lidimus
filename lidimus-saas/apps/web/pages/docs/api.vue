@@ -14,13 +14,13 @@ const url = useRequestURL()
 const BASE = `${url.protocol}//${url.host}`
 
 useHead({
-  title: 'API do Lidimus — documentação',
+  title: 'API da Lidimus — documentação',
   meta: [
     {
       name: 'description',
       content:
         'Envie matrículas para análise — uma ou até dez em lote — e receba o relatório técnico estruturado ' +
-        'em JSON. Autenticação, endpoints, formato do resultado e códigos de erro da API v1 do Lidimus.',
+        'em JSON. Autenticação, endpoints, formato do resultado e códigos de erro da API v1 da Lidimus.',
     },
     // Documentação de integração não deve competir com a landing na busca.
     { name: 'robots', content: 'noindex, follow' },
@@ -58,7 +58,7 @@ async function copiar(e: MouseEvent, chave: string) {
 </script>
 
 <template>
-  <DocsPagina titulo="API do Lidimus" selo="API v1" :secoes="SECOES">
+  <DocsPagina titulo="API da Lidimus" selo="API v1" :secoes="SECOES">
         <p class="doc-lide">
           Envie uma matrícula em PDF e receba de volta o relatório técnico completo em JSON: proprietários,
           ônus, histórico de atos, riscos classificados e fundamentação legal — a mesma análise que

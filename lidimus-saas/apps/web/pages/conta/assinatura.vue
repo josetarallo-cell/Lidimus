@@ -140,7 +140,7 @@ async function mudarPlano(plano: { id: string; name: string; monthlyPriceCents: 
 <template>
   <div>
     <header class="conta-cabecalho">
-      <h1>Assinatura</h1>
+      <h1 class="titulo-1">Assinatura</h1>
     </header>
 
     <ContaNav />
@@ -342,93 +342,95 @@ async function mudarPlano(plano: { id: string; name: string; monthlyPriceCents: 
 
 <style scoped>
 .conta-cabecalho {
-  margin-bottom: var(--ld-space-lg);
+  margin-bottom: var(--espaco-6);
 }
 .conta-cabecalho h1 {
   margin: 0;
-  font-family: var(--ld-font-serif);
-  font-weight: 600;
-  font-size: 1.75rem;
-  line-height: 1.2;
+  color: var(--texto);
+  text-wrap: balance;
 }
 
 .erro {
-  margin: 0 0 var(--ld-space-md);
+  margin: 0 0 var(--espaco-4);
   font-size: 0.875rem;
-  color: var(--ld-carimbo-tinta);
+  color: var(--perigo);
 }
 
 .retorno {
-  margin: 0 0 var(--ld-space-md);
-  border: 1px solid var(--ld-filete);
-  border-radius: var(--ld-r-sm);
-  background: var(--ld-folha);
+  margin: 0 0 var(--espaco-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-de-canto);
+  background: var(--fundo-elevado);
   padding: 10px 14px;
   font-size: 0.875rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .retorno--ok {
-  border-color: var(--ld-verde);
-  background: var(--ld-verde-selo);
-  color: var(--ld-verde-profundo);
+  border-color: var(--petroleo);
+  background: color-mix(in srgb, var(--petroleo) 10%, var(--fundo-elevado));
+  color: var(--marinho);
 }
 
 .atual {
-  padding: var(--ld-space-lg);
+  padding: var(--espaco-6);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--ld-space-lg);
+  gap: var(--espaco-6);
   flex-wrap: wrap;
 }
 .atual-rotulo {
   margin: 0 0 2px;
-  font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
 }
 .atual-plano {
-  margin: 0 0 var(--ld-space-xs);
-  font-family: var(--ld-font-serif);
+  margin: 0 0 var(--espaco-1);
+  font-family: var(--font-texto);
   font-weight: 600;
   font-size: 1.5rem;
   line-height: 1.2;
 }
 .atual-preco {
-  margin: 0 0 var(--ld-space-xs);
-  color: var(--ld-tinta-suave);
+  margin: 0 0 var(--espaco-1);
+  color: var(--texto-suave);
   font-size: 0.9375rem;
 }
 .atual-preco span {
-  font-family: var(--ld-font-serif);
+  font-family: var(--font-texto);
   font-weight: 600;
   font-size: 1.375rem;
-  color: var(--ld-tinta);
+  color: var(--texto);
 }
 .atual-detalhe {
-  margin: 0 0 var(--ld-space-xs);
+  margin: 0 0 var(--espaco-1);
   display: flex;
   align-items: center;
-  gap: var(--ld-space-sm);
+  gap: var(--espaco-2);
   flex-wrap: wrap;
 }
 .atual-renovacao {
   font-size: 0.875rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .atual-creditos {
   margin: 0;
   font-size: 0.9375rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .atual-specs {
-  margin: var(--ld-space-xs) 0 0;
+  margin: var(--espaco-1) 0 0;
   padding: 0;
   list-style: none;
   display: flex;
-  gap: var(--ld-space-sm) var(--ld-space-md);
+  gap: var(--espaco-2) var(--espaco-4);
   flex-wrap: wrap;
   font-size: 0.875rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .atual-specs li {
   position: relative;
@@ -441,29 +443,29 @@ async function mudarPlano(plano: { id: string; name: string; monthlyPriceCents: 
   top: 0.55em;
   width: 5px;
   height: 5px;
-  background: var(--ld-verde);
+  background: var(--petroleo);
 }
 .atual-acoes {
   display: flex;
-  gap: var(--ld-space-sm);
+  gap: var(--espaco-2);
   flex-wrap: wrap;
 }
 
 .migracao {
-  margin-top: var(--ld-space-lg);
-  padding: var(--ld-space-lg);
+  margin-top: var(--espaco-6);
+  padding: var(--espaco-6);
 }
 .migracao-titulo {
-  margin: 0 0 var(--ld-space-xs);
-  font-size: 1.125rem;
+  margin: 0 0 var(--espaco-1);
+  font-size: 20px;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 26px;
 }
 .migracao-regras {
-  margin: 0 0 var(--ld-space-lg);
+  margin: 0 0 var(--espaco-6);
   font-size: 0.9375rem;
   line-height: 1.6;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   max-width: 66ch;
 }
 .migracao-opcoes {
@@ -474,31 +476,31 @@ async function mudarPlano(plano: { id: string; name: string; monthlyPriceCents: 
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--ld-space-md);
+  gap: var(--espaco-4);
   flex-wrap: wrap;
-  padding: var(--ld-space-md) 0;
+  padding: var(--espaco-4) 0;
 }
 .migracao-opcao + .migracao-opcao {
-  border-top: 1px solid var(--ld-filete);
+  border-top: 1px solid var(--linha);
 }
 .migracao-opcao-nome {
   margin: 0 0 2px;
   display: flex;
   align-items: center;
-  gap: var(--ld-space-sm);
-  font-family: var(--ld-font-serif);
+  gap: var(--espaco-2);
+  font-family: var(--font-texto);
   font-weight: 600;
   font-size: 1.0625rem;
 }
 .migracao-opcao-detalhe {
   margin: 0;
   font-size: 0.875rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .migracao-opcao-specs {
   margin: 2px 0 0;
   font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   max-width: 60ch;
 }
 
@@ -506,25 +508,25 @@ async function mudarPlano(plano: { id: string; name: string; monthlyPriceCents: 
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--ld-space-md);
+  gap: var(--espaco-4);
   flex-wrap: wrap;
-  margin-bottom: var(--ld-space-lg);
+  margin-bottom: var(--espaco-6);
 }
 .escolha-texto {
   margin: 0;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   font-size: 0.9375rem;
 }
 .ciclo {
   display: inline-flex;
-  border: 1px solid var(--ld-filete);
-  border-radius: var(--ld-r-sm);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-de-canto);
   overflow: hidden;
 }
 .ciclo-opcao {
   border: none;
-  background: var(--ld-folha);
-  color: var(--ld-tinta-suave);
+  background: var(--fundo-elevado);
+  color: var(--texto-suave);
   font-family: inherit;
   font-size: 0.875rem;
   font-weight: 500;
@@ -533,24 +535,24 @@ async function mudarPlano(plano: { id: string; name: string; monthlyPriceCents: 
   transition: background var(--ld-dur-estado) var(--ld-ease), color var(--ld-dur-estado) var(--ld-ease);
 }
 .ciclo-opcao + .ciclo-opcao {
-  border-left: 1px solid var(--ld-filete);
+  border-left: 1px solid var(--linha);
 }
 .ciclo-opcao--ativa {
-  background: var(--ld-verde);
-  color: var(--ld-folha);
+  background: var(--petroleo);
+  color: var(--fundo-elevado);
 }
 
 .planos-grade {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: var(--ld-space-lg);
+  gap: var(--espaco-6);
   align-items: stretch;
 }
 .plano {
-  padding: var(--ld-space-lg);
+  padding: var(--espaco-6);
   display: flex;
   flex-direction: column;
-  gap: var(--ld-space-xs);
+  gap: var(--espaco-1);
 }
 /* Grade de preço só compara de verdade se as linhas homólogas ficarem na mesma
    altura em todos os cards — o subgrid herda as 6 faixas da grade externa
@@ -564,14 +566,14 @@ async function mudarPlano(plano: { id: string; name: string; monthlyPriceCents: 
   }
 }
 .plano--destaque {
-  border-color: var(--ld-verde);
+  border-color: var(--petroleo);
 }
 .plano-faixa-selo {
   margin-bottom: 2px;
 }
 .plano-nome {
   margin: 0;
-  font-family: var(--ld-font-serif);
+  font-family: var(--font-texto);
   font-weight: 600;
   font-size: 1.25rem;
   line-height: 1.25;
@@ -580,15 +582,15 @@ async function mudarPlano(plano: { id: string; name: string; monthlyPriceCents: 
   margin: 0;
   font-size: 0.875rem;
   line-height: 1.5;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   text-wrap: pretty;
 }
 .plano-preco-bloco {
-  margin-top: var(--ld-space-xs);
+  margin-top: var(--espaco-1);
 }
 .plano-preco {
   margin: 0;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   font-size: 0.9375rem;
 }
 /* Sem cifra para comparar, o texto ocupa o lugar do número sem imitá-lo */
@@ -596,25 +598,25 @@ async function mudarPlano(plano: { id: string; name: string; monthlyPriceCents: 
   font-size: 1.25rem;
 }
 .plano-preco span {
-  font-family: var(--ld-font-serif);
+  font-family: var(--font-texto);
   font-weight: 600;
   font-size: 1.5rem;
-  color: var(--ld-tinta);
+  color: var(--texto);
 }
 .plano-economia {
   margin: 0;
   font-size: 0.8125rem;
-  color: var(--ld-verde-profundo);
+  color: var(--marinho);
 }
 .plano-specs {
-  margin: var(--ld-space-xs) 0 0;
+  margin: var(--espaco-1) 0 0;
   padding: 0;
   list-style: none;
   display: flex;
   flex-direction: column;
   gap: 6px;
   font-size: 0.9375rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .plano-specs li {
   position: relative;
@@ -627,18 +629,18 @@ async function mudarPlano(plano: { id: string; name: string; monthlyPriceCents: 
   top: 0.6em;
   width: 6px;
   height: 6px;
-  background: var(--ld-verde);
+  background: var(--petroleo);
 }
 .plano-creditos,
 .plano-usuarios {
   margin: 0;
   font-size: 0.9375rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .plano-creditos {
-  margin-top: var(--ld-space-sm);
-  padding-top: var(--ld-space-sm);
-  border-top: 1px solid var(--ld-filete);
+  margin-top: var(--espaco-2);
+  padding-top: var(--espaco-2);
+  border-top: 1px solid var(--linha);
   font-size: 0.875rem;
 }
 /* margin-top: auto encosta o CTA na base — os cards têm alturas de conteúdo
@@ -654,20 +656,20 @@ a.plano-cta {
 
 .planos-nota,
 .planos-contato {
-  margin: var(--ld-space-lg) 0 0;
+  margin: var(--espaco-6) 0 0;
   max-width: 72ch;
   font-size: 0.875rem;
   line-height: 1.6;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .planos-contato {
-  margin-top: var(--ld-space-sm);
+  margin-top: var(--espaco-2);
 }
 .planos-contato a {
-  color: var(--ld-verde);
+  color: var(--petroleo);
   font-weight: 500;
 }
 .planos-contato a:hover {
-  color: var(--ld-verde-profundo);
+  color: var(--marinho);
 }
 </style>

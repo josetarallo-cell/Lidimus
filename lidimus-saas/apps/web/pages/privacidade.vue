@@ -426,11 +426,11 @@ const VIGENCIA = '7 de agosto de 2026'
 /* Tokens de alerta jurídico do sistema (--ld-carimbo-*), os mesmos usados em
    TermosTexto.vue para a pendência equivalente. */
 .pendencia {
-  margin: 0 0 var(--ld-space-lg);
-  padding: var(--ld-space-sm) var(--ld-space-md);
-  border: 1px solid var(--ld-carimbo);
-  background: var(--ld-carimbo-selo);
-  color: var(--ld-carimbo-tinta);
+  margin: 0 0 var(--espaco-6);
+  padding: var(--espaco-2) var(--espaco-4);
+  border: 1px solid var(--perigo);
+  background: color-mix(in srgb, var(--perigo) 9%, var(--fundo-elevado));
+  color: var(--perigo);
   font-size: 0.8125rem;
   line-height: 1.5;
   max-width: 70ch;

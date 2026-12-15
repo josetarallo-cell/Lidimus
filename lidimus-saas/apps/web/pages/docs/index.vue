@@ -7,7 +7,7 @@ useHead({
     {
       name: 'description',
       content:
-        'Como funciona cada ferramenta do Lidimus: análise de matrícula, croqui, memorial ' +
+        'Como funciona cada ferramenta da Lidimus: análise de matrícula, croqui, memorial ' +
         'descritivo e detector de conteúdo oculto — com tempos medidos, formatos e limites.',
     },
     { name: 'robots', content: 'noindex, follow' },
@@ -75,7 +75,7 @@ const SECOES = [
         <NuxtLink to="/docs/api" class="doc-cartao">
           <h2>API</h2>
           <p>
-            Integre o Lidimus ao seu sistema: envie matrículas — uma ou em lote — e receba o
+            Integre a Lidimus ao seu sistema: envie matrículas — uma ou em lote — e receba o
             relatório técnico em JSON, sem passar pelo painel.
           </p>
           <span class="doc-cartao-meta">Escritório e Enterprise</span>
