@@ -37,6 +37,24 @@ body {
   margin: 0;
 }
 
+/* As classes de título do design system (tokens.css, gerado) só têm o tamanho
+   de tela larga. Em celular o display de 56px e o título de 40px quebram em
+   três ou quatro linhas; aqui eles descem um degrau. */
+@media (max-width: 640px) {
+  .display {
+    font-size: 40px;
+    line-height: 44px;
+  }
+  .titulo-1 {
+    font-size: 30px;
+    line-height: 36px;
+  }
+  .titulo-2 {
+    font-size: 24px;
+    line-height: 30px;
+  }
+}
+
 /* ── Apelidos legados: identidade "A Prancha Viva" (--ld-*) ───────────── */
 :root {
   /* Cores */
@@ -104,7 +122,7 @@ body {
 /* ── Apelidos legados: sistema "Modernista" (--color-*), da landing ───── */
 :root {
   --color-bg: var(--fundo);
-  --color-surface: var(--ld-bancada);
+  --color-surface: color-mix(in srgb, var(--linha) 40%, var(--fundo));
   --color-text: var(--texto);
   --color-text-muted: var(--texto-suave);
   --color-accent: var(--petroleo);
@@ -147,8 +165,8 @@ body {
 }
 
 /* Utilitários */
-.cond { font-family: var(--font-cond); }
-.mono { font-family: var(--font-mono); }
+.cond { font-family: var(--font-texto); }
+.mono { font-family: var(--ld-font-mono); }
 .grayscale { filter: grayscale(1) contrast(1.08); }
 
 ::selection {
@@ -327,57 +345,68 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border-radius: var(--ld-r-xs);
+  border-radius: var(--raio-de-canto);
   padding: 4px 10px;
-  font-family: var(--ld-font-sans);
+  font-family: var(--font-texto);
   font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.4;
   white-space: nowrap;
 }
 .ld-selo--verde { background: color-mix(in srgb, var(--verde) 12%, var(--fundo-elevado)); color: var(--verde); }
-.ld-selo--ocre { background: var(--ld-ocre-selo); color: var(--ld-ocre); }
-.ld-selo--carimbo { background: var(--ld-carimbo-selo); color: var(--ld-carimbo-tinta); }
+.ld-selo--ocre { background: color-mix(in srgb, var(--alerta) 8%, var(--fundo-elevado)); color: var(--alerta); }
+.ld-selo--carimbo { background: color-mix(in srgb, var(--perigo) 9%, var(--fundo-elevado)); color: var(--perigo); }
 /* Crítico é um degrau acima de alto: vermelho cheio, não vermelho sobre palha.
    Sem ele, "crítico" caía no selo neutro e o laudo anunciava risco médio ao lado
    de um parecer que dizia "impeditiva". */
 .ld-selo--critico { background: var(--perigo); color: var(--fundo-elevado); }
-.ld-selo--neutro { background: var(--ld-bancada); color: var(--ld-tinta-suave); }
+.ld-selo--neutro { background: color-mix(in srgb, var(--linha) 40%, var(--fundo)); color: var(--texto-suave); }
 
-/* Carimbo de risco — o veredito do laudo, estampado como um selo de tinta.
-   Cor forte e borda dupla dão o peso de um carimbo real; a inclinação leve
-   evita que pareça um botão. Respeita A Regra do Carimbo: o vermelho só
-   aparece quando o risco é alto. */
+/* Carimbo de risco — o veredito do laudo. Até 14/12/2026 era um selo de
+   tinta inclinado, de borda dupla (identidade "Prancha Viva"); desde a fase 2
+   do rebrand segue a EtiquetaRisco do design system: plano, borda de 1,5px na
+   cor do nível, ponto de 8px e o nível escrito em rótulo (Regra do Rótulo).
+   Crítico, um degrau acima de alto, inverte para o preenchimento cheio. */
 .ld-carimbo {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--espaco-2);
+  padding: var(--espaco-1) var(--espaco-3);
+  border: 1.5px solid currentColor;
+  border-radius: var(--raio-de-canto);
+  background: var(--fundo-elevado);
   font-family: var(--font-texto);
-  font-weight: 700;
-  font-size: 1rem;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
   letter-spacing: 0.08em;
-  line-height: 1.15;
   text-transform: uppercase;
-  padding: 8px 16px;
-  border: 2.5px solid currentColor;
-  border-radius: var(--ld-r-sm);
-  transform: rotate(-3deg);
   white-space: nowrap;
-  box-shadow: inset 0 0 0 1px currentColor;
+}
+.ld-carimbo::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--raio-pilula);
+  background: currentColor;
 }
 .ld-carimbo--grande {
-  font-size: 1.3125rem;
-  padding: 12px 26px;
-  border-width: 3px;
-  letter-spacing: 0.12em;
+  gap: var(--espaco-3);
+  padding: var(--espaco-2) var(--espaco-4);
+  border-width: 2px;
+  font-size: 15px;
+  line-height: 20px;
 }
-/* O carimbo de crítico inverte: tinta cheia, texto vago. É o único estado que
-   não pede leitura — pede parada. */
-.ld-carimbo--critico { color: var(--fundo-elevado); background: var(--perigo); }
-.ld-carimbo--alto { color: var(--ld-carimbo); background: var(--ld-carimbo-selo); }
-.ld-carimbo--medio { color: var(--ld-ocre); background: var(--ld-ocre-selo); }
-.ld-carimbo--baixo { color: var(--verde); background: color-mix(in srgb, var(--verde) 12%, var(--fundo-elevado)); }
-.ld-carimbo--neutro { color: var(--ld-tinta-suave); background: var(--ld-bancada); }
+.ld-carimbo--grande::before {
+  width: 10px;
+  height: 10px;
+}
+.ld-carimbo--critico { color: var(--fundo-elevado); background: var(--perigo); border-color: var(--perigo); }
+.ld-carimbo--alto { color: var(--perigo); }
+.ld-carimbo--medio { color: var(--alerta); }
+.ld-carimbo--baixo { color: var(--verde); }
+.ld-carimbo--neutro { color: var(--texto-suave); }
 
 /* ── Páginas de laudo ────────────────────────────────────────────────────────
    A classe entra pelo bodyAttrs das três telas de laudo (matrícula, memorial,

@@ -144,9 +144,13 @@ components:
 ### Migração (rebrand de 14/12/2026, para o lançamento)
 1. **Fase 1 (feita):** tokens, fonte, logos e apelidos. O app inteiro já está em marinho, petróleo e Exo 2, com o layout antigo.
 2. **Fase 2:** cada grupo de telas ganha o layout do sistema e troca `--ld-*`/`--color-*` pelos nomes novos:
-   - **Feito:** landing (`pages/index.vue`), autenticação e convite (todas pela moldura `components/AuthMoldura.vue`), selo e modal BETA, aviso de cookies, e as primitivas globais `.ld-btn`, `.ld-campo`, `.ld-input`, `.ld-erro` e `.ld-painel`.
-   - **Falta:** painel e matrículas (envio, acompanhamento, relatório); ferramentas (croqui, KML, autenticidade, injeção); conta, planos, admin, docs e páginas legais.
+   - **Feito:** landing (`pages/index.vue`), autenticação e convite (todas pela moldura `components/AuthMoldura.vue`), selo e modal BETA, aviso de cookies, e as primitivas globais `.ld-btn`, `.ld-campo`, `.ld-input`, `.ld-erro` e `.ld-painel`. Depois, o painel e as matrículas: layout do app (`layouts/default.vue`), boas-vindas, painel, envio (unitário e lote), acompanhamento, corretor de leitura e relatório, com os componentes que eles usam (`UploadCard`, `EtapasPipeline`, `EstadoProcessando`, `CenaLeitura`, `MedidorArco`, `BlocoCarimbo`, `BlocoAutenticidade`, `PranchaFalha`, `PranchaEsqueleto`). O `.ld-carimbo` global virou uma etiqueta de risco plana, sem rotação.
+   - **Falta:** ferramentas (croqui, KML, autenticidade, injeção); conta, planos, admin, docs e páginas legais.
 3. **Fase 3:** apagar os apelidos de `lidimus.css`.
+
+A troca mecânica dos apelidos de uma tela é feita por `node design-system/migrar-apelidos.mjs <arquivos> [--dry-run]`: o script troca cada `--ld-*`/`--color-*` pela expressão nova e lista o que sobrou para revisar à mão. O layout da tela continua sendo trabalho à mão, com print em desktop e em 390px.
+
+Abaixo de 640px, `.display`, `.titulo-1` e `.titulo-2` encolhem (40, 30 e 24px), por regra global em `lidimus.css`: os tamanhos do sistema são de desktop e um `titulo-1` de 40px quebrava título curto em duas linhas no celular.
 
 Enquanto a fase 2 não termina, uma tela com layout "Modernista" (réguas de 2px, cantos retos, caixa-alta condensada) já vestida com as cores novas é o estado esperado, não um bug.
 

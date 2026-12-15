@@ -73,7 +73,7 @@ onMounted(() => {
   <div>
     <header class="pagina-cabecalho">
       <NuxtLink to="/dashboard" class="voltar">← Painel</NuxtLink>
-      <h1>Lote de matrículas</h1>
+      <h1 class="titulo-1">Lote de matrículas</h1>
       <p v-if="total">
         {{ resumo }}<template v-if="enviadoEm"> · enviado em {{ enviadoEm }}</template>.
         <template v-if="!terminou">
@@ -164,29 +164,28 @@ onMounted(() => {
 
 <style scoped>
 .pagina-cabecalho {
-  margin-bottom: var(--ld-space-lg);
+  margin-bottom: var(--espaco-6);
 }
 .voltar {
   display: inline-block;
-  margin-bottom: var(--ld-space-xs);
+  margin-bottom: var(--espaco-1);
   font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   text-decoration: none;
 }
 .voltar:hover {
-  color: var(--ld-verde);
+  color: var(--petroleo);
 }
 .pagina-cabecalho h1 {
-  margin: 0 0 var(--ld-space-xs);
-  font-family: var(--ld-font-serif);
-  font-weight: 600;
-  font-size: 1.75rem;
-  line-height: 1.2;
+  margin: 0 0 var(--espaco-2);
+  color: var(--texto);
+  text-wrap: balance;
 }
 .pagina-cabecalho p {
   margin: 0;
-  color: var(--ld-tinta-suave);
-  font-size: 0.9375rem;
+  color: var(--texto-suave);
+  font-size: 16px;
+  line-height: 24px;
   max-width: 64ch;
   text-wrap: pretty;
 }
@@ -195,8 +194,8 @@ onMounted(() => {
    e animar largura recalcularia layout da tabela inteira. */
 .progresso-faixa {
   height: 3px;
-  background: var(--ld-bancada);
-  border-radius: var(--ld-r-sm) var(--ld-r-sm) 0 0;
+  background: color-mix(in srgb, var(--linha) 40%, var(--fundo));
+  border-radius: var(--raio-de-canto) var(--raio-de-canto) 0 0;
   overflow: hidden;
 }
 .progresso-preenchida {
@@ -204,25 +203,25 @@ onMounted(() => {
   height: 100%;
   width: 100%;
   transform-origin: left center;
-  background: var(--ld-verde);
+  background: var(--petroleo);
   transition: transform 320ms var(--ld-ease);
 }
 
 .vazio {
-  padding: var(--ld-space-2xl) var(--ld-space-lg);
+  padding: calc(var(--espaco-8) * 2) var(--espaco-6);
   text-align: center;
 }
 .vazio-titulo {
-  margin: 0 0 var(--ld-space-xs);
+  margin: 0 0 var(--espaco-1);
   font-weight: 600;
 }
 .vazio-texto {
   margin: 0;
   font-size: 0.9375rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .vazio-texto a {
-  color: var(--ld-verde);
+  color: var(--petroleo);
   font-weight: 500;
 }
 
@@ -236,17 +235,17 @@ onMounted(() => {
 }
 .tabela th {
   text-align: left;
-  background: var(--ld-bancada);
-  color: var(--ld-tinta-suave);
+  background: color-mix(in srgb, var(--linha) 40%, var(--fundo));
+  color: var(--texto-suave);
   font-size: 0.8125rem;
   font-weight: 500;
-  padding: 10px var(--ld-space-lg);
-  border-bottom: 1px solid var(--ld-filete);
+  padding: 10px var(--espaco-6);
+  border-bottom: 1px solid var(--linha);
   white-space: nowrap;
 }
 .tabela td {
-  padding: 12px var(--ld-space-lg);
-  border-bottom: 1px solid var(--ld-filete);
+  padding: 12px var(--espaco-6);
+  border-bottom: 1px solid var(--linha);
   vertical-align: middle;
 }
 .tabela tbody tr:last-child td {
@@ -257,11 +256,11 @@ onMounted(() => {
   transition: background var(--ld-dur-estado) var(--ld-ease);
 }
 .tabela tbody tr:hover {
-  background: var(--ld-papel);
+  background: var(--fundo);
 }
 .celula-arquivo {
   max-width: 26ch;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .arquivo-nome {
   display: block;
@@ -283,7 +282,7 @@ onMounted(() => {
   white-space: nowrap;
 }
 .celula-na {
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   font-size: 0.875rem;
 }
 
@@ -291,15 +290,15 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--ld-space-md);
+  gap: var(--espaco-4);
   flex-wrap: wrap;
-  border-top: 1px solid var(--ld-filete);
-  padding: var(--ld-space-md) var(--ld-space-lg);
+  border-top: 1px solid var(--linha);
+  padding: var(--espaco-4) var(--espaco-6);
 }
 .lote-aviso {
   margin: 0;
   font-size: 0.875rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   max-width: 56ch;
 }
 /* O bloco de ações encosta na direita; os botões dentro dele ficam lado a lado
@@ -307,7 +306,7 @@ onMounted(() => {
 .lote-acoes {
   display: flex;
   align-items: center;
-  gap: var(--ld-space-sm);
+  gap: var(--espaco-2);
   margin-left: auto;
   flex-wrap: wrap;
 }
@@ -325,9 +324,9 @@ onMounted(() => {
     display: grid;
     grid-template-columns: 1fr auto;
     row-gap: 6px;
-    column-gap: var(--ld-space-md);
-    padding: var(--ld-space-md);
-    border-bottom: 1px solid var(--ld-filete);
+    column-gap: var(--espaco-4);
+    padding: var(--espaco-4);
+    border-bottom: 1px solid var(--linha);
   }
   .tabela tbody tr:last-child {
     border-bottom: none;

@@ -185,7 +185,7 @@ onUnmounted(() => {
 
 <style scoped>
 .processando-etapas {
-  margin-bottom: var(--space-md);
+  margin-bottom: var(--espaco-4);
 }
 
 /* O painel é o cartaz da espera: folha, régua de 2px e a sombra sólida do
@@ -193,25 +193,25 @@ onUnmounted(() => {
    esquerda (A Regra do Alinhamento à Esquerda). */
 .painel {
   width: min(30rem, 100%);
-  padding: var(--space-lg);
-  background: var(--color-folha);
-  border: var(--rule) solid var(--color-text);
-  box-shadow: var(--shadow-cartaz-curto);
-  font-family: var(--font-body);
+  padding: var(--espaco-6);
+  background: var(--fundo-elevado);
+  border: 1px solid var(--texto);
+  box-shadow: none;
+  font-family: var(--font-texto);
   text-align: left;
 }
 
 .painel-glifo {
   display: block;
-  margin-bottom: var(--space-sm);
-  color: var(--color-accent);
+  margin-bottom: var(--espaco-2);
+  color: var(--petroleo);
 }
 /* As linhas do documento se desenham em sequência, sem parar: é o sinal mais
    barato de "continua trabalhando" que a tela tem */
 .painel-glifo-linhas path {
   stroke-dasharray: 16;
   stroke-dashoffset: 16;
-  animation: painel-escrever 2.4s var(--motion-ease) infinite;
+  animation: painel-escrever 2.4s var(--ld-ease) infinite;
 }
 .painel-glifo-linhas path:nth-child(2) {
   animation-delay: 0.25s;
@@ -221,56 +221,56 @@ onUnmounted(() => {
 }
 
 .painel-kicker {
-  margin: 0 0 var(--space-xs);
+  margin: 0 0 var(--espaco-1);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-accent-700);
+  color: var(--marinho);
 }
 
 .painel-titulo {
-  margin: 0 0 var(--space-sm);
-  font-family: var(--font-heading);
+  margin: 0 0 var(--espaco-2);
+  font-family: var(--font-texto);
   font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.01em;
-  color: var(--color-text);
+  color: var(--texto);
 }
 
 /* Linha viva: troca a cada quatro segundos, dizendo o que o pipeline faz agora.
    `:key` no template remonta o nó, e a entrada roda de novo a cada troca. */
 .painel-mensagem,
 .painel-confirmacao {
-  margin: 0 0 var(--space-md);
+  margin: 0 0 var(--espaco-4);
   min-height: 1.5em;
   font-size: 0.9375rem;
   line-height: 1.5;
-  color: color-mix(in srgb, var(--color-text) 72%, transparent);
-  animation: painel-entrar var(--motion-dur-superficie) var(--motion-ease);
+  color: var(--texto-suave);
+  animation: painel-entrar var(--ld-dur-superficie) var(--ld-ease);
 }
 .painel-confirmacao {
   display: flex;
   align-items: center;
   gap: 6px;
   font-weight: 700;
-  color: var(--color-text);
+  color: var(--texto);
 }
 
 .painel-relogio {
-  margin: 0 0 var(--space-sm);
-  padding-top: var(--space-sm);
-  border-top: var(--rule-fina) solid var(--color-divider);
+  margin: 0 0 var(--espaco-2);
+  padding-top: var(--espaco-2);
+  border-top: 1px solid var(--linha);
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
-  color: color-mix(in srgb, var(--color-text) 65%, transparent);
+  color: var(--texto-suave);
 }
 
 .painel-nota {
   margin: 0;
   font-size: 0.8125rem;
-  color: color-mix(in srgb, var(--color-text) 55%, transparent);
+  color: var(--texto-suave);
 }
 
 @keyframes painel-escrever {
@@ -310,7 +310,7 @@ onUnmounted(() => {
 
 @media (max-width: 640px) {
   .painel {
-    padding: var(--space-md);
+    padding: var(--espaco-4);
   }
   .painel-titulo {
     font-size: 1.25rem;

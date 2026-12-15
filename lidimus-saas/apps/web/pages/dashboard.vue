@@ -109,17 +109,19 @@ onMounted(() => {
     />
 
     <header class="painel-cabecalho">
-      <h1>Painel</h1>
+      <h1 class="titulo-1">Painel</h1>
       <div class="painel-acoes">
         <NuxtLink to="/conta/creditos" class="painel-saldo" title="Ver histórico de créditos">
-          <span class="painel-saldo-valor">{{ creditos?.balance ?? 0 }}</span> créditos
+          <span class="rotulo painel-saldo-rotulo">Saldo</span>
+          <span class="painel-saldo-valor">{{ creditos?.balance ?? 0 }}</span>
+          <span class="painel-saldo-unidade">créditos</span>
         </NuxtLink>
       </div>
     </header>
 
     <section class="ld-painel">
       <div class="abas-cabecalho">
-        <h2 class="tabela-titulo">Análises recentes</h2>
+        <h2 class="titulo-3 tabela-titulo">Análises recentes</h2>
         <nav class="abas" role="tablist" aria-label="Filtrar por origem">
           <button
             v-for="aba in abas"
@@ -137,10 +139,7 @@ onMounted(() => {
       </div>
 
       <div v-if="!jobList.length" class="vazio">
-        <svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true">
-          <polygon points="14,2 26,14 14,26 2,14" fill="none" stroke="currentColor" stroke-width="2" />
-          <polygon points="14,9 19,14 14,19 9,14" fill="currentColor" />
-        </svg>
+        <span class="vazio-icone"><DsIcone nome="documento" :tamanho="28" /></span>
         <p class="vazio-titulo">Nenhuma análise em {{ abaInfo.label }} ainda</p>
         <p v-if="matriculaBloqueada" class="vazio-texto">
           A análise de matrícula começa no plano Essencial.
@@ -225,45 +224,52 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--ld-space-md);
+  gap: var(--espaco-4);
   flex-wrap: wrap;
-  margin-bottom: var(--ld-space-lg);
+  margin-bottom: var(--espaco-6);
 }
 .painel-cabecalho h1 {
   margin: 0;
-  font-family: var(--ld-font-serif);
-  font-weight: 600;
-  font-size: 1.75rem;
-  line-height: 1.2;
+  color: var(--texto);
+}
+@media (max-width: 640px) {
+  .painel-cabecalho h1 {
+    font-size: 30px;
+    line-height: 36px;
+  }
 }
 .painel-acoes {
   display: flex;
   align-items: center;
-  gap: var(--ld-space-sm);
+  gap: var(--espaco-2);
   flex-wrap: wrap;
 }
 
 .painel-saldo {
   display: inline-flex;
   align-items: baseline;
-  gap: 5px;
-  border: 1px solid var(--ld-filete);
-  border-radius: var(--ld-r-sm);
-  background: var(--ld-folha);
-  padding: 6px 12px;
-  font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  gap: var(--espaco-2);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-cartao);
+  background: var(--fundo-elevado);
+  padding: var(--espaco-2) var(--espaco-4);
+  font-size: 14px;
+  color: var(--texto-suave);
   text-decoration: none;
   transition: border-color var(--ld-dur-estado) var(--ld-ease);
 }
+.painel-saldo-rotulo {
+  text-transform: uppercase;
+  color: var(--petroleo);
+}
 .painel-saldo:hover {
-  border-color: var(--ld-verde);
+  border-color: var(--petroleo);
 }
 .painel-saldo-valor {
-  font-family: var(--ld-font-serif);
-  font-weight: 600;
-  font-size: 1rem;
-  color: var(--ld-tinta);
+  font-family: var(--font-texto);
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--texto);
   font-variant-numeric: tabular-nums;
 }
 
@@ -271,75 +277,104 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--ld-space-md);
+  gap: var(--espaco-4);
   flex-wrap: wrap;
-  padding: var(--ld-space-md) var(--ld-space-lg);
-  border-bottom: 1px solid var(--ld-filete);
+  padding: var(--espaco-4) var(--espaco-6);
+  border-bottom: 1px solid var(--linha);
 }
 .tabela-titulo {
   margin: 0;
-  font-size: 1.125rem;
-  font-weight: 600;
-  line-height: 1.35;
+  color: var(--texto);
 }
+/* Controle segmentado, o mesmo do alternador mensal/anual da landing: um
+   grupo só, com o item ativo em marinho. */
 .abas {
-  display: flex;
-  gap: 6px;
+  display: inline-flex;
   flex-wrap: wrap;
+  padding: var(--espaco-1);
+  border: 1px solid var(--texto-suave);
+  border-radius: var(--raio-de-canto);
+  background: var(--fundo-elevado);
 }
 .aba {
-  border: 1px solid var(--ld-filete);
-  border-radius: var(--ld-r-sm);
-  background: var(--ld-folha);
-  color: var(--ld-tinta-suave);
+  height: 32px;
+  padding: 0 var(--espaco-3);
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--texto-suave);
   font-family: inherit;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
   transition:
     background var(--ld-dur-estado) var(--ld-ease),
-    color var(--ld-dur-estado) var(--ld-ease),
-    border-color var(--ld-dur-estado) var(--ld-ease);
+    color var(--ld-dur-estado) var(--ld-ease);
 }
 .aba:hover {
-  border-color: var(--ld-verde);
+  color: var(--texto);
 }
-.aba--ativa {
-  background: var(--ld-verde);
-  border-color: var(--ld-verde);
-  color: var(--ld-folha);
+.aba--ativa,
+.aba--ativa:hover {
+  background: var(--marinho);
+  color: var(--sobre-marinho);
+}
+/* No celular as quatro abas dividem a largura numa linha só: quebrando, o
+   "Detector" ficava sozinho embaixo e o grupo deixava de parecer um controle. */
+@media (max-width: 640px) {
+  .abas-cabecalho {
+    padding: var(--espaco-4);
+  }
+  .abas {
+    display: flex;
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+  .aba {
+    flex: 1 1 auto;
+    padding: 0 var(--espaco-2);
+    font-size: 13px;
+  }
 }
 
 .vazio {
-  padding: var(--ld-space-2xl) var(--ld-space-lg);
+  padding: calc(var(--espaco-8) * 2) var(--espaco-6);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--ld-space-sm);
+  gap: var(--espaco-2);
   text-align: center;
 }
-.vazio svg {
-  color: var(--ld-verde);
-  margin-bottom: var(--ld-space-xs);
+.vazio-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: var(--espaco-2);
+  border-radius: var(--raio-pilula);
+  background: var(--petroleo);
+  color: var(--sobre-petroleo);
 }
 .vazio-titulo {
   margin: 0;
+  font-size: 18px;
+  line-height: 26px;
   font-weight: 600;
 }
 .vazio-texto {
   margin: 0;
   font-size: 0.9375rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   max-width: 44ch;
   text-wrap: pretty;
 }
 .vazio-texto a {
-  color: var(--ld-verde);
-  font-weight: 500;
+  color: var(--petroleo);
+  font-weight: 600;
 }
 .vazio-texto a:hover {
-  color: var(--ld-verde-profundo);
+  color: var(--marinho);
 }
 
 .tabela-rolagem {
@@ -350,19 +385,23 @@ onMounted(() => {
   border-collapse: collapse;
   font-size: 0.9375rem;
 }
+/* Cabeçalho em rótulo, como o cabeçalho de quadro do design system */
 .tabela th {
   text-align: left;
-  background: var(--ld-bancada);
-  color: var(--ld-tinta-suave);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  padding: 10px var(--ld-space-lg);
-  border-bottom: 1px solid var(--ld-filete);
+  background: var(--fundo);
+  color: var(--texto-suave);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: var(--espaco-3) var(--espaco-6);
+  border-bottom: 1px solid var(--linha);
   white-space: nowrap;
 }
 .tabela td {
-  padding: 12px var(--ld-space-lg);
-  border-bottom: 1px solid var(--ld-filete);
+  padding: 12px var(--espaco-6);
+  border-bottom: 1px solid var(--linha);
   vertical-align: middle;
 }
 .tabela tbody tr:last-child td {
@@ -373,11 +412,11 @@ onMounted(() => {
   transition: background var(--ld-dur-estado) var(--ld-ease);
 }
 .tabela tbody tr:hover {
-  background: var(--ld-papel);
+  background: var(--fundo);
 }
 .celula-arquivo {
   max-width: 22ch;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .arquivo-nome {
   display: block;
@@ -395,13 +434,13 @@ onMounted(() => {
   font-variant-numeric: tabular-nums;
 }
 .celula-data {
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 /* Nome longo não pode empurrar status e ações para fora da tabela */
 .celula-autor {
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   max-width: 12rem;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -412,7 +451,7 @@ onMounted(() => {
   white-space: nowrap;
 }
 .celula-na {
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   font-size: 0.875rem;
 }
 
@@ -420,13 +459,13 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--ld-space-md);
-  padding: var(--ld-space-md) var(--ld-space-lg);
-  border-top: 1px solid var(--ld-filete);
+  gap: var(--espaco-4);
+  padding: var(--espaco-4) var(--espaco-6);
+  border-top: 1px solid var(--linha);
 }
 .paginacao-info {
   font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   font-variant-numeric: tabular-nums;
 }
 
@@ -444,9 +483,9 @@ onMounted(() => {
     display: grid;
     grid-template-columns: 1fr auto;
     row-gap: 6px;
-    column-gap: var(--ld-space-md);
-    padding: var(--ld-space-md) var(--ld-space-md);
-    border-bottom: 1px solid var(--ld-filete);
+    column-gap: var(--espaco-4);
+    padding: var(--espaco-4) var(--espaco-4);
+    border-bottom: 1px solid var(--linha);
   }
   .tabela tbody tr:last-child {
     border-bottom: none;

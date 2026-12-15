@@ -25,29 +25,29 @@ const SUPORTE_MAILTO = mailtoContato('Lidimus%20%E2%80%94%20suporte')
 
 <style scoped>
 .falha {
-  border: 1px solid var(--ld-carimbo);
-  background: var(--ld-carimbo-selo);
-  border-radius: var(--ld-r-md);
-  padding: var(--ld-space-lg);
+  border: 1px solid var(--perigo);
+  background: color-mix(in srgb, var(--perigo) 9%, var(--fundo-elevado));
+  border-radius: var(--raio-cartao);
+  padding: var(--espaco-6);
   max-width: 72ch;
 }
 .falha-titulo {
-  margin: 0 0 var(--ld-space-sm);
+  margin: 0 0 var(--espaco-2);
   font-weight: 600;
-  color: var(--ld-carimbo-tinta);
+  color: var(--perigo);
 }
 .falha-msg {
-  margin: 0 0 var(--ld-space-md);
-  color: var(--ld-tinta);
+  margin: 0 0 var(--espaco-4);
+  color: var(--texto);
   font-size: 0.9375rem;
 }
 .falha-acao {
   margin: 0;
-  color: var(--ld-tinta);
+  color: var(--texto);
   font-size: 0.9375rem;
 }
 .falha-link {
-  color: var(--ld-carimbo-tinta);
+  color: var(--perigo);
   font-weight: 600;
 }
 </style>

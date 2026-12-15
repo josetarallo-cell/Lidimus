@@ -197,13 +197,13 @@ const indiciosOrdenados = computed(() =>
 
 <style scoped>
 .secao-autenticidade {
-  background: var(--ld-papel);
+  background: var(--fundo);
 }
 
 .autenticidade-corpo {
   display: grid;
   grid-template-columns: 1fr minmax(260px, 320px);
-  gap: var(--ld-space-xl);
+  gap: calc(var(--espaco-8) + var(--espaco-2));
   align-items: start;
 }
 @media (max-width: 720px) {
@@ -216,20 +216,20 @@ const indiciosOrdenados = computed(() =>
   max-width: 72ch;
   line-height: 1.6;
   text-wrap: pretty;
-  margin: 0 0 var(--ld-space-md);
+  margin: 0 0 var(--espaco-4);
 }
 .autenticidade-indicios {
   list-style: none;
-  margin: 0 0 var(--ld-space-md);
+  margin: 0 0 var(--espaco-4);
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--ld-space-sm);
+  gap: var(--espaco-2);
 }
 .autenticidade-indicio {
   display: flex;
   align-items: baseline;
-  gap: var(--ld-space-sm);
+  gap: var(--espaco-2);
 }
 .autenticidade-indicio-selo {
   flex: none;
@@ -241,24 +241,24 @@ const indiciosOrdenados = computed(() =>
 }
 .autenticidade-links {
   list-style: none;
-  margin: 0 0 var(--ld-space-md);
+  margin: 0 0 var(--espaco-4);
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--ld-space-md);
+  gap: var(--espaco-4);
   font-size: 0.875rem;
 }
 .autenticidade-links a {
-  color: var(--ld-tinta);
+  color: var(--texto);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 .autenticidade-saiba-mais {
-  margin: var(--ld-space-md) 0 0;
+  margin: var(--espaco-4) 0 0;
   font-size: 0.875rem;
 }
 .autenticidade-saiba-mais a {
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -268,7 +268,7 @@ const indiciosOrdenados = computed(() =>
 .autenticidade-medidor {
   display: flex;
   justify-content: center;
-  padding-top: var(--ld-space-sm);
+  padding-top: var(--espaco-2);
 }
 
 /* No papel, o medidor encolhe e vai para o canto, ao lado do resumo; os

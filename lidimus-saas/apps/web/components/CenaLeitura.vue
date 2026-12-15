@@ -90,8 +90,8 @@ const duracao = computed(() => `${Math.min(180, Math.max(40, linhas.value.length
   position: relative;
   overflow: hidden;
   min-height: 26rem;
-  background: var(--color-folha);
-  border: var(--rule) solid var(--color-text);
+  background: var(--fundo-elevado);
+  border: 1px solid var(--texto);
 }
 
 /* ── O documento rolando ─────────────────────────────────── */
@@ -105,15 +105,15 @@ const duracao = computed(() => `${Math.min(180, Math.max(40, linhas.value.length
   -webkit-mask-image: linear-gradient(
     to bottom,
     transparent,
-    var(--color-text) 12%,
-    var(--color-text) 88%,
+    var(--texto) 12%,
+    var(--texto) 88%,
     transparent
   );
   mask-image: linear-gradient(
     to bottom,
     transparent,
-    var(--color-text) 12%,
-    var(--color-text) 88%,
+    var(--texto) 12%,
+    var(--texto) 88%,
     transparent
   );
 }
@@ -122,16 +122,16 @@ const duracao = computed(() => `${Math.min(180, Math.max(40, linhas.value.length
   will-change: transform;
 }
 .cena-bloco {
-  padding: var(--space-lg) var(--space-xl);
+  padding: var(--espaco-6) calc(var(--espaco-8) + var(--espaco-2));
 }
 .cena-linha {
   margin: 0 0 0.35em;
-  font-family: var(--font-body);
+  font-family: var(--font-texto);
   font-size: 0.9375rem;
   line-height: 1.7;
   /* Decorativo e atrás do painel: fica em tinta rebaixada, nunca disputando
      leitura com o que importa na tela */
-  color: color-mix(in srgb, var(--color-text) 38%, transparent);
+  color: color-mix(in srgb, var(--texto) 38%, transparent);
 }
 
 /* O grifo acende da esquerda para a direita, como marca-texto passando. A cor
@@ -139,13 +139,13 @@ const duracao = computed(() => `${Math.min(180, Math.max(40, linhas.value.length
    leria como "risco encontrado", e quem decide isso é o parecer, não a espera. */
 .cena-grifo {
   background-image: linear-gradient(
-    color-mix(in srgb, var(--color-accent-300) 75%, transparent),
-    color-mix(in srgb, var(--color-accent-300) 75%, transparent)
+    color-mix(in srgb, color-mix(in srgb, var(--petroleo) 30%, var(--fundo-elevado)) 75%, transparent),
+    color-mix(in srgb, color-mix(in srgb, var(--petroleo) 30%, var(--fundo-elevado)) 75%, transparent)
   );
   background-repeat: no-repeat;
   background-size: 0 100%;
-  color: color-mix(in srgb, var(--color-text) 62%, transparent);
-  animation: cena-grifar 700ms var(--motion-ease) forwards;
+  color: var(--texto-suave);
+  animation: cena-grifar 700ms var(--ld-ease) forwards;
   animation-delay: calc(var(--i, 0) * 90ms);
 }
 
@@ -155,14 +155,14 @@ const duracao = computed(() => `${Math.min(180, Math.max(40, linhas.value.length
   inset: 0 0 auto 0;
   height: 38%;
   pointer-events: none;
-  border-bottom: var(--rule) solid var(--color-text);
+  border-bottom: 1px solid var(--texto);
   background: linear-gradient(
     180deg,
     transparent 0%,
-    color-mix(in srgb, var(--color-text) 5%, transparent) 65%,
-    color-mix(in srgb, var(--color-text) 13%, transparent) 100%
+    color-mix(in srgb, var(--texto) 5%, transparent) 65%,
+    color-mix(in srgb, var(--texto) 13%, transparent) 100%
   );
-  animation: cena-varredura 3.4s var(--motion-ease) infinite;
+  animation: cena-varredura 3.4s var(--ld-ease) infinite;
 }
 
 /* ── Palco do painel ─────────────────────────────────────── */
@@ -172,7 +172,7 @@ const duracao = computed(() => `${Math.min(180, Math.max(40, linhas.value.length
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-lg);
+  padding: var(--espaco-6);
   pointer-events: none;
 }
 .cena-palco :deep(> *) {
@@ -231,7 +231,7 @@ const duracao = computed(() => `${Math.min(180, Math.max(40, linhas.value.length
     min-height: 30rem;
   }
   .cena-bloco {
-    padding: var(--space-md);
+    padding: var(--espaco-4);
   }
 }
 

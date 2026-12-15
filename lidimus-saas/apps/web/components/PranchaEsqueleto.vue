@@ -3,7 +3,7 @@
 //
 // `semMoldura` existe porque a cena de leitura (CenaLeitura.vue) já desenha a
 // folha e a régua em volta — sem isso, o esqueleto entraria como caixa dentro de
-// caixa, que o sistema Modernista proíbe.
+// caixa, que o design system proíbe.
 withDefaults(defineProps<{ semMoldura?: boolean }>(), { semMoldura: false })
 </script>
 
@@ -29,10 +29,10 @@ withDefaults(defineProps<{ semMoldura?: boolean }>(), { semMoldura: false })
 <style scoped>
 .esqueleto {
   position: relative;
-  background: var(--color-folha);
-  border: var(--rule) solid var(--color-text);
+  background: var(--fundo-elevado);
+  border: 1px solid var(--texto);
   overflow: hidden;
-  margin-top: var(--space-sm);
+  margin-top: var(--espaco-2);
 }
 /* Dentro da cena, a moldura é de quem hospeda; o corpo estica para preencher a
    folha inteira, em vez de deixar um vão em branco abaixo das últimas barras */
@@ -53,29 +53,29 @@ withDefaults(defineProps<{ semMoldura?: boolean }>(), { semMoldura: false })
 .esq-carimbo {
   display: flex;
   align-items: center;
-  gap: var(--space-lg);
-  padding: var(--space-md) var(--space-lg);
-  border-bottom: var(--rule-fina) solid var(--color-divider);
+  gap: var(--espaco-6);
+  padding: var(--espaco-4) var(--espaco-6);
+  border-bottom: 1px solid var(--linha);
 }
 .esq-marca {
   width: 22px;
   height: 22px;
   flex: none;
-  background: var(--color-surface);
+  background: color-mix(in srgb, var(--linha) 40%, var(--fundo));
 }
 .esq-selo {
   margin-left: auto;
   width: 92px;
   height: 22px;
   flex: none;
-  background: var(--color-surface);
+  background: color-mix(in srgb, var(--linha) 40%, var(--fundo));
 }
 
 .esq-corpo {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: var(--space-xl) var(--space-xl) var(--space-2xl);
+  padding: calc(var(--espaco-8) + var(--espaco-2)) calc(var(--espaco-8) + var(--espaco-2)) calc(var(--espaco-8) * 2);
 }
 
 .esq-barra {
@@ -83,20 +83,20 @@ withDefaults(defineProps<{ semMoldura?: boolean }>(), { semMoldura: false })
   height: 12px;
   background: linear-gradient(
     90deg,
-    var(--color-surface) 25%,
-    color-mix(in srgb, var(--color-surface) 55%, var(--color-folha)) 45%,
-    var(--color-surface) 65%
+    color-mix(in srgb, var(--linha) 40%, var(--fundo)) 25%,
+    color-mix(in srgb, color-mix(in srgb, var(--linha) 40%, var(--fundo)) 55%, var(--fundo-elevado)) 45%,
+    color-mix(in srgb, var(--linha) 40%, var(--fundo)) 65%
   );
   background-size: 200% 100%;
   animation: brilho 1.6s linear infinite;
 }
 .esq-barra--titulo {
   height: 26px;
-  margin-bottom: var(--space-sm);
+  margin-bottom: var(--espaco-2);
 }
 .esq-barra--sub {
   height: 10px;
-  margin-bottom: var(--space-sm);
+  margin-bottom: var(--espaco-2);
 }
 
 @keyframes brilho {
@@ -114,7 +114,7 @@ withDefaults(defineProps<{ semMoldura?: boolean }>(), { semMoldura: false })
 @media (prefers-reduced-motion: reduce) {
   .esq-barra {
     animation: none;
-    background: var(--color-surface);
+    background: color-mix(in srgb, var(--linha) 40%, var(--fundo));
   }
 }
 </style>

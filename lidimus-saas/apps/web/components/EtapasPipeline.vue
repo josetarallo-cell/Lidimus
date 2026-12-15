@@ -62,16 +62,16 @@ function estado(i: number): Estado {
 </template>
 
 <style scoped>
-/* Moldura de régua: a estrutura aparece, como manda o sistema Modernista */
+/* Régua de etapas: marcos ligados por linha, o ativo em petróleo e os concluídos em verde */
 .etapas {
   display: flex;
   align-items: center;
-  gap: var(--space-md);
+  gap: var(--espaco-4);
   flex-wrap: wrap;
-  padding: var(--space-md) var(--space-lg);
-  background: var(--color-folha);
-  border: var(--rule) solid var(--color-text);
-  font-family: var(--font-body);
+  padding: var(--espaco-4) var(--espaco-6);
+  background: var(--fundo-elevado);
+  border: 1px solid var(--texto);
+  font-family: var(--font-texto);
 }
 
 .etapa {
@@ -88,58 +88,60 @@ function estado(i: number): Estado {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-cond);
+  font-family: var(--font-texto);
   font-size: 0.8125rem;
   font-weight: 700;
-  border: var(--rule-fina) solid var(--color-divider);
-  background: var(--color-surface);
-  color: color-mix(in srgb, var(--color-text) 60%, transparent);
+  border: 1px solid var(--linha);
+  background: color-mix(in srgb, var(--linha) 40%, var(--fundo));
+  color: var(--texto-suave);
   transition:
-    background var(--motion-dur) var(--motion-ease),
-    color var(--motion-dur) var(--motion-ease),
-    border-color var(--motion-dur) var(--motion-ease);
+    background var(--ld-dur-estado) var(--ld-ease),
+    color var(--ld-dur-estado) var(--ld-ease),
+    border-color var(--ld-dur-estado) var(--ld-ease);
 }
 .etapa--done .etapa-marco {
-  background: var(--color-text);
-  border-color: var(--color-text);
-  color: var(--color-bg);
+  /* Etapa concluída é resultado: verde, como a Saída do design system */
+  background: var(--verde);
+  border-color: var(--verde);
+  color: var(--sobre-verde);
 }
 /* O acento marca só o que está acontecendo agora — em repouso ele é ruído */
 .etapa--active .etapa-marco {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-folha);
-  animation: etapa-pulso 1.8s var(--motion-ease) infinite;
+  background: var(--petroleo);
+  border-color: var(--petroleo);
+  color: var(--sobre-petroleo);
+  animation: etapa-pulso 1.8s var(--ld-ease) infinite;
 }
 
 /* Carimbo: a etapa que acabou de fechar bate na folha. É a recompensa visível
    de quem esperou um minuto olhando para a tela. */
 .etapa--carimbo .etapa-marco {
-  animation: etapa-carimbo 260ms var(--motion-ease) 1;
+  animation: etapa-carimbo 260ms var(--ld-ease) 1;
 }
 
 .etapa-label {
-  font-family: var(--font-cond);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
+  font-family: var(--font-texto);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--color-text) 60%, transparent);
+  color: var(--texto-suave);
 }
 .etapa--active .etapa-label,
 .etapa--done .etapa-label {
-  color: var(--color-text);
+  color: var(--texto);
   font-weight: 700;
 }
 
 .etapa-regua {
   flex: 1;
   min-width: 24px;
-  height: var(--rule);
-  background: var(--color-divider);
+  height: 1px;
+  background: var(--linha);
 }
 .etapa-regua--vencida {
-  background: var(--color-text);
+  background: var(--texto);
 }
 /* Trecho em curso: um quadrado de acento caminha para a próxima etapa. É
    indeterminado de propósito — o pipeline não reporta percentual, e uma barra
@@ -155,29 +157,29 @@ function estado(i: number): Estado {
   bottom: -2px;
   left: -18px;
   width: 18px;
-  background: var(--color-accent);
-  animation: etapa-cometa 1.9s var(--motion-ease) infinite;
+  background: var(--petroleo);
+  animation: etapa-cometa 1.9s var(--ld-ease) infinite;
 }
 
 @keyframes etapa-pulso {
   0%,
   100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 45%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--petroleo) 45%, transparent);
   }
   55% {
-    box-shadow: 0 0 0 7px color-mix(in srgb, var(--color-accent) 0%, transparent);
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--petroleo) 0%, transparent);
   }
 }
 
 @keyframes etapa-carimbo {
   0% {
-    transform: scale(0.86) rotate(-3deg);
+    transform: scale(0.86);
   }
   60% {
-    transform: scale(1.14) rotate(2deg);
+    transform: scale(1.14);
   }
   100% {
-    transform: scale(1) rotate(0);
+    transform: scale(1);
   }
 }
 
@@ -209,8 +211,8 @@ function estado(i: number): Estado {
 
 @media (max-width: 640px) {
   .etapas {
-    gap: var(--space-sm);
-    padding: var(--space-md);
+    gap: var(--espaco-2);
+    padding: var(--espaco-4);
   }
   /* Em coluna a régua horizontal não liga nada — vira só um traço solto */
   .etapa-regua {

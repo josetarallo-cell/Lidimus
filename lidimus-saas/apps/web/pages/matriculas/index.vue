@@ -133,7 +133,7 @@ function enviarComProgresso(form: FormData): Promise<RespostaLote> {
 <template>
   <div>
     <header class="pagina-cabecalho">
-      <h1>Analisar matrícula</h1>
+      <h1 class="titulo-1">Analisar matrícula</h1>
       <p v-if="viaCortesia">
         Envie a certidão de matrícula em PDF e receba o relatório técnico estruturado: cadeia
         dominial, ônus, gravames e alertas de risco.
@@ -219,61 +219,60 @@ function enviarComProgresso(form: FormData): Promise<RespostaLote> {
 
 <style scoped>
 .pagina-cabecalho {
-  margin-bottom: var(--ld-space-lg);
+  margin-bottom: var(--espaco-6);
 }
 .pagina-cabecalho h1 {
-  margin: 0 0 var(--ld-space-xs);
-  font-family: var(--ld-font-serif);
-  font-weight: 600;
-  font-size: 1.75rem;
-  line-height: 1.2;
+  margin: 0 0 var(--espaco-2);
+  color: var(--texto);
+  text-wrap: balance;
 }
 .pagina-cabecalho p {
   margin: 0;
-  color: var(--ld-tinta-suave);
-  font-size: 0.9375rem;
+  color: var(--texto-suave);
+  font-size: 16px;
+  line-height: 24px;
   max-width: 60ch;
 }
 .bloqueio {
-  padding: var(--ld-space-lg);
+  padding: var(--espaco-6);
   max-width: 62ch;
 }
 .bloqueio-rotulo {
-  margin: 0 0 var(--ld-space-xs);
+  margin: 0 0 var(--espaco-1);
   font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .bloqueio-titulo {
-  margin: 0 0 var(--ld-space-sm);
-  font-family: var(--ld-font-serif);
+  margin: 0 0 var(--espaco-2);
+  font-family: var(--font-texto);
   font-weight: 600;
   font-size: 1.25rem;
   line-height: 1.25;
 }
 .bloqueio-texto {
-  margin: 0 0 var(--ld-space-lg);
+  margin: 0 0 var(--espaco-6);
   font-size: 0.9375rem;
   line-height: 1.6;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   text-wrap: pretty;
 }
 .bloqueio-acoes {
   display: flex;
-  gap: var(--ld-space-sm);
+  gap: var(--espaco-2);
   flex-wrap: wrap;
 }
 
 /* Mesmo tratamento dos avisos positivos do resto do painel (ver .retorno--ok
    em conta/assinatura.vue): filete e fundo do selo verde, sem faixa lateral. */
 .avulso-aviso {
-  margin: 0 0 var(--ld-space-md);
-  border: 1px solid var(--ld-verde);
-  border-radius: var(--ld-r-sm);
-  background: var(--ld-verde-selo);
+  margin: 0 0 var(--espaco-4);
+  border: 1px solid var(--petroleo);
+  border-radius: var(--raio-de-canto);
+  background: color-mix(in srgb, var(--petroleo) 10%, var(--fundo-elevado));
   padding: 10px 14px;
   font-size: 0.875rem;
   line-height: 1.5;
-  color: var(--ld-verde-profundo);
+  color: var(--marinho);
   max-width: 62ch;
 }
 
@@ -282,10 +281,10 @@ function enviarComProgresso(form: FormData): Promise<RespostaLote> {
 .campo-corretor {
   display: flex;
   align-items: flex-start;
-  gap: var(--ld-space-sm);
+  gap: var(--espaco-2);
   font-size: 0.875rem;
   line-height: 1.45;
-  color: var(--ld-tinta);
+  color: var(--texto);
   cursor: pointer;
 }
 .campo-corretor input {
@@ -293,7 +292,7 @@ function enviarComProgresso(form: FormData): Promise<RespostaLote> {
   margin-top: 1px;
   width: 1rem;
   height: 1rem;
-  accent-color: var(--ld-verde);
+  accent-color: var(--petroleo);
   cursor: pointer;
 }
 .campo-corretor input:disabled {
@@ -306,15 +305,15 @@ function enviarComProgresso(form: FormData): Promise<RespostaLote> {
   margin: 0;
   font-size: 0.8125rem;
   line-height: 1.5;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   max-width: 68ch;
 }
 
 .pagina-erro {
-  margin-top: var(--ld-space-md);
+  margin-top: var(--espaco-4);
 }
 .pagina-erro-link {
-  color: var(--ld-carimbo-tinta);
+  color: var(--perigo);
   font-weight: 600;
 }
 </style>

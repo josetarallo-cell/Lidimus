@@ -53,16 +53,16 @@ defineProps<{
 .carimbo {
   display: flex;
   flex-wrap: wrap;
-  border-bottom: 1px solid var(--ld-filete);
-  background: var(--ld-papel);
+  border-bottom: 1px solid var(--linha);
+  background: var(--fundo);
 }
 .carimbo-cell {
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 2px;
-  padding: 10px var(--ld-space-md);
-  border-right: 1px solid var(--ld-filete);
+  padding: 10px var(--espaco-4);
+  border-right: 1px solid var(--linha);
   font-size: 0.8125rem;
 }
 .carimbo-cell:last-child {
@@ -78,10 +78,12 @@ defineProps<{
   width: auto;
 }
 .carimbo-label {
-  font-size: 0.6875rem;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .carimbo-id {
   font-family: var(--ld-font-mono);
@@ -93,7 +95,7 @@ defineProps<{
   white-space: nowrap;
 }
 .carimbo-alerta {
-  color: var(--ld-ocre);
+  color: var(--alerta);
   font-weight: 600;
 }
 .carimbo-cell--selo {
@@ -105,7 +107,7 @@ defineProps<{
   .carimbo-cell--marca {
     width: 100%;
     border-right: none;
-    border-bottom: 1px solid var(--ld-filete);
+    border-bottom: 1px solid var(--linha);
   }
   .carimbo-cell--selo {
     margin-left: 0;

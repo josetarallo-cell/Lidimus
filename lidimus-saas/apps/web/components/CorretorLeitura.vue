@@ -259,11 +259,11 @@ function contexto(bruto: string, lado: 'antes' | 'depois'): string {
 .corretor {
   width: min(44rem, 100%);
   margin: 0 auto;
-  padding: var(--space-lg);
-  background: var(--color-folha);
-  border: var(--rule) solid var(--color-text);
-  box-shadow: var(--shadow-cartaz-curto);
-  font-family: var(--font-body);
+  padding: var(--espaco-6);
+  background: var(--fundo-elevado);
+  border: 1px solid var(--texto);
+  box-shadow: none;
+  font-family: var(--font-texto);
 }
 
 .corretor-kicker {
@@ -271,12 +271,12 @@ function contexto(bruto: string, lado: 'antes' | 'depois'): string {
   font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-accent-600);
+  color: var(--marinho);
 }
 
 .corretor-titulo {
-  margin: var(--space-xs) 0 var(--space-sm);
-  font-family: var(--font-heading);
+  margin: var(--espaco-1) 0 var(--espaco-2);
+  font-family: var(--font-texto);
   font-size: 1.375rem;
   line-height: 1.15;
 }
@@ -286,25 +286,25 @@ function contexto(bruto: string, lado: 'antes' | 'depois'): string {
   max-width: 52ch;
   font-size: 0.9375rem;
   line-height: 1.5;
-  color: var(--color-text-muted, inherit);
+  color: var(--texto-suave);
 }
 
 .corretor-lista {
-  margin: var(--space-lg) 0 0;
+  margin: var(--espaco-6) 0 0;
   padding: 0;
   list-style: none;
   display: grid;
-  gap: var(--space-md);
+  gap: var(--espaco-4);
 }
 
 .item {
-  padding: var(--space-md);
-  border: var(--rule-fina) solid var(--color-text);
+  padding: var(--espaco-4);
+  border: 1px solid var(--texto);
 }
 
 .item-cabecalho {
   display: flex;
-  gap: var(--space-sm);
+  gap: var(--espaco-2);
   align-items: baseline;
 }
 
@@ -335,10 +335,10 @@ function contexto(bruto: string, lado: 'antes' | 'depois'): string {
 /* O recorte é a prova: fundo neutro e régua ao redor para separá-lo da folha,
    e altura livre para não deformar o que veio da página. */
 .item-recorte {
-  margin: var(--space-sm) 0 0;
-  padding: var(--space-sm);
-  border: var(--rule-fina) solid var(--color-text);
-  background: var(--color-surface);
+  margin: var(--espaco-2) 0 0;
+  padding: var(--espaco-2);
+  border: 1px solid var(--texto);
+  background: color-mix(in srgb, var(--linha) 40%, var(--fundo));
   overflow-x: auto;
 }
 
@@ -358,7 +358,7 @@ function contexto(bruto: string, lado: 'antes' | 'depois'): string {
 }
 
 .item-campo {
-  margin-top: var(--space-sm);
+  margin-top: var(--espaco-2);
 }
 
 /* A frase com o campo dentro: o que está fora do campo é o texto que permanece,
@@ -368,8 +368,8 @@ function contexto(bruto: string, lado: 'antes' | 'depois'): string {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-xs);
-  margin: var(--space-xs) 0 0;
+  gap: var(--espaco-1);
+  margin: var(--espaco-1) 0 0;
 }
 
 .item-vizinho {
@@ -393,7 +393,7 @@ function contexto(bruto: string, lado: 'antes' | 'depois'): string {
 }
 
 .item-ajuda {
-  margin: var(--space-xs) 0 0;
+  margin: var(--espaco-1) 0 0;
   font-size: 0.8125rem;
   opacity: 0.7;
 }
@@ -408,19 +408,19 @@ function contexto(bruto: string, lado: 'antes' | 'depois'): string {
 .item-acoes {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-xs);
-  margin-top: var(--space-xs);
+  gap: var(--espaco-1);
+  margin-top: var(--espaco-1);
 }
 
 .corretor-acoes {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-sm);
-  margin-top: var(--space-lg);
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-6);
 }
 
 .corretor-prazo {
-  margin: var(--space-md) 0 0;
+  margin: var(--espaco-4) 0 0;
   font-size: 0.8125rem;
   line-height: 1.45;
   opacity: 0.7;
@@ -428,7 +428,7 @@ function contexto(bruto: string, lado: 'antes' | 'depois'): string {
 
 @media (max-width: 480px) {
   .corretor {
-    padding: var(--space-md);
+    padding: var(--espaco-4);
   }
 
   .corretor-acoes .ld-btn {

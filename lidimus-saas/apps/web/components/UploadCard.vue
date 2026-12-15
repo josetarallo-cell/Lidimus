@@ -163,10 +163,7 @@ function submit() {
       @drop.prevent="onDrop"
     >
       <template v-if="!arquivos.length">
-        <svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true" class="envio-losango">
-          <polygon points="14,2 26,14 14,26 2,14" fill="none" stroke="currentColor" stroke-width="2" />
-          <polygon points="14,9 19,14 14,19 9,14" fill="currentColor" />
-        </svg>
+        <span class="envio-icone"><DsIcone nome="documento" :tamanho="26" /></span>
         <p class="envio-instrucao">
           {{ multiple ? 'Arraste os arquivos aqui ou' : 'Arraste o arquivo aqui ou' }}
           <label class="envio-selecionar">
@@ -279,60 +276,69 @@ function submit() {
 
 <style scoped>
 .envio-cabecalho {
-  padding: var(--ld-space-lg) var(--ld-space-lg) 0;
+  padding: var(--espaco-6) var(--espaco-6) 0;
 }
 .envio-cabecalho h2 {
-  margin: 0 0 var(--ld-space-xs);
-  font-size: 1.125rem;
+  margin: 0 0 var(--espaco-1);
+  font-size: 20px;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 26px;
+  color: var(--texto);
 }
 .envio-cabecalho p {
   margin: 0;
   font-size: 0.9375rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   max-width: 60ch;
 }
 
 .envio-zona {
-  margin: var(--ld-space-lg);
-  border: 1px dashed var(--ld-filete);
-  border-radius: var(--ld-r-sm);
-  background: var(--ld-papel);
-  padding: var(--ld-space-xl) var(--ld-space-lg);
+  margin: var(--espaco-6);
+  border: 1.5px dashed var(--texto-suave);
+  border-radius: var(--raio-de-canto);
+  background: var(--fundo);
+  padding: calc(var(--espaco-8) + var(--espaco-2)) var(--espaco-6);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--ld-space-md);
+  gap: var(--espaco-4);
   text-align: center;
   transition: border-color var(--ld-dur-estado) var(--ld-ease),
     background var(--ld-dur-estado) var(--ld-ease);
 }
 .envio-zona--ativa {
-  border-color: var(--ld-verde);
-  background: var(--ld-verde-selo);
+  border-color: var(--petroleo);
+  background: color-mix(in srgb, var(--petroleo) 10%, var(--fundo-elevado));
 }
 .envio-zona--pronta {
   border-style: solid;
-  border-color: var(--ld-verde);
+  border-color: var(--petroleo);
 }
-.envio-losango {
-  color: var(--ld-verde);
+/* Círculo petróleo com o ícone, como no CartaoFuncionalidade do design system */
+.envio-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--raio-pilula);
+  background: var(--petroleo);
+  color: var(--sobre-petroleo);
 }
 .envio-instrucao {
   margin: 0;
   font-size: 0.9375rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .envio-selecionar {
-  color: var(--ld-verde);
+  color: var(--petroleo);
   font-weight: 600;
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 .envio-selecionar:hover {
-  color: var(--ld-verde-profundo);
+  color: var(--marinho);
 }
 .envio-input {
   position: absolute;
@@ -347,7 +353,7 @@ function submit() {
 }
 .envio-input:focus-visible + *,
 .envio-selecionar:has(.envio-input:focus-visible) {
-  outline: 2px solid var(--ld-verde);
+  outline: 2px solid var(--petroleo);
   outline-offset: 2px;
 }
 .envio-arquivo {
@@ -357,9 +363,9 @@ function submit() {
   overflow-wrap: anywhere;
 }
 .envio-tamanho {
-  margin-left: var(--ld-space-sm);
+  margin-left: var(--espaco-2);
   font-weight: 400;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   font-size: 0.875rem;
   white-space: nowrap;
 }
@@ -367,16 +373,16 @@ function submit() {
   border: none;
   background: none;
   padding: 4px 8px;
-  font-family: var(--ld-font-sans);
+  font-family: var(--font-texto);
   font-size: 0.875rem;
   font-weight: 500;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 .envio-trocar:hover:not(:disabled) {
-  color: var(--ld-tinta);
+  color: var(--texto);
 }
 .envio-trocar:disabled {
   cursor: not-allowed;
@@ -386,7 +392,7 @@ function submit() {
 .envio-teto {
   margin: 0;
   font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 
 /* Lista do lote: alinhada à esquerda dentro da zona centralizada — nome de
@@ -397,16 +403,16 @@ function submit() {
   padding: 0;
   width: 100%;
   text-align: left;
-  border: 1px solid var(--ld-filete);
-  border-radius: var(--ld-r-sm);
-  background: var(--ld-folha);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-de-canto);
+  background: var(--fundo-elevado);
 }
 .envio-item {
   display: flex;
   align-items: baseline;
-  gap: var(--ld-space-sm);
+  gap: var(--espaco-2);
   padding: 8px 12px;
-  border-bottom: 1px solid var(--ld-filete);
+  border-bottom: 1px solid var(--linha);
 }
 .envio-item:last-child {
   border-bottom: none;
@@ -428,15 +434,15 @@ function submit() {
   border: none;
   background: none;
   padding: 2px 4px;
-  font-family: var(--ld-font-sans);
+  font-family: var(--font-texto);
   font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 .envio-remover:hover:not(:disabled) {
-  color: var(--ld-carimbo-tinta);
+  color: var(--perigo);
 }
 .envio-remover:disabled {
   cursor: not-allowed;
@@ -451,7 +457,7 @@ function submit() {
   justify-content: center;
   margin: 0;
   font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .envio-contagem .envio-trocar {
   padding: 0 4px;
@@ -461,7 +467,7 @@ function submit() {
 .envio-excedente {
   margin: 0;
   font-size: 0.8125rem;
-  color: var(--ld-ocre);
+  color: var(--alerta);
   max-width: 48ch;
 }
 
@@ -469,12 +475,12 @@ function submit() {
    último byte o servidor ainda conta páginas e debita, então ela para em 100%
    com o botão ainda em "Enviando…" — o spinner cobre essa janela. */
 .envio-progresso {
-  padding: 0 var(--ld-space-lg) var(--ld-space-md);
+  padding: 0 var(--espaco-6) var(--espaco-4);
 }
 .envio-progresso-barra {
   height: 4px;
   border-radius: 2px;
-  background: var(--ld-bancada);
+  background: color-mix(in srgb, var(--linha) 40%, var(--fundo));
   overflow: hidden;
 }
 /* scaleX e não width: a barra atualiza dezenas de vezes por segundo durante o
@@ -484,37 +490,37 @@ function submit() {
   height: 100%;
   width: 100%;
   transform-origin: left center;
-  background: var(--ld-verde);
+  background: var(--petroleo);
   transition: transform 120ms var(--ld-ease);
 }
 
 .envio-campos {
-  margin: 0 var(--ld-space-lg) var(--ld-space-lg);
+  margin: 0 var(--espaco-6) var(--espaco-6);
 }
 
 .envio-rodape {
-  border-top: 1px solid var(--ld-filete);
-  padding: var(--ld-space-md) var(--ld-space-lg);
+  border-top: 1px solid var(--linha);
+  padding: var(--espaco-4) var(--espaco-6);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--ld-space-md);
+  gap: var(--espaco-4);
   flex-wrap: wrap;
 }
 .envio-custo {
   margin: 0;
   font-size: 0.875rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .envio-custo--alerta {
-  color: var(--ld-ocre);
+  color: var(--alerta);
 }
 .envio-custo-link {
-  color: var(--ld-verde);
+  color: var(--petroleo);
   font-weight: 500;
 }
 .envio-custo-link:hover {
-  color: var(--ld-verde-profundo);
+  color: var(--marinho);
 }
 .envio-rodape .ld-btn {
   margin-left: auto;

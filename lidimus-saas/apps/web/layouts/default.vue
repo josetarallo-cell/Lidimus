@@ -70,7 +70,7 @@ watch(() => route.path, () => {
                plano ao lado explica a franquia e o que aparece bloqueado. -->
           <NuxtLink v-if="me?.orgName" to="/conta/equipe" class="app-org">
             <span class="app-org-nome">{{ me.orgName }}</span>
-            <span class="app-org-plano">— {{ planoRotulo }}</span>
+            <span class="app-org-plano">{{ planoRotulo }}</span>
           </NuxtLink>
         </div>
         <nav class="app-nav" aria-label="Principal">
@@ -85,16 +85,12 @@ watch(() => route.path, () => {
               @click="ferramentasAberto = !ferramentasAberto"
             >
               Ferramentas
-              <svg
+              <DsIcone
+                nome="chevron"
+                :tamanho="14"
                 class="app-nav-dropdown-caret"
                 :class="{ 'app-nav-dropdown-caret--aberto': ferramentasAberto }"
-                width="10"
-                height="10"
-                viewBox="0 0 10 10"
-                aria-hidden="true"
-              >
-                <path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" />
-              </svg>
+              />
             </button>
             <div v-if="ferramentasAberto" class="app-nav-dropdown-painel" role="menu">
               <!-- O item continua visível quando o plano não libera: a própria
@@ -102,7 +98,7 @@ watch(() => route.path, () => {
                    ferramenta esconderia também o motivo de assinar. -->
               <NuxtLink to="/matriculas" class="app-nav-dropdown-item" role="menuitem" @click="ferramentasAberto = false">
                 Matrículas
-                <span v-if="acesso && !acesso.podeMatricula" class="app-nav-dropdown-tag">Essencial</span>
+                <span v-if="acesso && !acesso.podeMatricula" class="rotulo app-nav-dropdown-tag">Essencial</span>
               </NuxtLink>
               <NuxtLink to="/croqui" class="app-nav-dropdown-item" role="menuitem" @click="ferramentasAberto = false">
                 Croqui
@@ -117,7 +113,7 @@ watch(() => route.path, () => {
           </div>
           <NuxtLink to="/conta" class="app-nav-link">Conta</NuxtLink>
           <NuxtLink v-if="me?.isPlatformAdmin" to="/admin/clientes" class="app-nav-link">Admin</NuxtLink>
-          <button type="button" class="app-nav-sair" :disabled="saindo" @click="sair">
+          <button type="button" class="ld-btn ld-btn--secondary ld-btn--sm app-nav-sair" :disabled="saindo" @click="sair">
             {{ saindo ? 'Saindo…' : 'Sair' }}
           </button>
         </nav>
@@ -149,19 +145,17 @@ watch(() => route.path, () => {
 </template>
 
 <style scoped>
-/* Piloto de migração para o sistema Modernista ("O Cartaz Oficial").
-   Cor, tipografia, raio e peso de régua vêm de --color-* / --font-*
-   (assets/css/lidimus.css, normativo em DESIGN.md). Espaçamento, z-index
-   e motion continuam em --ld-space-* / --ld-z-* / --ld-dur-estado — são
-   infraestrutura neutra, não identidade de marca, e seguem compartilhados
-   entre "A Prancha Viva" (telas ainda não migradas) e o Modernista. */
+/* Casca do app no design system Lidimus (fase 2 do rebrand, 14/12/2026;
+   DESIGN.md): cabeçalho branco separado por linha, navegação em caixa normal
+   com o item ativo sublinhado em petróleo, rodapé neutro. Só tokens do design
+   system; z-index e motion seguem os estruturais --ld-z-* e --ld-dur-*. */
 .app-shell {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-body);
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: var(--font-texto);
 
   /* Largura do quadro — cabeçalho, conteúdo e rodapé alinhados pela mesma
      medida. É variável, e não três `max-width` soltos, porque alargar só o
@@ -182,12 +176,12 @@ watch(() => route.path, () => {
   left: -9999px;
   top: 0;
   z-index: var(--ld-z-toast);
-  background: var(--color-accent);
-  color: var(--color-bg);
+  background: var(--marinho);
+  color: var(--sobre-marinho);
   padding: 10px 16px;
-  border-radius: 0;
-  font-size: 0.875rem;
-  font-weight: 700;
+  border-radius: var(--raio-de-canto);
+  font-size: 14px;
+  font-weight: 600;
   text-decoration: none;
 }
 .skip-link:focus-visible {
@@ -198,53 +192,51 @@ watch(() => route.path, () => {
   position: sticky;
   top: 0;
   z-index: var(--ld-z-sticky);
-  background: var(--color-bg);
-  border-bottom: 2px solid var(--color-text);
+  background: var(--fundo-elevado);
+  border-bottom: 1px solid var(--linha);
 }
 
 .app-header-inner {
   max-width: var(--ld-largura-quadro);
   margin: 0 auto;
-  padding: 0 var(--ld-space-lg);
-  height: 60px;
+  padding: 0 var(--espaco-6);
+  height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--ld-space-lg);
+  gap: var(--espaco-6);
 }
 
 .app-brand-bloco {
   display: flex;
   align-items: center;
-  gap: var(--ld-space-md);
+  gap: var(--espaco-4);
   min-width: 0;
 }
 .app-brand {
   display: inline-flex;
   align-items: center;
 }
+/* O logo completo é empilhado e precisa de 96px de largura, que a barra de
+   64px não comporta: aqui vai só o símbolo (DESIGN.md, Logo). */
+.app-brand-logo {
+  display: block;
+  height: 36px;
+  width: auto;
+}
 
 /* O nome da organização é referência, não navegação principal: fica menor que
    os links do menu e cede espaço primeiro quando a barra aperta. */
 .app-org {
   display: inline-flex;
-  align-items: baseline;
-  gap: 0.4em;
+  flex-direction: column;
   min-width: 0;
   max-width: 26rem;
+  padding-left: var(--espaco-4);
+  border-left: 1px solid var(--linha);
   white-space: nowrap;
-  padding-left: var(--ld-space-md);
-  border-left: 1px solid var(--color-divider);
-  color: color-mix(in srgb, var(--color-text) 66%, transparent);
-  font-family: var(--font-cond);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   text-decoration: none;
-}
-.app-org:hover {
-  color: var(--color-text);
+  line-height: 18px;
 }
 /* Quando a barra aperta, quem encolhe é o nome da empresa: o plano é curto e
    perde o sentido pela metade ("Plano Profissio…"). */
@@ -252,65 +244,64 @@ watch(() => route.path, () => {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--texto);
 }
-/* Peso, não cor: o vermelho no cabeçalho é do item de menu ativo, e um rótulo
-   permanente em acento disputaria com ele. */
 .app-org-plano {
-  flex: none;
-  font-weight: 700;
-  color: color-mix(in srgb, var(--color-text) 85%, transparent);
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+.app-org:hover .app-org-nome {
+  color: var(--petroleo);
 }
 @media (max-width: 40rem) {
   .app-org {
     display: none;
   }
 }
-/* O logo tem respiro interno no viewBox; a altura acima do texto compensa. */
-.app-brand-logo {
-  display: block;
-  height: 38px;
-  width: auto;
-}
 
 .app-nav {
   display: flex;
   align-items: center;
-  gap: var(--ld-space-lg);
+  gap: var(--espaco-6);
+  height: 100%;
 }
 
 .app-nav-link {
-  font-family: var(--font-cond);
-  color: color-mix(in srgb, var(--color-text) 65%, transparent);
-  text-decoration: none;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 18px 0 16px;
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding: 0;
+  border: 0;
   border-bottom: 2px solid transparent;
-  transition: color var(--ld-dur-estado) var(--ld-ease);
+  /* compensa a borda de baixo para o texto ficar no centro óptico da barra */
+  border-top: 2px solid transparent;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--texto-suave);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--ld-dur-estado) var(--ld-ease), border-color var(--ld-dur-estado) var(--ld-ease);
 }
 .app-nav-link:hover {
-  color: var(--color-text);
+  color: var(--texto);
 }
 .app-nav-link.router-link-active {
-  color: var(--color-text);
-  border-bottom-color: var(--color-accent);
+  color: var(--texto);
+  font-weight: 600;
+  border-bottom-color: var(--petroleo);
 }
 
 /* Dropdown "Ferramentas" — agrupa Matrículas / Croqui / Memoriais / Detector. */
 .app-nav-dropdown {
   position: relative;
+  height: 100%;
 }
 .app-nav-link--dropdown {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  background: none;
-  border: none;
-  border-bottom: 2px solid transparent;
-  margin: 0;
-  cursor: pointer;
+  gap: var(--espaco-1);
 }
 .app-nav-dropdown-caret {
   transition: transform var(--ld-dur-estado) var(--ld-ease);
@@ -320,74 +311,51 @@ watch(() => route.path, () => {
 }
 .app-nav-dropdown-painel {
   position: absolute;
-  top: 100%;
-  left: 0;
+  top: calc(100% + var(--espaco-1));
+  left: calc(-1 * var(--espaco-3));
   z-index: var(--ld-z-dropdown);
-  min-width: 176px;
-  margin-top: 14px;
-  background: var(--color-bg);
-  border: 1px solid var(--color-divider);
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--marinho) 12%, transparent);
-  padding: 6px 0;
+  min-width: 200px;
+  padding: var(--espaco-1);
+  background: var(--fundo-elevado);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-cartao);
+  box-shadow: var(--ld-shadow-flutuante);
 }
 .app-nav-dropdown-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 16px;
-  font-family: var(--font-cond);
-  color: color-mix(in srgb, var(--color-text) 75%, transparent);
+  gap: var(--espaco-3);
+  padding: var(--espaco-2) var(--espaco-3);
+  border-radius: var(--raio-de-canto);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--texto);
   text-decoration: none;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  transition:
-    color var(--ld-dur-estado) var(--ld-ease),
-    background var(--ld-dur-estado) var(--ld-ease);
+  transition: background var(--ld-dur-estado) var(--ld-ease), color var(--ld-dur-estado) var(--ld-ease);
 }
 .app-nav-dropdown-item:hover {
-  color: var(--color-text);
-  background: var(--color-surface);
+  background: var(--fundo);
+  color: var(--petroleo);
 }
 .app-nav-dropdown-item.router-link-active {
-  color: var(--color-text);
+  color: var(--petroleo);
+  font-weight: 600;
 }
 /* Selo do item que o plano atual não libera — informa sem bloquear o clique. */
 .app-nav-dropdown-tag {
-  margin-left: 8px;
-  border: 1px solid var(--color-divider);
-  padding: 1px 5px;
-  font-size: 0.625rem;
-  letter-spacing: 0.04em;
-  color: color-mix(in srgb, var(--color-text) 55%, transparent);
+  padding: 2px 6px;
+  border: 1px solid var(--texto-suave);
+  border-radius: var(--raio-de-canto);
+  font-size: 10px;
+  line-height: 14px;
+  text-transform: uppercase;
+  color: var(--texto-suave);
 }
 
-/* "Sair" é ação, não navegação: botão com filete, apartado dos links. */
+/* "Sair" é ação, não navegação: botão secundário, apartado dos links. */
 .app-nav-sair {
-  border: 1px solid var(--color-divider);
-  background: none;
-  border-radius: 0;
-  padding: 6px 14px;
-  font-family: var(--font-cond);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--color-text) 65%, transparent);
-  cursor: pointer;
-  transition:
-    color var(--ld-dur-estado) var(--ld-ease),
-    border-color var(--ld-dur-estado) var(--ld-ease);
-}
-.app-nav-sair:hover {
-  color: var(--color-text);
-  border-color: var(--color-text);
-}
-.app-nav-sair:disabled {
-  opacity: 0.6;
-  cursor: default;
+  margin-left: var(--espaco-2);
 }
 
 .app-main {
@@ -395,46 +363,54 @@ watch(() => route.path, () => {
   max-width: var(--ld-largura-quadro);
   margin: 0 auto;
   width: 100%;
-  padding: var(--ld-space-xl) var(--ld-space-lg) var(--ld-space-2xl);
+  padding: calc(var(--espaco-8) + var(--espaco-2)) var(--espaco-6) calc(var(--espaco-8) * 2);
 }
 
 @media (max-width: 640px) {
   .app-header-inner {
-    padding: var(--ld-space-sm) var(--ld-space-md);
+    padding: var(--espaco-2) var(--espaco-4);
     height: auto;
     min-height: 56px;
     flex-wrap: wrap;
     row-gap: 0;
   }
   .app-nav {
-    gap: var(--ld-space-md);
+    gap: var(--espaco-4);
+    height: 44px;
   }
   .app-nav-link {
-    padding: 10px 0 12px;
-    font-size: 0.75rem;
+    font-size: 14px;
   }
   .app-main {
-    padding: var(--ld-space-lg) var(--ld-space-md) var(--ld-space-xl);
+    padding: var(--espaco-6) var(--espaco-4) calc(var(--espaco-8) + var(--espaco-2));
   }
 }
 
 .app-footer {
-  border-top: 2px solid var(--color-text);
-  background: var(--color-surface);
+  border-top: 1px solid var(--linha);
+  background: var(--fundo-elevado);
 }
 .app-footer p {
   max-width: var(--ld-largura-quadro);
   margin: 0 auto;
-  padding: var(--ld-space-md) var(--ld-space-lg);
-  font-size: 0.8125rem;
-  color: color-mix(in srgb, var(--color-text) 65%, transparent);
+  padding: var(--espaco-3) var(--espaco-6);
+  font-size: 13px;
+  color: var(--texto-suave);
+}
+.app-footer p:first-child {
+  padding-top: var(--espaco-4);
+}
+.app-footer p:last-child {
+  padding-bottom: var(--espaco-4);
 }
 .app-footer-link {
-  color: var(--color-accent);
-  font-weight: 700;
+  color: var(--petroleo);
+  font-weight: 600;
+  text-decoration: none;
 }
 .app-footer-link:hover {
-  color: var(--color-accent-600);
+  color: var(--marinho);
+  text-decoration: underline;
 }
 
 @media print {

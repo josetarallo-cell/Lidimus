@@ -134,7 +134,7 @@ function ladoTooltip(i: number): 'esquerda' | 'centro' | 'direita' {
   height: 195px;
   transform: translateX(-50%);
   border-radius: 50%;
-  background: var(--medidor-fundo, var(--ld-papel));
+  background: var(--medidor-fundo, var(--fundo));
 }
 .medidor-agulha {
   position: absolute;
@@ -143,7 +143,7 @@ function ladoTooltip(i: number): 'esquerda' | 'centro' | 'direita' {
   width: 4px;
   height: 108px;
   margin-left: -2px;
-  background: var(--ld-tinta);
+  background: var(--texto);
   transform-origin: bottom center;
   border-radius: 3px 3px 0 0;
   transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
@@ -157,7 +157,7 @@ function ladoTooltip(i: number): 'esquerda' | 'centro' | 'direita' {
   height: 18px;
   transform: translateX(-50%);
   border-radius: 50%;
-  background: var(--ld-tinta);
+  background: var(--texto);
 }
 @media (prefers-reduced-motion: reduce) {
   .medidor-agulha {
@@ -181,11 +181,11 @@ function ladoTooltip(i: number): 'esquerda' | 'centro' | 'direita' {
   border: none;
   padding: 3px 2px;
   border-radius: 4px;
-  font-family: var(--ld-font-sans);
+  font-family: var(--font-texto);
   font-size: 0.6875rem;
   font-weight: 500;
   line-height: 1.15;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   text-align: center;
   cursor: help;
 }
@@ -196,11 +196,11 @@ function ladoTooltip(i: number): 'esquerda' | 'centro' | 'direita' {
 }
 .medidor-rotulo:hover,
 .medidor-rotulo:focus-visible {
-  color: var(--ld-tinta);
-  background: var(--ld-bancada);
+  color: var(--texto);
+  background: color-mix(in srgb, var(--linha) 40%, var(--fundo));
 }
 .medidor-rotulo--atual {
-  color: var(--ld-tinta);
+  color: var(--texto);
   font-weight: 700;
 }
 
@@ -209,10 +209,10 @@ function ladoTooltip(i: number): 'esquerda' | 'centro' | 'direita' {
   bottom: calc(100% + 8px);
   width: 208px;
   padding: 10px 12px;
-  border-radius: var(--ld-r-xs);
-  background: var(--ld-tinta);
-  color: var(--ld-papel);
-  font-family: var(--ld-font-sans);
+  border-radius: var(--raio-de-canto);
+  background: var(--texto);
+  color: var(--fundo);
+  font-family: var(--font-texto);
   font-size: 0.75rem;
   font-weight: 400;
   line-height: 1.5;

@@ -23,6 +23,7 @@ const ICONES: Record<string, Parte[]> = {
   'seta-baixo': [['path', { d: 'M12 5v14' }], ['path', { d: 'M6 13l6 6 6-6' }]],
   mapa: [['path', { d: 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z' }], ['path', { d: 'M9 3v15' }], ['path', { d: 'M15 6v15' }]],
   check: [['path', { d: 'M5 12l5 5L20 7' }]],
+  chevron: [['path', { d: 'M6 9l6 6 6-6' }]],
   menos: [['path', { d: 'M5 12h14' }]],
   mais: [['path', { d: 'M12 5v14' }], ['path', { d: 'M5 12h14' }]],
   menu: [['path', { d: 'M4 6h16' }], ['path', { d: 'M4 12h16' }], ['path', { d: 'M4 18h16' }]],

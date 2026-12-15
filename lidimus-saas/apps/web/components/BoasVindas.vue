@@ -3,10 +3,9 @@
 // o "visto" mora no banco (users.welcomed), não no navegador, para não voltar
 // quando a pessoa troca de máquina.
 //
-// Construída no sistema Modernista (tokens --color-*), conforme a nota
-// normativa em assets/css/lidimus.css: tela nova não usa mais os --ld-* de cor
-// e tipografia. Espaçamento, z-index e curvas seguem os tokens estruturais,
-// que ainda não têm equivalente no sistema novo.
+// Design system Lidimus (DESIGN.md) desde a fase 2 do rebrand (14/12/2026),
+// no mesmo molde do modal BETA. Z-index e curvas seguem os tokens estruturais
+// --ld-z-* e --ld-dur-*, que o design system não tem.
 const props = defineProps<{ nome?: string | null; pedirEmpresa?: boolean }>()
 const emit = defineEmits<{ (e: 'fechar', empresa: string): void }>()
 
@@ -60,20 +59,13 @@ function fechar() {
     <div class="bv-folha">
       <header class="bv-topo">
         <div class="bv-titulos">
-          <p class="cond bv-marca">Lidimus</p>
-          <h2 id="bv-titulo" class="bv-titulo">
+          <p class="rotulo bv-marca">Lidimus</p>
+          <h2 id="bv-titulo" class="titulo-2 bv-titulo">
             Boas-vindas<template v-if="primeiroNome">, {{ primeiroNome }}</template>
           </h2>
         </div>
         <button type="button" class="bv-fechar" aria-label="Fechar boas-vindas" @click="fechar">
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-            <path
-              d="M3 3l10 10M13 3L3 13"
-              stroke="currentColor"
-              stroke-width="1.75"
-              stroke-linecap="square"
-            />
-          </svg>
+          <DsIcone nome="fechar" :tamanho="18" />
         </button>
       </header>
 
@@ -85,18 +77,18 @@ function fechar() {
 
       <dl class="bv-lista">
         <div v-for="f in ferramentas" :key="f.nome" class="bv-item">
-          <dt class="cond bv-item-nome">{{ f.nome }}</dt>
+          <dt class="bv-item-nome">{{ f.nome }}</dt>
           <dd class="bv-item-texto">{{ f.texto }}</dd>
         </div>
       </dl>
 
       <section v-if="pedirEmpresa" class="bv-empresa">
         <label class="bv-empresa-campo">
-          <span class="cond bv-item-nome">Sua empresa (opcional)</span>
+          <span class="ld-label">Sua empresa <span class="bv-opcional">(opcional)</span></span>
           <input
             v-model="empresa"
             type="text"
-            class="bv-empresa-input"
+            class="ld-input"
             autocomplete="organization"
             maxlength="120"
             placeholder="Escritório, cartório ou razão social"
@@ -104,7 +96,7 @@ function fechar() {
         </label>
         <p class="bv-item-texto">
           É o nome que identifica sua conta e aparece para quem você convidar para a equipe.
-          Deixe em branco se usa o Lidimus sozinho.
+          Deixe em branco se usa a Lidimus sozinho.
         </p>
       </section>
 
@@ -115,7 +107,7 @@ function fechar() {
         </p>
         <!-- autofocus para o foco inicial cair na ação construtiva, não no X:
              assim Enter começa, em vez de descartar. -->
-        <button type="button" class="bv-cta" autofocus @click="fechar">Começar</button>
+        <button type="button" class="ld-btn ld-btn--primary" autofocus @click="fechar">Começar</button>
       </footer>
     </div>
   </dialog>
@@ -126,32 +118,24 @@ function fechar() {
   /* O dialog nativo sobe para a top layer, então o z-index só ordena contra
      outras camadas próprias — mas manter a escala evita número mágico. */
   z-index: var(--ld-z-modal);
-  width: min(46rem, calc(100vw - 2 * var(--ld-space-md)));
-  max-height: calc(100dvh - 2 * var(--ld-space-lg));
+  width: min(46rem, calc(100vw - 2 * var(--espaco-4)));
+  max-height: calc(100dvh - 2 * var(--espaco-6));
   padding: 0;
   border: none;
-  border-radius: 0;
+  border-radius: var(--raio-cartao);
   background: transparent;
-  color: var(--color-text);
-  font-family: var(--font-body);
+  color: var(--texto);
+  font-family: var(--font-texto);
   overflow: visible;
 }
 .bv::backdrop {
-  background: color-mix(in srgb, var(--color-text) 62%, transparent);
-}
-
-/* O anel de foco global é verde (identidade antiga). Dentro desta tela, que já
-   é Modernista, ele destoaria da folha inteira. */
-.bv :focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+  background: color-mix(in srgb, var(--marinho) 62%, transparent);
 }
 
 .bv-folha {
-  /* A "folha" branca do documento sobre o ground — ainda sem token próprio
-     no sistema Modernista, que só nomeia bg/surface. */
   background: var(--fundo-elevado);
-  border-top: 2px solid var(--color-text);
+  border-radius: var(--raio-cartao);
+  box-shadow: var(--ld-shadow-sobreposto);
   max-height: inherit;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -162,25 +146,17 @@ function fechar() {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--ld-space-md);
-  padding: var(--ld-space-lg) var(--ld-space-lg) var(--ld-space-md);
+  gap: var(--espaco-4);
+  padding: var(--espaco-6) var(--espaco-6) var(--espaco-4);
 }
 .bv-marca {
-  margin: 0 0 var(--ld-space-xs);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  margin: 0 0 var(--espaco-1);
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--color-text) 66%, transparent);
+  color: var(--petroleo);
 }
 .bv-titulo {
   margin: 0;
-  font-family: var(--font-heading);
-  font-weight: 800;
-  font-size: clamp(1.5rem, 4vw, 2rem);
-  line-height: 1.08;
-  letter-spacing: -0.015em;
-  text-transform: uppercase;
+  color: var(--texto);
   text-wrap: balance;
 }
 
@@ -189,29 +165,29 @@ function fechar() {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   padding: 0;
-  border: 1px solid var(--color-divider);
-  border-radius: 0;
+  border: 1px solid var(--texto-suave);
+  border-radius: var(--raio-de-canto);
   background: transparent;
-  color: var(--color-text);
+  color: var(--texto);
   cursor: pointer;
   transition:
     background var(--ld-dur-estado) var(--ld-ease),
     border-color var(--ld-dur-estado) var(--ld-ease);
 }
 .bv-fechar:hover {
-  background: var(--color-surface);
-  border-color: var(--color-text);
+  background: var(--fundo);
+  border-color: var(--texto);
 }
 
 /* ── Corpo ──────────────────────────────────────────────── */
 .bv-abertura {
   margin: 0;
-  padding: 0 var(--ld-space-lg) var(--ld-space-lg);
-  font-size: 1rem;
-  line-height: 1.55;
+  padding: 0 var(--espaco-6) var(--espaco-6);
+  font-size: 16px;
+  line-height: 24px;
   max-width: 62ch;
   text-wrap: pretty;
 }
@@ -224,24 +200,22 @@ function fechar() {
 }
 .bv-item {
   display: grid;
-  gap: 4px var(--ld-space-lg);
-  padding: var(--ld-space-md) var(--ld-space-lg);
-  border-top: 1px solid var(--color-divider);
+  gap: var(--espaco-1) var(--espaco-6);
+  padding: var(--espaco-4) var(--espaco-6);
+  border-top: 1px solid var(--linha);
 }
 .bv-item-nome {
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: 15px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  line-height: 1.3;
+  line-height: 22px;
+  color: var(--petroleo);
 }
 .bv-item-texto {
   margin: 0;
-  font-size: 0.9375rem;
-  line-height: 1.5;
-  /* 78% de ink sobre branco ≈ 9:1 — folga confortável sobre o piso AA */
-  color: color-mix(in srgb, var(--color-text) 78%, transparent);
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--texto-suave);
   max-width: 68ch;
   text-wrap: pretty;
 }
@@ -258,29 +232,19 @@ function fechar() {
 /* ── Empresa ────────────────────────────────────────────── */
 .bv-empresa {
   display: grid;
-  gap: var(--ld-space-xs);
-  padding: var(--ld-space-md) var(--ld-space-lg);
-  border-top: 1px solid var(--color-divider);
-  background: var(--color-surface);
+  gap: var(--espaco-2);
+  padding: var(--espaco-4) var(--espaco-6);
+  border-top: 1px solid var(--linha);
+  background: var(--fundo);
 }
 .bv-empresa-campo {
   display: grid;
   gap: 6px;
   max-width: 26rem;
 }
-.bv-empresa-input {
-  width: 100%;
-  padding: 9px 12px;
-  border: 1px solid var(--color-divider);
-  border-radius: 0;
-  background: var(--fundo-elevado);
-  color: var(--color-text);
-  font-family: inherit;
-  font-size: 0.9375rem;
-  line-height: 1.4;
-}
-.bv-empresa-input:focus {
-  border-color: var(--color-text);
+.bv-opcional {
+  font-weight: 400;
+  color: var(--texto-suave);
 }
 
 /* ── Rodapé ─────────────────────────────────────────────── */
@@ -288,10 +252,10 @@ function fechar() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--ld-space-md);
+  gap: var(--espaco-4);
   flex-wrap: wrap;
-  padding: var(--ld-space-md) var(--ld-space-lg) var(--ld-space-lg);
-  border-top: 2px solid var(--color-text);
+  padding: var(--espaco-4) var(--espaco-6) var(--espaco-6);
+  border-top: 1px solid var(--linha);
   /* Em telas baixas a lista rola dentro da folha; sem isto o "Começar" fica
      abaixo da dobra e a saída da tela vira uma caça ao botão. */
   position: sticky;
@@ -301,30 +265,11 @@ function fechar() {
 .bv-nota {
   margin: 0;
   flex: 1 1 22ch;
-  font-size: 0.8125rem;
-  line-height: 1.45;
-  color: color-mix(in srgb, var(--color-text) 74%, transparent);
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--texto-suave);
   max-width: 52ch;
   text-wrap: pretty;
-}
-.bv-cta {
-  flex-shrink: 0;
-  border: none;
-  border-radius: 0;
-  background: var(--color-accent);
-  /* sobre-petroleo sobre petroleo: 6:1, AA em qualquer tamanho */
-  color: var(--sobre-petroleo);
-  font-family: var(--font-cond);
-  font-size: 0.875rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 11px 28px;
-  cursor: pointer;
-  transition: background var(--ld-dur-estado) var(--ld-ease);
-}
-.bv-cta:hover {
-  background: var(--color-accent-600);
 }
 
 /* ── Entrada ────────────────────────────────────────────── */

@@ -125,8 +125,7 @@ const processando = computed(() => {
 
 // O guilhoché de segurança forra o corpo da página (ver lidimus.css); a folha do
 // parecer repousa limpa sobre ele. Durante o processamento não há folha alguma —
-// e o papel verde brigaria com a tela de espera, que já veste o sistema
-// Modernista. Entra junto com o laudo.
+// e o papel verde brigaria com a tela de espera. Entra junto com o laudo.
 useHead({
   title: 'Relatório técnico de matrícula — Lidimus',
   bodyAttrs: {
@@ -414,7 +413,10 @@ async function gerarCroquiDaMatricula() {
       <!-- Matrícula incompleta: vem antes de tudo. O leitor precisa saber que
            não há parecer antes de ler qualquer dado. -->
       <aside v-if="matriculaIncompleta" class="faixa-incompleta" role="alert">
-        <p class="faixa-incompleta-titulo">Matrícula incompleta — relatório técnico não emitido</p>
+        <p class="faixa-incompleta-titulo">
+          <DsIcone nome="alerta" :tamanho="20" />
+          Matrícula incompleta — relatório técnico não emitido
+        </p>
         <p class="faixa-incompleta-texto">{{ avisoIncompleta }}</p>
         <dl v-if="integridade" class="faixa-incompleta-dados">
           <div v-if="integridade.paginas_declaradas">
@@ -439,14 +441,14 @@ async function gerarCroquiDaMatricula() {
       <!-- Certidão vencida: não muda o risco, que trata só das questões
            jurídicas, mas diz até onde o relatório enxerga. -->
       <aside v-if="avisoCertidao" class="faixa-certidao" role="note">
-        <p class="faixa-certidao-titulo">Certidão vencida</p>
+        <p class="faixa-certidao-titulo"><DsIcone nome="relogio" :tamanho="18" /> Certidão vencida</p>
         <p class="faixa-certidao-texto">{{ avisoCertidao }}</p>
       </aside>
 
       <!-- Título do documento -->
       <div class="prancha-titulo">
         <p v-if="doc.cabecalho.titulo" class="prancha-fonte">{{ doc.cabecalho.titulo }}</p>
-        <h1>Matrícula {{ doc.cabecalho.numero_matricula ?? '—' }}</h1>
+        <h1 class="titulo-2">Matrícula {{ doc.cabecalho.numero_matricula ?? '—' }}</h1>
         <p v-if="doc.cabecalho.cartorio" class="prancha-cartorio">{{ doc.cabecalho.cartorio }}</p>
 
         <dl class="meta-grid">
@@ -738,8 +740,8 @@ async function gerarCroquiDaMatricula() {
 .acoes {
   display: flex;
   align-items: center;
-  gap: var(--ld-space-md);
-  margin-bottom: var(--ld-space-lg);
+  gap: var(--espaco-4);
+  margin-bottom: var(--espaco-6);
   flex-wrap: wrap;
 }
 /* Os botões de ação alinham à direita; o croqui abre a margem.
@@ -754,12 +756,27 @@ async function gerarCroquiDaMatricula() {
 .acoes-exportar {
   display: flex;
   align-items: center;
-  gap: var(--ld-space-md);
+  gap: var(--espaco-4);
   margin-left: auto;
   flex-wrap: wrap;
 }
 .acoes-erro {
-  margin: calc(-1 * var(--ld-space-sm)) 0 var(--ld-space-lg);
+  margin: calc(-1 * var(--espaco-2)) 0 var(--espaco-6);
+}
+/* No celular o "← Painel" fica na primeira linha e cada ação ganha a largura
+   toda, em vez de um botão grande ao lado do link e outro solto embaixo. */
+@media (max-width: 640px) {
+  .acoes {
+    gap: var(--espaco-3);
+  }
+  .acoes-croqui,
+  .acoes-exportar {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+  .acoes-exportar .ld-btn {
+    flex: 1 1 0;
+  }
 }
 
 /* A tela de espera vive em EstadoProcessando.vue — as quatro ferramentas
@@ -769,44 +786,41 @@ async function gerarCroquiDaMatricula() {
 /* A régua de etapas continua na tela durante a conferência: o usuário precisa
    ver que não saiu do fluxo, só que o fluxo pediu uma coisa a ele. */
 .revisao-etapas {
-  margin-bottom: var(--space-md);
+  margin-bottom: var(--espaco-4);
 }
 
 /* ── A prancha ──────────────────────────────────────────── */
-/* A folha do parecer repousa sobre o papel de segurança da página: sombra
-   leve para descolar do guilhoché, folha amarelada, dados em azul anil. */
+/* A folha do relatório: cartão branco contornado por linha, sem sombra
+   (Regra do Plano). Até 14/12/2026 era folha amarelada sobre guilhoché, com as
+   seções em azul anil; a marca nova separa as seções só por linha. */
 .prancha {
-  background: var(--ld-certidao-papel);
-  border: 1px solid var(--ld-certidao-filete);
-  border-radius: var(--ld-r-md);
+  background: var(--fundo-elevado);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-cartao);
   overflow: hidden;
-  box-shadow: var(--ld-shadow-flutuante);
-}
-/* Carimbo de identificação e título ficam sobre a folha amarelada */
-.prancha :deep(.carimbo) {
-  background: transparent;
 }
 
 /* Título do documento */
 .prancha-titulo {
-  padding: var(--ld-space-xl) var(--ld-space-xl) var(--ld-space-lg);
+  padding: calc(var(--espaco-8) + var(--espaco-2)) calc(var(--espaco-8) + var(--espaco-2)) var(--espaco-6);
 }
 .prancha-fonte {
-  margin: 0 0 var(--ld-space-sm);
-  font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  margin: 0 0 var(--espaco-2);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--petroleo);
 }
 .prancha-titulo h1 {
   margin: 0;
-  font-family: var(--ld-font-serif);
-  font-size: 1.75rem;
-  font-weight: 600;
-  line-height: 1.2;
+  color: var(--texto);
   text-wrap: balance;
 }
 .prancha-cartorio {
-  margin: var(--ld-space-xs) 0 0;
-  color: var(--ld-tinta-suave);
+  margin: var(--espaco-1) 0 0;
+  color: var(--texto-suave);
   font-size: 0.9375rem;
 }
 
@@ -814,18 +828,22 @@ async function gerarCroquiDaMatricula() {
 .meta-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
-  gap: var(--ld-space-md) var(--ld-space-lg);
-  margin: var(--ld-space-lg) 0 0;
+  gap: var(--espaco-4) var(--espaco-6);
+  margin: var(--espaco-6) 0 0;
 }
 .meta-grid--separada {
-  border-top: 1px solid var(--ld-filete);
-  padding-top: var(--ld-space-md);
+  border-top: 1px solid var(--linha);
+  padding-top: var(--espaco-4);
 }
+/* Rótulo do dado em caixa-alta, como o cabeçalho de quadro do design system */
 .meta-grid dt {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--ld-tinta-suave);
-  margin-bottom: 2px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+  margin-bottom: var(--espaco-1);
 }
 .dt-capitalize {
   text-transform: capitalize;
@@ -841,55 +859,60 @@ async function gerarCroquiDaMatricula() {
   font-weight: 400;
 }
 
-/* Seções — o campo de leitura em azul anil suave */
+/* Seções — separadas só pela linha */
 .secao {
-  border-top: 1px solid var(--ld-filete);
-  padding: var(--ld-space-lg) var(--ld-space-xl) var(--ld-space-xl);
-  background: var(--ld-certidao-conteudo);
+  border-top: 1px solid var(--linha);
+  padding: var(--espaco-8) calc(var(--espaco-8) + var(--espaco-2));
+  background: var(--fundo-elevado);
 }
 .secao h2 {
-  margin: 0 0 var(--ld-space-md);
-  font-size: 1.125rem;
+  margin: 0 0 var(--espaco-4);
+  font-size: 20px;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 26px;
+  color: var(--texto);
 }
 .secao-cabecalho {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--ld-space-md);
+  gap: var(--espaco-4);
   flex-wrap: wrap;
 }
 .secao-nota {
   font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 /* Ressalva que muda o que o leitor pode concluir da seção — não é rodapé */
 .secao-nota--alerta {
-  margin: var(--ld-space-sm) 0 0;
-  padding-left: var(--ld-space-sm);
-  border-left: 2px solid var(--ld-ocre);
-  color: var(--ld-ocre);
+  margin: var(--espaco-3) 0 0;
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px solid color-mix(in srgb, var(--alerta) 35%, var(--fundo-elevado));
+  border-radius: var(--raio-de-canto);
+  background: color-mix(in srgb, var(--alerta) 7%, var(--fundo-elevado));
+  color: var(--texto);
 }
 
 /* ── Faixa de matrícula incompleta ───────────────────────────────────────
    Ocupa a largura da folha, acima do título: é a primeira coisa que se lê,
    porque decide se o resto pode embasar alguma decisão. */
 .faixa-incompleta {
-  border: 2px solid var(--ld-carimbo);
-  border-radius: var(--ld-r-sm);
-  background: var(--ld-carimbo-selo);
-  padding: var(--ld-space-lg);
-  margin-bottom: var(--ld-space-xl);
+  margin: var(--espaco-6) calc(var(--espaco-8) + var(--espaco-2)) 0;
+  padding: var(--espaco-6);
+  border: 1.5px solid var(--perigo);
+  border-radius: var(--raio-cartao);
+  background: color-mix(in srgb, var(--perigo) 6%, var(--fundo-elevado));
 }
 .faixa-incompleta-titulo {
-  margin: 0 0 var(--ld-space-sm);
-  font-family: var(--ld-font-serif);
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0 0 var(--espaco-2);
+  font-family: var(--font-texto);
   font-weight: 700;
-  font-size: 1.0625rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--ld-carimbo-tinta);
+  font-size: 18px;
+  line-height: 26px;
+  color: var(--perigo);
 }
 .faixa-incompleta-texto {
   margin: 0;
@@ -900,14 +923,15 @@ async function gerarCroquiDaMatricula() {
 .faixa-incompleta-dados {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--ld-space-md) var(--ld-space-xl);
-  margin: var(--ld-space-md) 0 0;
+  gap: var(--espaco-4) calc(var(--espaco-8) + var(--espaco-2));
+  margin: var(--espaco-4) 0 0;
 }
 .faixa-incompleta-dados dt {
-  font-size: 0.6875rem;
+  font-size: 12px;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .faixa-incompleta-dados dd {
   margin: 2px 0 0;
@@ -915,28 +939,31 @@ async function gerarCroquiDaMatricula() {
   font-weight: 600;
 }
 .faixa-incompleta-acao {
-  margin: var(--ld-space-md) 0 0;
+  margin: var(--espaco-4) 0 0;
   max-width: 72ch;
   font-size: 0.875rem;
   line-height: 1.55;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 /* ── Faixa de certidão vencida ───────────────────────────────────────────
    Ressalva, não bloqueio: mais leve que a faixa de matrícula incompleta. */
 .faixa-certidao {
-  border-left: 3px solid var(--ld-carimbo);
-  background: var(--ld-carimbo-selo);
-  padding: var(--ld-space-md) var(--ld-space-lg);
-  margin-bottom: var(--ld-space-xl);
+  margin: var(--espaco-6) calc(var(--espaco-8) + var(--espaco-2)) 0;
+  padding: var(--espaco-4) var(--espaco-6);
+  border: 1px solid color-mix(in srgb, var(--perigo) 35%, var(--fundo-elevado));
+  border-radius: var(--raio-cartao);
+  background: color-mix(in srgb, var(--perigo) 6%, var(--fundo-elevado));
 }
 .faixa-certidao-titulo {
-  margin: 0 0 var(--ld-space-xs);
-  font-family: var(--ld-font-serif);
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0 0 var(--espaco-1);
+  font-family: var(--font-texto);
   font-weight: 700;
-  font-size: 0.9375rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--ld-carimbo-tinta);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--perigo);
 }
 .faixa-certidao-texto {
   margin: 0;
@@ -945,7 +972,7 @@ async function gerarCroquiDaMatricula() {
   text-wrap: pretty;
 }
 .contagem {
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   font-weight: 400;
 }
 .prosa {
@@ -957,17 +984,17 @@ async function gerarCroquiDaMatricula() {
 }
 .vazio {
   margin: 0;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   font-size: 0.9375rem;
 }
 
 /* Croqui */
 .croqui {
-  margin: var(--ld-space-md) 0 0;
-  border: 1px solid var(--ld-filete);
-  border-radius: var(--ld-r-sm);
-  background: var(--ld-folha);
-  padding: var(--ld-space-lg);
+  margin: var(--espaco-4) 0 0;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-de-canto);
+  background: var(--fundo-elevado);
+  padding: var(--espaco-6);
 }
 .croqui img {
   max-width: 100%;
@@ -989,8 +1016,8 @@ async function gerarCroquiDaMatricula() {
   padding: 0;
 }
 .pessoa {
-  padding: var(--ld-space-md) 0;
-  border-bottom: 1px solid var(--ld-filete);
+  padding: var(--espaco-4) 0;
+  border-bottom: 1px solid var(--linha);
 }
 .pessoa:last-child {
   border-bottom: none;
@@ -1007,12 +1034,12 @@ async function gerarCroquiDaMatricula() {
 .pessoa-meta {
   margin: 2px 0 0;
   font-size: 0.875rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .subsecao {
-  margin-top: var(--ld-space-lg);
-  padding-top: var(--ld-space-md);
-  border-top: 1px solid var(--ld-filete);
+  margin-top: var(--espaco-6);
+  padding-top: var(--espaco-4);
+  border-top: 1px solid var(--linha);
 }
 .subsecao-titulo {
   margin: 0;
@@ -1020,9 +1047,9 @@ async function gerarCroquiDaMatricula() {
   font-weight: 600;
 }
 .subsecao-nota {
-  margin: 2px 0 var(--ld-space-md);
+  margin: 2px 0 var(--espaco-4);
   font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 
 /* Histórico de atos */
@@ -1034,10 +1061,10 @@ async function gerarCroquiDaMatricula() {
 .ato {
   display: grid;
   grid-template-columns: 64px 1fr auto auto;
-  gap: var(--ld-space-xs) var(--ld-space-md);
+  gap: var(--espaco-1) var(--espaco-4);
   align-items: baseline;
   padding: 12px 0;
-  border-bottom: 1px solid var(--ld-filete);
+  border-bottom: 1px solid var(--linha);
   font-size: 0.9375rem;
 }
 .ato:last-child {
@@ -1046,23 +1073,23 @@ async function gerarCroquiDaMatricula() {
 .ato-seq {
   font-family: var(--ld-font-mono);
   font-size: 0.875rem;
-  color: var(--ld-verde);
+  color: var(--petroleo);
 }
 .ato-tipo {
   margin: 0;
   font-weight: 500;
   display: flex;
   align-items: center;
-  gap: var(--ld-space-sm);
+  gap: var(--espaco-2);
   flex-wrap: wrap;
 }
 .ato-meta {
   margin: 2px 0 0;
   font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .ato-meta--cancelamento {
-  color: var(--ld-carimbo-tinta);
+  color: var(--perigo);
 }
 .ato-valor {
   font-variant-numeric: tabular-nums;
@@ -1070,7 +1097,7 @@ async function gerarCroquiDaMatricula() {
   white-space: nowrap;
 }
 .ato-data {
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -1078,7 +1105,7 @@ async function gerarCroquiDaMatricula() {
 .ato--cancelado .ato-tipo,
 .ato--cancelado .ato-seq,
 .ato--cancelado .ato-valor {
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   text-decoration: none;
 }
 
@@ -1089,83 +1116,87 @@ async function gerarCroquiDaMatricula() {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--ld-space-sm);
+  gap: var(--espaco-2);
 }
 .onus {
-  border: 1px solid var(--ld-carimbo);
-  background: var(--ld-carimbo-selo);
-  border-radius: var(--ld-r-sm);
-  padding: 12px var(--ld-space-md);
+  border: 1px solid var(--perigo);
+  background: color-mix(in srgb, var(--perigo) 9%, var(--fundo-elevado));
+  border-radius: var(--raio-de-canto);
+  padding: 12px var(--espaco-4);
 }
 .onus-linha {
   display: flex;
   align-items: baseline;
-  gap: var(--ld-space-md);
+  gap: var(--espaco-4);
   flex-wrap: wrap;
   font-size: 0.9375rem;
 }
 .onus-seq {
   font-family: var(--ld-font-mono);
   font-size: 0.875rem;
-  color: var(--ld-carimbo-tinta);
+  color: var(--perigo);
 }
 .onus-tipo {
   font-weight: 600;
-  color: var(--ld-carimbo-tinta);
+  color: var(--perigo);
 }
 .onus-valor {
   font-variant-numeric: tabular-nums;
   font-weight: 500;
-  color: var(--ld-tinta);
+  color: var(--texto);
 }
 .onus-data {
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
 }
 .onus-partes {
-  margin: var(--ld-space-xs) 0 0;
+  margin: var(--espaco-1) 0 0;
   font-size: 0.8125rem;
-  color: var(--ld-tinta);
+  color: var(--texto);
 }
 
 /* Análise jurídica */
 .analise {
   display: flex;
   flex-direction: column;
-  gap: var(--ld-space-lg);
+  gap: var(--espaco-6);
 }
 .analise h3 {
-  margin: 0 0 var(--ld-space-sm);
-  font-size: 0.9375rem;
+  margin: 0 0 var(--espaco-2);
+  font-size: 12px;
+  line-height: 16px;
   font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--petroleo);
 }
 .analise-html :deep(p) {
-  margin: 0 0 var(--ld-space-sm);
+  margin: 0 0 var(--espaco-2);
 }
 .analise-html :deep(ul),
 .analise-html :deep(ol) {
-  margin: 0 0 var(--ld-space-sm);
+  margin: 0 0 var(--espaco-2);
   padding-left: 1.25rem;
 }
 .analise-html :deep(li) {
-  margin-bottom: var(--ld-space-xs);
+  margin-bottom: var(--espaco-1);
 }
 .analise-html :deep(strong) {
   font-weight: 600;
 }
 
-/* Parecer — a folha amarelada e o filete anil destacam a conclusão selada */
+/* Parecer — o veredito ganha o fundo neutro para se destacar das seções
+   brancas; a etiqueta de risco ao lado do título dá o nível por escrito. */
 .secao--parecer {
-  border-top: 3px solid var(--ld-anil);
-  background: var(--ld-certidao-papel);
+  background: var(--fundo);
 }
 .secao--parecer .secao-cabecalho {
   align-items: center;
 }
 .parecer-texto {
   margin: 0;
-  font-family: var(--ld-font-serif);
+  font-family: var(--font-texto);
   font-size: 1.125rem;
   line-height: 1.65;
   max-width: 72ch;
@@ -1174,26 +1205,26 @@ async function gerarCroquiDaMatricula() {
 
 /* Rodapé */
 .prancha-rodape {
-  border-top: 1px solid var(--ld-filete);
-  padding: var(--ld-space-md) var(--ld-space-xl) var(--ld-space-lg);
+  border-top: 1px solid var(--linha);
+  padding: var(--espaco-4) calc(var(--espaco-8) + var(--espaco-2)) var(--espaco-6);
   font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .prancha-rodape p {
-  margin: 0 0 var(--ld-space-xs);
+  margin: 0 0 var(--espaco-1);
   max-width: 90ch;
 }
 .avisos {
-  border: 1px solid var(--ld-ocre);
-  background: var(--ld-ocre-selo);
-  border-radius: var(--ld-r-sm);
-  padding: 12px var(--ld-space-md);
-  margin-bottom: var(--ld-space-md);
-  color: var(--ld-ocre);
+  border: 1px solid var(--alerta);
+  background: color-mix(in srgb, var(--alerta) 8%, var(--fundo-elevado));
+  border-radius: var(--raio-de-canto);
+  padding: 12px var(--espaco-4);
+  margin-bottom: var(--espaco-4);
+  color: var(--alerta);
 }
 .avisos-titulo {
   font-weight: 600;
-  margin: 0 0 var(--ld-space-xs);
+  margin: 0 0 var(--espaco-1);
 }
 .avisos ul {
   margin: 0;
@@ -1202,37 +1233,37 @@ async function gerarCroquiDaMatricula() {
 
 /* Fallback legado e depuração */
 .legado {
-  border: 1px solid var(--ld-filete);
-  background: var(--ld-folha);
-  border-radius: var(--ld-r-md);
-  padding: var(--ld-space-lg);
+  border: 1px solid var(--linha);
+  background: var(--fundo-elevado);
+  border-radius: var(--raio-cartao);
+  padding: var(--espaco-6);
   font-size: 0.9375rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .legado pre,
 .depuracao pre {
-  margin-top: var(--ld-space-sm);
+  margin-top: var(--espaco-2);
   font-family: var(--ld-font-mono);
   font-size: 0.75rem;
-  background: var(--ld-bancada);
-  border: 1px solid var(--ld-filete);
-  border-radius: var(--ld-r-sm);
-  padding: var(--ld-space-md);
+  background: color-mix(in srgb, var(--linha) 40%, var(--fundo));
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-de-canto);
+  padding: var(--espaco-4);
   overflow: auto;
   max-height: 24rem;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 .depuracao {
-  margin-top: var(--ld-space-lg);
+  margin-top: var(--espaco-6);
 }
 .depuracao summary {
   cursor: pointer;
   font-size: 0.875rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .depuracao summary:hover {
-  color: var(--ld-tinta);
+  color: var(--texto);
 }
 
 
@@ -1240,11 +1271,17 @@ async function gerarCroquiDaMatricula() {
 @media (max-width: 640px) {
   .prancha-titulo,
   .secao {
-    padding-left: var(--ld-space-md);
-    padding-right: var(--ld-space-md);
+    padding-left: var(--espaco-4);
+    padding-right: var(--espaco-4);
   }
   .prancha-titulo {
-    padding-top: var(--ld-space-lg);
+    padding-top: var(--espaco-6);
+  }
+  .faixa-incompleta,
+  .faixa-certidao {
+    margin-left: var(--espaco-4);
+    margin-right: var(--espaco-4);
+    padding: var(--espaco-4);
   }
   .ato {
     grid-template-columns: 64px 1fr;
