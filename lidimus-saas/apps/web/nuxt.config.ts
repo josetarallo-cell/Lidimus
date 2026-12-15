@@ -45,7 +45,7 @@ export default defineNuxtConfig({
     betterAuthSecret: process.env.BETTER_AUTH_SECRET,
     n8nCallbackSecret: process.env.N8N_CALLBACK_SECRET,
     publicBaseUrl: process.env.PUBLIC_BASE_URL,
-    // Por onde o n8n volta ao Lidimus: callbackUrl, fileUrl e skillBaseUrl.
+    // Por onde o n8n volta à Lidimus: callbackUrl, fileUrl e skillBaseUrl.
     // Vazio = PUBLIC_BASE_URL (ver server/lib/urlDeRetorno.ts). Na VPS vale
     // http://web:3000 — n8n e web dividem a rede do compose.
     callbackBaseUrl: process.env.CALLBACK_BASE_URL || '',

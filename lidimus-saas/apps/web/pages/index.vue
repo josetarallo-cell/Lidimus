@@ -76,9 +76,10 @@ const annualNote = computed(() =>
   isAnual.value ? 'Equivale a 2 meses grátis · cobrança anual' : 'Cobrança mensal · cancele quando quiser',
 )
 
+const contatoMailto = `mailto:${EMAIL_CONTATO}`
 const enterpriseMailto = mailtoContato(
   'Lidimus%20Enterprise%20%E2%80%94%20contato%20comercial',
-  'Ol%C3%A1%2C%20tenho%20interesse%20no%20plano%20Enterprise%20do%20Lidimus.%0AEscrit%C3%B3rio%2Fempresa%3A%20%0AVolume%20estimado%20de%20documentos%2Fm%C3%AAs%3A%20',
+  'Ol%C3%A1%2C%20tenho%20interesse%20no%20plano%20Enterprise%20da%20Lidimus.%0AEscrit%C3%B3rio%2Fempresa%3A%20%0AVolume%20estimado%20de%20documentos%2Fm%C3%AAs%3A%20',
 )
 
 interface PlanoBase {
@@ -994,8 +995,8 @@ const menuAberto = ref(false)
             <p class="rotulo lp-rodape-col-titulo">Empresa</p>
             <a href="#planos" class="lp-rodape-link">Planos</a>
             <NuxtLink to="/docs" class="lp-rodape-link">Docs</NuxtLink>
-            <a href="#" class="lp-rodape-link">Sobre</a>
-            <a href="#" class="lp-rodape-link">Contato</a>
+            <!-- "Sobre" fica escondido até existir a página (15/12/2026). -->
+            <a :href="contatoMailto" class="lp-rodape-link">Contato</a>
           </nav>
           <nav aria-label="Legal">
             <p class="rotulo lp-rodape-col-titulo">Legal</p>

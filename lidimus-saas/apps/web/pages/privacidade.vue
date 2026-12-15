@@ -11,8 +11,10 @@
 // três, esta página muda junto — política que descreve sistema imaginário é
 // pior que política nenhuma, porque vira declaração falsa ao titular.
 //
-// ⚠ PENDÊNCIA: [RAZÃO SOCIAL], [CNPJ], [ENDEREÇO] e [E-MAIL DO ENCARREGADO]
-// seguem por preencher, como nos Termos. Aviso em desenvolvimento abaixo.
+// Controlador e encarregado identificados em 15/12/2026 (LGPD, arts. 9º, I e
+// 41): razão social e CNPJ iguais aos dos Termos; encarregado Eduardo Oliveira,
+// pelo suporte@. O endereço da sede foi omitido por decisão do usuário: o art.
+// 9º pede identidade e contato do controlador, e o CNPJ já o identifica.
 
 definePageMeta({ layout: false })
 
@@ -22,7 +24,7 @@ useHead({
     {
       name: 'description',
       content:
-        'Como o Lidimus trata dados pessoais: o que coletamos, com que base legal, ' +
+        'Como a Lidimus trata dados pessoais: o que coletamos, com que base legal, ' +
         'cookies utilizados, com quem compartilhamos e como exercer seus direitos.',
     },
   ],
@@ -44,11 +46,9 @@ const LEGAIS = [
   { to: '/termos', rotulo: 'Termos de Uso' },
 ]
 
-const emDesenvolvimento = import.meta.dev
-
 // Mesma fonte de verdade do aceite dos Termos: a política descreve o registro
 // gravado em terms_acceptances, então precisa citar a versão correspondente.
-const VIGENCIA = '7 de agosto de 2026'
+const VIGENCIA = '15 de dezembro de 2026'
 </script>
 
 <template>
@@ -58,22 +58,17 @@ const VIGENCIA = '7 de agosto de 2026'
     :irmas="LEGAIS"
     titulo-nav="Legal"
   >
-    <p v-if="emDesenvolvimento" class="pendencia">
-      <strong>Pendência antes de publicar:</strong> preencher [RAZÃO SOCIAL], [CNPJ],
-      [ENDEREÇO] e [E-MAIL DO ENCARREGADO], e nomear formalmente o encarregado (LGPD,
-      arts. 9º, I e 41). Este aviso só aparece em desenvolvimento.
-    </p>
-
     <p class="doc-lide">
-      Vigente desde {{ VIGENCIA }}. Esta política explica quais dados pessoais o Lidimus trata,
+      Vigente desde {{ VIGENCIA }}. Esta política explica quais dados pessoais a Lidimus trata,
       com que fundamento legal, por quanto tempo e com quem os compartilha. Ela complementa os
       <NuxtLink to="/termos">Termos e Condições de Uso</NuxtLink>.
     </p>
 
     <p>
-      O controlador dos dados descritos aqui é <strong>[RAZÃO SOCIAL]</strong>, inscrita no CNPJ
-      sob o nº <strong>[CNPJ]</strong>, com sede em <strong>[ENDEREÇO]</strong>. Encarregado pelo
-      tratamento de dados pessoais (DPO): <strong>[E-MAIL DO ENCARREGADO]</strong>.
+      O controlador dos dados descritos aqui é <strong>Oliveira &amp; Oliveira Serviços
+      Operacionais Ltda.</strong>, inscrita no CNPJ sob o nº <strong>09.157.357/0001-52</strong>.
+      Encarregado pelo tratamento de dados pessoais (DPO): <strong>Eduardo Oliveira</strong>,
+      pelo e-mail <a href="mailto:suporte@lidimus.com.br">suporte@lidimus.com.br</a>.
     </p>
 
     <!-- ── Papéis ──────────────────────────────────────────────────────── -->
@@ -177,7 +172,7 @@ const VIGENCIA = '7 de agosto de 2026'
     <section id="cookies">
       <h2>Cookies e armazenamento no seu dispositivo</h2>
       <p>
-        O Lidimus <strong>não usa cookies de publicidade, de análise de audiência ou de
+        A Lidimus <strong>não usa cookies de publicidade, de análise de audiência ou de
         rastreamento entre sites</strong>. Não há Google Analytics, pixel de rede social,
         mapa de calor ou gravação de sessão. Todos os cookies abaixo são necessários para
         que a plataforma funcione ou permaneça segura — por isso se apoiam no legítimo
@@ -369,7 +364,8 @@ const VIGENCIA = '7 de agosto de 2026'
       </ul>
       <p>
         Nome, e-mail e empresa você altera direto em <NuxtLink to="/conta">Minha conta</NuxtLink>.
-        Para os demais pedidos, escreva para <strong>[E-MAIL DO ENCARREGADO]</strong>: nós
+        Para os demais pedidos, escreva para
+        <a href="mailto:suporte@lidimus.com.br">suporte@lidimus.com.br</a>: nós
         respondemos em até 15 dias.
       </p>
       <p class="dica">
@@ -414,7 +410,8 @@ const VIGENCIA = '7 de agosto de 2026'
         <h2>Falar sobre seus dados</h2>
         <p>
           Encarregado pelo tratamento de dados pessoais:
-          <strong>[E-MAIL DO ENCARREGADO]</strong>. Para dúvidas sobre o contrato, veja os
+          <strong>Eduardo Oliveira</strong>, pelo e-mail
+          <a href="mailto:suporte@lidimus.com.br">suporte@lidimus.com.br</a>. Para dúvidas sobre o contrato, veja os
           <NuxtLink to="/termos">Termos e Condições de Uso</NuxtLink>.
         </p>
       </section>
@@ -422,17 +419,3 @@ const VIGENCIA = '7 de agosto de 2026'
   </DocsPagina>
 </template>
 
-<style scoped>
-/* Tokens de alerta jurídico do sistema (--ld-carimbo-*), os mesmos usados em
-   TermosTexto.vue para a pendência equivalente. */
-.pendencia {
-  margin: 0 0 var(--espaco-6);
-  padding: var(--espaco-2) var(--espaco-4);
-  border: 1px solid var(--perigo);
-  background: color-mix(in srgb, var(--perigo) 9%, var(--fundo-elevado));
-  color: var(--perigo);
-  font-size: 0.8125rem;
-  line-height: 1.5;
-  max-width: 70ch;
-}
-</style>

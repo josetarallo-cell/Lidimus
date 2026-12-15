@@ -117,7 +117,7 @@ docker compose up -d --build web worker
 
 **Diagnóstico:** o endpoint `server/api/webhooks/n8n-callback.post.ts` aceita `X-Lidimus-Signature` (HMAC) ou `X-Lidimus-Secret` (estático); confira qual o workflow do n8n está enviando e se bate com o valor atual da variável.
 
-**Solução:** sincronizar o segredo nos dois lados (`.env`/`.env.prod` do Lidimus **e** a configuração correspondente no n8n) e reiniciar o container `web` para carregar o novo valor.
+**Solução:** sincronizar o segredo nos dois lados (`.env`/`.env.prod` da Lidimus **e** a configuração correspondente no n8n) e reiniciar o container `web` para carregar o novo valor.
 
 ---
 
@@ -186,6 +186,6 @@ Se ambos respondem (`200`, `{"status":"ok"}`), produção está inteira e não h
 
 **Sintoma:** visto no ensaio de 04/12/2026, num job que levou 2,5 min: `criadoEm` às 10:40 Z e `concluidoEm` às 13:43 Z.
 
-**Causa:** as colunas do Lidimus são `timestamp without time zone`. O que o app grava chega em UTC (o Drizzle manda ISO), mas o `default now()` sai no fuso da sessão. O Postgres da VPS herdou `America/Sao_Paulo` do `TZ` do container, que o `initdb` gravou no `postgresql.conf`. A produção do PC sempre rodou em UTC. Com fusos misturados, toda comparação com `now()` (sessão vencida, prazo de convite, fim do período do plano) erra por 3 h.
+**Causa:** as colunas da Lidimus são `timestamp without time zone`. O que o app grava chega em UTC (o Drizzle manda ISO), mas o `default now()` sai no fuso da sessão. O Postgres da VPS herdou `America/Sao_Paulo` do `TZ` do container, que o `initdb` gravou no `postgresql.conf`. A produção do PC sempre rodou em UTC. Com fusos misturados, toda comparação com `now()` (sessão vencida, prazo de convite, fim do período do plano) erra por 3 h.
 
 **Solução:** UTC na role, não no servidor. A Evolution, que divide o mesmo Postgres, sempre rodou em São Paulo com o mesmo tipo de coluna, por isso o servidor fica como está. O `deploy/vps/postgres-init/01-bancos.sh` faz `ALTER ROLE lidimus SET timezone TO 'UTC'`. Em volume antigo, rode isso à mão e reinicie web e worker (o fuso vale a partir da próxima conexão). Conferir: `psql -U lidimus -d lidimus -Atc "show timezone"` deve responder `UTC`.

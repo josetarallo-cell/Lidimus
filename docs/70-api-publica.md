@@ -1,6 +1,6 @@
 # API pública v1
 
-API para integrar o Lidimus a outro sistema — ERP do escritório, portal, script de
+API para integrar a Lidimus a outro sistema — ERP do escritório, portal, script de
 lote. Cobre a **análise de matrícula**: enviar o PDF (um ou até dez de uma vez) e
 buscar o resultado.
 

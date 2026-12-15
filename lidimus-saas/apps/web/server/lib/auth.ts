@@ -38,7 +38,7 @@ export function useAuth() {
             user.email,
             'Redefinir sua senha — Lidimus',
             `<p>Olá, ${user.name || ''}.</p>
-             <p>Recebemos um pedido para redefinir a senha da sua conta no Lidimus.
+             <p>Recebemos um pedido para redefinir a senha da sua conta na Lidimus.
              Se foi você, use o link abaixo (válido por 1 hora):</p>
              <p><a href="${url}">Redefinir senha</a></p>
              <p>Se você não pediu isso, ignore este e-mail — sua senha continua a mesma.</p>`,
@@ -56,7 +56,7 @@ export function useAuth() {
             user.email,
             'Confirme seu e-mail — Lidimus',
             `<p>Olá, ${user.name || ''}.</p>
-             <p>Para ativar sua conta no Lidimus, confirme este endereço de e-mail
+             <p>Para ativar sua conta na Lidimus, confirme este endereço de e-mail
              pelo link abaixo (válido por 1 hora):</p>
              <p><a href="${url}">Confirmar meu e-mail</a></p>
              <p>Se você não criou esta conta, ignore este e-mail.</p>`,

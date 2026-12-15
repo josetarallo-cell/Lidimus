@@ -189,20 +189,26 @@ export function renderSvg(desenho: Desenho, meta: SvgMeta = {}): string {
 
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Croqui do terreno">` +
+    // Cores e fonte do design system Lidimus desde 15/12/2026 (antes: Georgia e o
+    // verde da marca antiga). Os valores vão por extenso, e não como var(--…),
+    // porque o SVG é autocontido: o arquivo baixado abre fora do app, onde os
+    // tokens não existem. São os hex de tokens.json: texto #0a1d3b, texto-suave
+    // #4a5a70, marinho #001c44, petróleo #056d78. Fora do app, sem a Exo 2
+    // instalada, o desenho cai na fonte do sistema.
     `<style>
-      .cro-lote { fill: rgba(47,107,79,0.07); stroke: #24312a; stroke-width: 1.6; stroke-linejoin: round; }
-      text { font-family: Georgia, 'Times New Roman', serif; fill: #24312a; }
-      .cro-dist { font-size: 13px; text-anchor: middle; font-variant-numeric: tabular-nums; }
-      .cro-conf { font-size: 10.5px; text-anchor: middle; fill: #6b7a72; font-style: italic; }
-      .cro-via { font-size: 13px; text-anchor: middle; fill: #2f6b4f; font-style: italic; letter-spacing: 0.04em; }
-      .cro-vertice { fill: #24312a; }
-      .cro-rotulo { font-size: 10px; text-anchor: middle; dominant-baseline: middle; fill: #6b7a72; }
-      .cro-norte line, .cro-escala line { stroke: #24312a; stroke-width: 1.2; }
-      .cro-norte path { fill: #24312a; }
-      .cro-norte text { font-size: 12px; text-anchor: middle; }
-      .cro-escala text { font-size: 10.5px; text-anchor: middle; fill: #6b7a72; }
-      .cro-area { font-size: 13px; text-anchor: end; }
-      .cro-precisao { font-size: 11px; fill: #6b7a72; letter-spacing: 0.06em; text-transform: uppercase; }
+      .cro-lote { fill: rgba(5,109,120,0.06); stroke: #001c44; stroke-width: 1.6; stroke-linejoin: round; }
+      text { font-family: 'Exo 2', system-ui, sans-serif; fill: #0a1d3b; }
+      .cro-dist { font-size: 13px; font-weight: 600; text-anchor: middle; font-variant-numeric: tabular-nums; }
+      .cro-conf { font-size: 10.5px; text-anchor: middle; fill: #4a5a70; }
+      .cro-via { font-size: 13px; font-weight: 600; text-anchor: middle; fill: #056d78; letter-spacing: 0.02em; }
+      .cro-vertice { fill: #001c44; }
+      .cro-rotulo { font-size: 10px; text-anchor: middle; dominant-baseline: middle; fill: #4a5a70; }
+      .cro-norte line, .cro-escala line { stroke: #001c44; stroke-width: 1.2; }
+      .cro-norte path { fill: #001c44; }
+      .cro-norte text { font-size: 12px; font-weight: 700; text-anchor: middle; }
+      .cro-escala text { font-size: 10.5px; text-anchor: middle; fill: #4a5a70; }
+      .cro-area { font-size: 13px; font-weight: 600; text-anchor: end; }
+      .cro-precisao { font-size: 11px; font-weight: 600; fill: #056d78; letter-spacing: 0.08em; text-transform: uppercase; }
     </style>` +
     partes.join('') +
     '</svg>'

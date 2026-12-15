@@ -276,7 +276,7 @@ function secaoAutenticidade(meta: MetaParecer): (Paragraph | Table)[] {
   saida.push(
     p(
       'A ausência de indícios não é garantia de que o documento é autêntico — é a ausência dos ' +
-        'sinais que o Lidimus sabe procurar. Esta verificação é um apoio à análise, não um ' +
+        'sinais que a Lidimus sabe procurar. Esta verificação é um apoio à análise, não um ' +
         'substituto da conferência do documento original com o cartório.',
       E.nota,
     ),

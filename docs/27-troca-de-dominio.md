@@ -51,7 +51,7 @@ mostra passam a ser as do domínio novo.
 
 ## 3. Serviços externos presos ao domínio
 
-- **Google OAuth** (console do Google Cloud, cliente OAuth do Lidimus):
+- **Google OAuth** (console do Google Cloud, cliente OAuth da Lidimus):
   acrescentar `https://lidimus.com.br/api/auth/callback/google` às redirect URIs
   e `https://lidimus.com.br` às origens. Mantenha as antigas até o 308 sair.
 - **Stripe**: criar um endpoint novo para

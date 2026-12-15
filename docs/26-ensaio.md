@@ -80,7 +80,7 @@ Quando um cenário reprova, a saída completa daquele run vai para
 interrompida no meio levava junto a única evidência do que deu errado, e o
 cenário tinha que ser reproduzido do zero só para ser investigado.
 
-### Como o stub finge ser o Lidimus
+### Como o stub finge ser a Lidimus
 
 `ensaio/stub/servidor.mjs` responde só o que o pipeline observa: `/api/health`,
 `/api/health?profundo=1` e o estado do container. `ensaio/stub/pnpm` intercepta

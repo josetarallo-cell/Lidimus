@@ -186,6 +186,6 @@ export type Autenticidade = {
   indicios: Indicio[]
   ancoras: Ancoras
   onr: ConsultaOnr | null
-  /** Links prontos para o usuário conferir por conta própria, sem depender do Lidimus. */
+  /** Links prontos para o usuário conferir por conta própria, sem depender da Lidimus. */
   linksDeConferencia: { rotulo: string; url: string }[]
 }

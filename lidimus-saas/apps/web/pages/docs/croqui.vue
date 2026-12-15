@@ -5,7 +5,18 @@ definePageMeta({ layout: false })
 // A geometria é autêntica; matrícula, logradouro e confrontantes foram trocados
 // por genéricos — a página é pública e a forma é o que ilustra, não o endereço
 // de um imóvel identificável.
-import croquiExemplo from '~/assets/imagens/croqui-exemplo.svg'
+//
+// Vai embutido (?raw + v-html), e não num <img>, desde 15/12/2026: SVG dentro
+// de <img> não enxerga as fontes da página, e o desenho saía na fonte do
+// sistema em vez da Exo 2. O arquivo é nosso e estático, então dispensa o
+// DOMPurify que as telas do croqui aplicam ao SVG vindo do motor.
+import croquiExemploSvg from '~/assets/imagens/croqui-exemplo.svg?raw'
+
+const croquiExemplo = croquiExemploSvg.replace(
+  'aria-label="Croqui do terreno"',
+  'aria-label="Croqui de um terreno retangular de 7,50 m de frente por 20,00 m de profundidade, ' +
+    'com os confrontantes de cada lado, escala e área de 150,00 m²"',
+)
 
 useHead({
   title: 'Croqui do imóvel — Lidimus',
@@ -49,8 +60,7 @@ const SECOES = [
     </div>
 
     <figure class="croqui-figura">
-      <img :src="croquiExemplo" alt="Croqui de um terreno retangular de 7,50 m de frente por 20,00 m
-        de profundidade, com os confrontantes de cada lado, escala e área de 150,00 m²" />
+      <div class="doc-croqui" v-html="croquiExemplo" />
       <figcaption>
         Saída real da ferramenta, sobre um terreno de teste. O próprio desenho declara a precisão
         obtida — aqui, <code>aproximada</code>. Identificação do imóvel trocada por genéricos.

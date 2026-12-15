@@ -1,4 +1,4 @@
-# Análise do Lidimus — julho/2026
+# Análise da Lidimus — julho/2026
 
 Revisão técnica do SaaS Lidimus (`lidimus.gvlar.com`) cobrindo **Segurança, Funcional/QA,
 UX/Design e Performance/Técnica**. Entregável de análise — nenhum código foi alterado.
@@ -22,7 +22,7 @@ Severidade: **Crítico** (ação imediata) · **Alto** · **Médio** · **Baixo*
 
 ## Sumário executivo
 
-O Lidimus é um projeto **maduro e bem construído**: proteção contra IDOR consistente, comparação de
+A Lidimus é um projeto **maduro e bem construído**: proteção contra IDOR consistente, comparação de
 segredos com `timingSafeEqual`, webhooks do Stripe/n8n autenticados e idempotentes, e um design
 system (`DESIGN.md`) excepcionalmente rigoroso. Os achados não são falhas grosseiras — são
 **condições de corrida no ledger de créditos** e **lacunas de ordenação/estado no pipeline
@@ -110,7 +110,7 @@ corrida no banco.
 
 `pnpm audit --prod`: **1 alto, 2 moderados, 1 baixo**.
 
-| Pacote | Sev. | Nota de exploração no Lidimus |
+| Pacote | Sev. | Nota de exploração na Lidimus |
 |---|---|---|
 | `drizzle-orm < 0.45.2` (SQLi por identificadores mal escapados) | **Alto** | Baixa na prática — nenhum **identificador** (tabela/coluna) vem de input do usuário; todos são referências estáticas do schema. Ainda assim é advisory alto: **subir para ≥ 0.45.2**. |
 | `@nuxt/ui ≤ 4.7.1` (UForm/UAuthForm omitem `method` no SSR → credencial via GET antes da hidratação) | Moderado | **Não exercido**: as telas de auth são `<form @submit.prevent>` nativas com POST via `$fetch` (`pages/auth/login.vue:58`), não usam UForm. Confirmar que nenhuma outra tela envia credencial via `UForm`. |

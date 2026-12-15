@@ -1,6 +1,6 @@
 # Segurança
 
-Firewall, SSL, segredos e rotina de atualização para o Lidimus em produção.
+Firewall, SSL, segredos e rotina de atualização para a Lidimus em produção.
 
 ## Superfície exposta
 
@@ -137,4 +137,4 @@ Vale para fontes, ícones, iframes e widgets: se a requisição sai do navegador
 - [ ] `REQUIRE_EMAIL_VERIFICATION=true` (depende do item acima)
 - [ ] `API_RATE_LIMIT_PER_HOUR` revisado para o volume real dos clientes de API (padrão 120)
 - [ ] Nenhuma requisição a domínio de terceiro na primeira carga (`DevTools > Network`, aba anônima) — ver [55-privacidade-lgpd.md](55-privacidade-lgpd.md)
-- [ ] `[RAZÃO SOCIAL]`, `[CNPJ]`, `[CIDADE/UF]` e `[E-MAIL DO ENCARREGADO]` preenchidos em `/termos` e `/privacidade` (LGPD, arts. 9º, I e 41)
+- [x] `[RAZÃO SOCIAL]`, `[CNPJ]`, `[CIDADE/UF]` e `[E-MAIL DO ENCARREGADO]` preenchidos (15/12/2026) em `/termos` e `/privacidade` (LGPD, arts. 9º, I e 41)

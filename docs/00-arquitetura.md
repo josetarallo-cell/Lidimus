@@ -38,7 +38,7 @@ Apesar do nome, **este compose é o que está servindo produção** nesta máqui
 | `worker` | build local (`packages/workers/Dockerfile`) | — | — | consumidores BullMQ |
 | `cloudflared` | cloudflare/cloudflared | — | — | túnel que publica o `web` no domínio (`CLOUDFLARE_TUNNEL_TOKEN`) |
 
-**Nota sobre o n8n:** ele **não** faz parte deste compose — é externo, apontado por `N8N_BASE_URL` no `.env` (`https://n8n.gvlar.com.br`). Nesta máquina existem também containers `n8n`, `cloudflared` (avulso) e `evolution-api` que pertencem a **outros projetos** — não são gerenciados pelo compose do Lidimus.
+**Nota sobre o n8n:** ele **não** faz parte deste compose — é externo, apontado por `N8N_BASE_URL` no `.env` (`https://n8n.gvlar.com.br`). Nesta máquina existem também containers `n8n`, `cloudflared` (avulso) e `evolution-api` que pertencem a **outros projetos** — não são gerenciados pelo compose da Lidimus.
 
 Sandbox (`docker-compose.sandbox.yml`, projeto `lidimus-sandbox`): mesmos serviços **sem** `cloudflared`, em 5433/6380/3100, volumes próprios, env em `.env.sandbox`. Ver [15-sandbox.md](15-sandbox.md).
 
@@ -175,7 +175,7 @@ cliente reclama — caso real: o bug do `` no callback (jobs presos em `processi
 descoberto olhando manualmente uma execução no n8n; com o Sentry ativo, teria virado alerta por
 e-mail com stack trace no instante da primeira ocorrência.
 
-**Como funciona no Lidimus.** Integração via `@sentry/node`, ativada apenas quando `SENTRY_DSN`
+**Como funciona na Lidimus.** Integração via `@sentry/node`, ativada apenas quando `SENTRY_DSN`
 existe no ambiente (sem a variável, nada é inicializado e nenhum dado sai da máquina):
 
 - `web` (`apps/web/server/plugins/sentry.ts`): captura erros do servidor via hook `error` do Nitro.
@@ -202,7 +202,7 @@ containers. O mesmo vale para o Bugsink (self-hosted minimalista, 1 container).
 | Custo | R$ 0 até ~5k eventos/mês; ~US$ 26/mês acima | só recursos da VPS (~1 GB RAM: web + worker + Postgres próprios) |
 | Setup/manutenção | zero — SaaS | instalar, atualizar, fazer backup e monitorar você mesmo |
 | Dados | nos servidores do Sentry (EUA) | na sua VPS — relevante se stack traces puderem conter dado sensível |
-| Recursos | mais completo (release tracking, performance, replays) | essencial de captura de erros e alertas — suficiente para o caso do Lidimus |
+| Recursos | mais completo (release tracking, performance, replays) | essencial de captura de erros e alertas — suficiente para o caso da Lidimus |
 | Risco | mudança de preço/limites do SaaS | você é o responsável pela disponibilidade da ferramenta que vigia as outras |
 
 **Quando migrar:** se o tier gratuito estourar com frequência, se surgir exigência de manter dados

@@ -589,6 +589,16 @@
   max-height: 44rem;
   height: auto;
 }
+/* O croqui de exemplo entra como SVG embutido (docs/croqui.vue), para usar a
+   Exo 2 da página. Proporção ~1:2: 22rem de largura dão os mesmos 44rem de
+   altura do teto acima. */
+.doc-croqui svg {
+  display: block;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 22rem;
+  height: auto;
+}
 .doc figcaption {
   margin-top: var(--espaco-4);
   padding-top: var(--espaco-2);

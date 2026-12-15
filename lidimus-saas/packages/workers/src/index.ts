@@ -22,7 +22,7 @@ const N8N_CROQUI_WEBHOOK_PATH = process.env.N8N_CROQUI_WEBHOOK_PATH!
 const N8N_KML_WEBHOOK_PATH = process.env.N8N_KML_WEBHOOK_PATH!
 const N8N_INJECTION_WEBHOOK_PATH = process.env.N8N_INJECTION_WEBHOOK_PATH!
 const N8N_CALLBACK_SECRET = process.env.N8N_CALLBACK_SECRET!
-// Por onde o n8n volta ao Lidimus (callback e skills). Vazio = PUBLIC_BASE_URL;
+// Por onde o n8n volta à Lidimus (callback e skills). Vazio = PUBLIC_BASE_URL;
 // na VPS é http://web:3000, a rede interna do compose — ver
 // apps/web/server/lib/urlDeRetorno.ts, que faz a mesma escolha do lado do web.
 const BASE_DE_RETORNO = (process.env.CALLBACK_BASE_URL || process.env.PUBLIC_BASE_URL || '')

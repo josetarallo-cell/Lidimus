@@ -1,6 +1,6 @@
 // Estado de consentimento para cookies e scripts de terceiros.
 //
-// Hoje o Lidimus não tem um único cookie não-necessário: só sessão, proteção de
+// Hoje a Lidimus não tem um único cookie não-necessário: só sessão, proteção de
 // CSRF, aceite dos Termos e os cookies de borda da Cloudflare. Por isso o que o
 // usuário vê é o AvisoCookies — informativo, um botão — e não um banner de
 // consentimento. O Guia Orientativo da ANPD (18/10/2022) é explícito: para

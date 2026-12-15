@@ -10,7 +10,7 @@
 //   • a composição do produto — quais fornecedores e modelos estão por trás de
 //     cada etapa, que é justamente o que um concorrente precisaria para copiar.
 //
-// O usuário enxerga custo em créditos do Lidimus, e mais nada.
+// O usuário enxerga custo em créditos da Lidimus, e mais nada.
 //
 // Aplicado no acesso ao job (getJobForUser/getJobForOrg) em vez de em cada rota:
 // falha fechada. Rota nova que leia um job já nasce limpa, sem depender de

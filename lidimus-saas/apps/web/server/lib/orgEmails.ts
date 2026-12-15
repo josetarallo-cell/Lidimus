@@ -23,10 +23,10 @@ export async function sendInviteEmail(
 
   await sendEmail(
     to,
-    `${quem} convidou você para o Lidimus`,
+    `${quem} convidou você para a Lidimus`,
     emailLayout(
       `Convite para ${org}`,
-      `<p><strong>${quem}</strong> convidou você para usar o Lidimus junto com a equipe de
+      `<p><strong>${quem}</strong> convidou você para usar a Lidimus junto com a equipe de
        <strong>${org}</strong>.</p>
        <p>As análises de matrícula, croquis e memoriais ficam disponíveis para todo mundo da
        organização, e os créditos são do plano — você não precisa assinar nada.</p>

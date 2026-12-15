@@ -1,6 +1,6 @@
 # Privacidade e LGPD
 
-Parecer sobre a necessidade de banner de consentimento de cookies, inventário do que o Lidimus coleta e registro dos achados pendentes.
+Parecer sobre a necessidade de banner de consentimento de cookies, inventário do que a Lidimus coleta e registro dos achados pendentes.
 
 Complementa [50-seguranca.md](50-seguranca.md), que cuida da infraestrutura. Este documento cuida do titular dos dados.
 
@@ -17,7 +17,7 @@ O Guia da ANPD divide cookies em **necessários** e **não necessários**, e a b
 - **Necessários** — legítimo interesse (art. 7º, IX) ou execução de contrato (art. 7º, V). **Dispensam consentimento**, porque não há escolha real a oferecer: sem cookie de sessão não existe login.
 - **Não necessários** (audiência, publicidade, perfilamento) — exigem **consentimento**, com banner em duas camadas, botão de recusa em igual destaque e caixas desmarcadas por padrão.
 
-O Lidimus **não define um único cookie não necessário**. Sem objeto de consentimento, o banner de "aceitar todos / rejeitar todos / configurar" não teria o que controlar. Um botão "rejeitar todos" que não desliga nada é declaração falsa ao titular — ofende a transparência e a boa-fé (art. 6º, VI) em vez de sanar o que quer que seja.
+A Lidimus **não define um único cookie não necessário**. Sem objeto de consentimento, o banner de "aceitar todos / rejeitar todos / configurar" não teria o que controlar. Um botão "rejeitar todos" que não desliga nada é declaração falsa ao titular — ofende a transparência e a boa-fé (art. 6º, VI) em vez de sanar o que quer que seja.
 
 O que a lei exige **sempre**, inclusive quando só há cookies necessários, é **transparência**: política de cookies informando finalidade, prazo e compartilhamentos (art. 9º). É isso que passou a existir.
 
@@ -115,11 +115,11 @@ O mesmo vale para fontes, ícones, iframes e widgets: se a requisição sai do n
 
 ## Pendências — não implementadas, por ordem de gravidade
 
-### 1. Controlador não identificado 🔴
+### 1. Controlador não identificado ✅ resolvido em 15/12/2026
 
-`[RAZÃO SOCIAL]`, `[CNPJ]`, `[CIDADE/UF]` e `[E-MAIL DE CONTATO]` seguem em branco nos Termos **já aceitos por usuários reais**, e agora também na Política. O art. 9º, I exige identificação do controlador; o art. 41, a do encarregado. Enquanto não forem preenchidos, o contrato não identifica a parte.
+Termos (versão `2026-12-15`) e Política passaram a identificar o controlador: Oliveira & Oliveira Serviços Operacionais Ltda., CNPJ 09.157.357/0001-52, foro de São Bernardo do Campo/SP, contato em contato@lidimus.com.br. O encarregado (art. 41) é Eduardo Oliveira, em suporte@lidimus.com.br. O endereço da sede ficou de fora por decisão do usuário: o art. 9º, I pede identidade e contato, e o CNPJ identifica. O aviso vermelho de desenvolvimento saiu das duas páginas.
 
-Há aviso vermelho renderizado **em desenvolvimento** (`import.meta.dev`) nas duas páginas, para que a lacuna não passe batida. Ele não aparece para o usuário final.
+Os aceites anteriores continuam apontando para a versão `2026-08-06`, que não identificava a parte. Pedir um novo aceite a esses usuários não está implementado.
 
 ### 2. Sem exclusão nem exportação de conta 🔴
 

@@ -4,7 +4,7 @@
 > deixam de ser produção: ficam parados como rollback, e a produção é a de
 > [deploy/vps/](../deploy/vps/README.md). Ver [25-lidimus-update.md](25-lidimus-update.md#produção-na-vps-lidimus_producao_destinovps).
 
-Como subir o Lidimus do zero nesta máquina (Windows + Docker Desktop).
+Como subir a Lidimus do zero nesta máquina (Windows + Docker Desktop).
 
 > **Este documento descreve o ambiente de PRODUÇÃO.** O `docker-compose.yml` e o `.env` tratados aqui são os que servem `https://lidimus.gvlar.com.br` — o compose inclui o `cloudflared`, que publica o container `web` na internet. Para desenvolver sem tocar no site no ar, use o ambiente paralelo descrito em **[15-sandbox.md](15-sandbox.md)**.
 

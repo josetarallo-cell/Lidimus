@@ -1,9 +1,9 @@
-// O endereço pelo qual o n8n volta ao Lidimus: o `callbackUrl` que ele chama ao
+// O endereço pelo qual o n8n volta à Lidimus: o `callbackUrl` que ele chama ao
 // terminar uma etapa, o `fileUrl` de onde baixa o PDF e o `skillBaseUrl` de onde
 // lê as skills. Nenhum dos três chega ao navegador do cliente.
 //
 // Até a VPS era sempre o PUBLIC_BASE_URL, porque o n8n morava em outra máquina
-// lógica (outro compose, outro túnel) e só alcançava o Lidimus pelo domínio
+// lógica (outro compose, outro túnel) e só alcançava a Lidimus pelo domínio
 // público. Na VPS os dois dividem a rede do compose, e CALLBACK_BASE_URL aponta
 // para `http://web:3000`. Isso traz duas coisas:
 //

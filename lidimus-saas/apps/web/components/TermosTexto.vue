@@ -8,36 +8,28 @@
 // único texto correspondendo àquela versão. Se as cópias divergissem, o
 // registro passaria a atestar algo que ninguém leu.
 //
-// ⚠ PENDÊNCIA JURÍDICA: os marcadores [RAZÃO SOCIAL], [CNPJ], [CIDADE/UF] e
-// [E-MAIL DE CONTATO] abaixo continuam por preencher. Enquanto estiverem
-// assim, o contrato não identifica o controlador — exigência do art. 9º, I da
-// LGPD — e usuários seguem aceitando um instrumento sem parte identificada.
-// O aviso vermelho renderizado em desenvolvimento existe para isso não passar
-// batido; ele não aparece para o usuário final.
-
-const emDesenvolvimento = import.meta.dev
+// Razão social, CNPJ, e-mail de contato e foro preenchidos em 15/12/2026
+// (versão 2026-12-15 em shared/termos.ts): até então o contrato não
+// identificava a parte (LGPD, art. 9º, I) e tinha marcadores por preencher. O e-mail está escrito por extenso, e não vindo de
+// EMAIL_CONTATO, porque o texto é versionado: trocar a constante mudaria um
+// contrato já aceito sem mudar a versão.
 </script>
 
 <template>
   <div class="tt">
-    <p v-if="emDesenvolvimento" class="tt-pendencia">
-      <strong>Pendência antes de publicar:</strong> preencher [RAZÃO SOCIAL], [CNPJ],
-      [CIDADE/UF] e [E-MAIL DE CONTATO]. Sem isso o contrato não identifica o controlador
-      (LGPD, art. 9º, I). Este aviso só aparece em desenvolvimento.
-    </p>
-
     <p class="tt-abertura">
       Estes Termos regem o uso da plataforma Lidimus, oferecida por
-      <strong>[RAZÃO SOCIAL]</strong>, inscrita no CNPJ sob o nº <strong>[CNPJ]</strong>
+      <strong>Oliveira &amp; Oliveira Serviços Operacionais Ltda.</strong>, inscrita no CNPJ sob o
+      nº <strong>09.157.357/0001-52</strong>
       ("Lidimus"). Ao criar uma conta, você declara que leu, compreendeu e concorda
       integralmente com o que segue. Se não concordar, não crie a conta e não utilize a
       plataforma.
     </p>
 
     <section class="tt-secao">
-      <h3 class="tt-secao-titulo">1. O que o Lidimus é — e o que não é</h3>
+      <h3 class="tt-secao-titulo">1. O que a Lidimus é — e o que não é</h3>
       <p>
-        O Lidimus é uma <strong>ferramenta de apoio à análise documental</strong>. A plataforma
+        A Lidimus é uma <strong>ferramenta de apoio à análise documental</strong>. A plataforma
         recebe documentos enviados pelo usuário — matrículas e certidões imobiliárias, arquivos
         KML, PDFs em geral — e devolve leituras, relatórios técnicos estruturados, memoriais, croquis e
         alertas produzidos por sistemas automatizados, incluindo modelos de inteligência
@@ -55,7 +47,7 @@ const emDesenvolvimento = import.meta.dev
     <section class="tt-secao">
       <h3 class="tt-secao-titulo">2. Responsabilidade sobre os documentos enviados</h3>
       <p>
-        <strong>O Lidimus não se responsabiliza pelos documentos enviados pelo usuário: apenas
+        <strong>A Lidimus não se responsabiliza pelos documentos enviados pelo usuário: apenas
         os analisa.</strong> A plataforma não os produz, não os emite, não os autentica e não
         atesta sua veracidade, autenticidade, integridade, vigência ou validade jurídica.
       </p>
@@ -80,7 +72,7 @@ const emDesenvolvimento = import.meta.dev
         </li>
       </ul>
       <p>
-        O usuário responde, ainda, perante o Lidimus e terceiros, por qualquer reclamação,
+        O usuário responde, ainda, perante a Lidimus e terceiros, por qualquer reclamação,
         perda ou dano decorrente do envio de documento em desacordo com esta cláusula.
       </p>
     </section>
@@ -95,7 +87,7 @@ const emDesenvolvimento = import.meta.dev
       </p>
       <p>
         <strong>A conferência do resultado contra o documento original é obrigação do
-        usuário</strong> e condição para qualquer uso profissional. O Lidimus não garante a
+        usuário</strong> e condição para qualquer uso profissional. A Lidimus não garante a
         exatidão, a completude ou a adequação do resultado a uma finalidade específica, e não
         responde por decisão negocial, registral, processual ou financeira tomada com base
         nele.
@@ -156,7 +148,7 @@ const emDesenvolvimento = import.meta.dev
         </li>
         <li>
           apresentar o resultado a terceiros como se fosse manifestação, certificação ou
-          parecer emitido pelo Lidimus.
+          parecer emitido pela Lidimus.
         </li>
       </ul>
       <p>
@@ -174,14 +166,14 @@ const emDesenvolvimento = import.meta.dev
         automaticamente.
       </p>
       <p>
-        Para executar a análise, o Lidimus recorre a subprocessadores de infraestrutura e de
+        Para executar a análise, a Lidimus recorre a subprocessadores de infraestrutura e de
         inteligência artificial, sob obrigação contratual de confidencialidade.
         <strong>Os documentos enviados não são utilizados para treinar modelos de
         IA.</strong>
       </p>
       <p>
         No tratamento dos dados pessoais contidos nos documentos, o usuário atua como
-        controlador e o Lidimus como operador, nos termos da LGPD. O tratamento dos dados de
+        controlador e a Lidimus como operador, nos termos da LGPD. O tratamento dos dados de
         cadastro e de uso da plataforma é regido pela
         <!-- Nova aba de propósito: este texto também é renderizado dentro do
              modal do cadastro, e navegar dali descartaria o formulário já
@@ -194,7 +186,7 @@ const emDesenvolvimento = import.meta.dev
     <section class="tt-secao">
       <h3 class="tt-secao-titulo">8. Disponibilidade do serviço</h3>
       <p>
-        A plataforma é oferecida <strong>no estado em que se encontra</strong>. O Lidimus não
+        A plataforma é oferecida <strong>no estado em que se encontra</strong>. A Lidimus não
         garante funcionamento ininterrupto ou livre de falhas e pode realizar manutenções,
         atualizações e ajustes nas ferramentas, com aviso sempre que possível. Interrupções de
         terceiros — provedores de nuvem, serviços de IA, sistemas de origem dos documentos —
@@ -205,9 +197,9 @@ const emDesenvolvimento = import.meta.dev
     <section class="tt-secao">
       <h3 class="tt-secao-titulo">9. Limitação de responsabilidade</h3>
       <p>
-        Na máxima extensão permitida pela lei, o Lidimus não responde por lucros cessantes,
+        Na máxima extensão permitida pela lei, a Lidimus não responde por lucros cessantes,
         perda de negócio, perda de chance, danos indiretos ou por decisões tomadas com base no
-        conteúdo das análises. A responsabilidade total do Lidimus, por qualquer causa,
+        conteúdo das análises. A responsabilidade total da Lidimus, por qualquer causa,
         limita-se ao valor efetivamente pago pelo usuário nos 12 meses anteriores ao fato
         gerador.
       </p>
@@ -221,7 +213,7 @@ const emDesenvolvimento = import.meta.dev
       <h3 class="tt-secao-titulo">10. Propriedade intelectual</h3>
       <p>
         A plataforma, seu código, marca, identidade visual, textos e metodologia de análise
-        pertencem ao Lidimus. O usuário mantém a titularidade dos documentos que envia e pode
+        pertencem à Lidimus. O usuário mantém a titularidade dos documentos que envia e pode
         usar livremente os resultados gerados em seu trabalho profissional.
       </p>
     </section>
@@ -229,10 +221,10 @@ const emDesenvolvimento = import.meta.dev
     <section class="tt-secao">
       <h3 class="tt-secao-titulo">11. Vigência, alterações e encerramento</h3>
       <p>
-        Estes Termos vigoram enquanto a conta existir. O Lidimus pode alterá-los, publicando a
+        Estes Termos vigoram enquanto a conta existir. A Lidimus pode alterá-los, publicando a
         versão atualizada com nova data de vigência; alterações relevantes serão comunicadas e
         o uso continuado após o aviso significa concordância. O usuário pode encerrar a conta
-        a qualquer momento; o Lidimus pode encerrá-la em caso de descumprimento destes Termos
+        a qualquer momento; a Lidimus pode encerrá-la em caso de descumprimento destes Termos
         ou de inadimplência.
       </p>
     </section>
@@ -241,10 +233,11 @@ const emDesenvolvimento = import.meta.dev
       <h3 class="tt-secao-titulo">12. Lei aplicável e foro</h3>
       <p>
         Aplica-se a legislação brasileira. Fica eleito o foro da comarca de
-        <strong>[CIDADE/UF]</strong> para dirimir controvérsias, salvo hipótese legal diversa.
+        <strong>São Bernardo do Campo/SP</strong> para dirimir controvérsias, salvo hipótese legal diversa.
       </p>
       <p class="tt-contato">
-        Dúvidas sobre estes Termos: <strong>[E-MAIL DE CONTATO]</strong>.
+        Dúvidas sobre estes Termos:
+        <a href="mailto:contato@lidimus.com.br"><strong>contato@lidimus.com.br</strong></a>.
       </p>
     </section>
   </div>
@@ -254,18 +247,6 @@ const emDesenvolvimento = import.meta.dev
 /* Estes estilos vinham de TermosModal.vue e precisaram vir junto: CSS com
    `scoped` no pai não atravessa a fronteira do componente filho, então o texto
    perderia a formatação inteira se ficassem lá. */
-/* Pendência jurídica em aberto: o tom de perigo do sistema, em caixa. */
-.tt-pendencia {
-  margin: 0 0 var(--espaco-4);
-  padding: var(--espaco-2) var(--espaco-4);
-  border: 1px solid var(--perigo);
-  border-radius: var(--raio-de-canto);
-  background: color-mix(in srgb, var(--perigo) 9%, var(--fundo-elevado));
-  color: var(--perigo);
-  font-size: 0.8125rem;
-  line-height: 1.5;
-  max-width: 70ch;
-}
 .tt-abertura {
   margin: 0 0 var(--espaco-6);
   font-size: 0.9375rem;

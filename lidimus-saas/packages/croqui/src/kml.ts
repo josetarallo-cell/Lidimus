@@ -133,7 +133,7 @@ function montarKml(
     data.rua_frente ? `Frente para ${data.rua_frente}.` : null,
     area != null ? `Área descrita: ${area.toLocaleString('pt-BR')} m².` : null,
     `Amarração UTM fuso ${fuso}${hemisferio}${datum ? `, datum ${datum}` : ''}.`,
-    'Croqui gerado pelo Lidimus a partir da descrição do perímetro — desenho de conferência, não substitui levantamento topográfico.',
+    'Croqui gerado pela Lidimus a partir da descrição do perímetro — desenho de conferência, não substitui levantamento topográfico.',
   ]
     .filter(Boolean)
     .join(' ')

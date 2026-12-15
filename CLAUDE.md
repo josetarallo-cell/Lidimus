@@ -12,7 +12,7 @@ Lidimus é um SaaS de análise documental imobiliária: o cliente envia a matrí
 | Endereço | `lidimus.com.br` (desde 08/12/2026; `lidimus.gvlar.com.br` redireciona) | `gvlar.com.br` / `app.gvlar.com.br`, com hospedagem própria na Hostinger, **fora da VPS** |
 | Infra | VPS da Hostinger (`ssh lidimus-vps`): web, worker, Postgres, Redis, Caddy | nada próprio na VPS |
 
-O **n8n** e a **Evolution** (WhatsApp) rodam na infra do Lidimus e servem aos dois projetos. O n8n está em `n8n.lidimus.com.br`, e `n8n.gvlar.com.br` segue como alias.
+O **n8n** e a **Evolution** (WhatsApp) rodam na infra da Lidimus e servem aos dois projetos. O n8n está em `n8n.lidimus.com.br`, e `n8n.gvlar.com.br` segue como alias.
 
 | Dono | Workflows |
 |---|---|
@@ -34,7 +34,7 @@ O **n8n** e a **Evolution** (WhatsApp) rodam na infra do Lidimus e servem aos do
 - **Túnel reverso** ([scripts/tunel-vps.mjs](lidimus-saas/scripts/tunel-vps.mjs)): abre as portas 8099 (agente do deploy) e 3100 (sandbox) deste PC no gateway Docker da VPS, que é por onde o n8n de lá chega a `host.docker.internal`. Sem túnel não há deploy nem callback para o sandbox; o site segue no ar.
 - **Só a branch `main` vai para produção** (`LIDIMUS_RAMO_PRODUCAO`). Fora dela, o `sandbox:ok`, o ensaio e o deploy recusam.
 - **Endereço nunca fica escrito no código.** O site usa `PUBLIC_BASE_URL`; o retorno do n8n usa `CALLBACK_BASE_URL` (na VPS, `http://web:3000`, pela rede interna); os scripts do agente usam `LIDIMUS_URL_PUBLICA`, `N8N_BASE_URL` e `LIDIMUS_APROVAR_URL` do `.env.agente`. Serviços externos presos ao domínio (Google OAuth, Stripe, Resend) e o passo a passo da troca estão em [docs/27-troca-de-dominio.md](docs/27-troca-de-dominio.md).
-- O DNS de `lidimus.com.br` fica no hPanel, em VPS → Gerenciador de DNS (o domínio é externo, então não aparece em "Domínios"). O de `gvlar.com.br` fica na Cloudflare, com os registros do Lidimus em nuvem cinza.
+- O DNS de `lidimus.com.br` fica no hPanel, em VPS → Gerenciador de DNS (o domínio é externo, então não aparece em "Domínios"). O de `gvlar.com.br` fica na Cloudflare, com os registros da Lidimus em nuvem cinza.
 
 ### O PC depois da virada
 

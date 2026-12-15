@@ -170,7 +170,7 @@ ver o rollback acontecer. Feche o PowerShell depois: as variáveis ficam na sess
 ### Por que precisa de um agente no host
 
 O container do n8n não tem o socket do Docker, não tem o código-fonte e está
-numa rede separada das stacks do Lidimus — ele não consegue buildar nem
+numa rede separada das stacks da Lidimus — ele não consegue buildar nem
 reiniciar a produção. O que ele alcança é o host, por `host.docker.internal`.
 
 O agente escuta em **127.0.0.1:8099**, não em `0.0.0.0`. O `host.docker.internal`

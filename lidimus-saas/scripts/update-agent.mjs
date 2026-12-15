@@ -1,7 +1,7 @@
 // Ponte entre o n8n e o host.
 //
 // O container do n8n não tem o socket do Docker nem o código-fonte, e está numa
-// rede separada das stacks do Lidimus — ele não consegue buildar nem reiniciar
+// rede separada das stacks da Lidimus — ele não consegue buildar nem reiniciar
 // a produção. O que ele alcança é o host, e é só isso que este agente oferece.
 //
 // Por que 127.0.0.1 e não 0.0.0.0: o `host.docker.internal` resolve para
@@ -100,7 +100,7 @@ function arquivarExecucao(execucao) {
 // duas execuções do dia reportaram só "o script terminou sem relatório legível"
 // e "3221225794" — descobrir que 3221225794 é 0xC0000142, o antivírus impedindo
 // o node de inicializar, custou uma investigação inteira num incidente que não
-// tinha nada a ver com o Lidimus.
+// tinha nada a ver com a Lidimus.
 const FALHAS_DO_WINDOWS = new Map([
   [0xC0000142, ['STATUS_DLL_INIT_FAILED', 'o node não conseguiu inicializar suas DLLs — costuma ser DLL de antivírus em estado ruim (o Bitdefender injeta a atcuf64.dll em todo processo novo); reiniciar o Windows resolve']],
   [0xC0000135, ['STATUS_DLL_NOT_FOUND', 'falta uma DLL para o node subir — instalação do Node.js ou runtime do Visual C++ danificada']],
