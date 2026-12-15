@@ -62,7 +62,7 @@ watch(() => route.path, () => {
       <div class="app-header-inner">
         <div class="app-brand-bloco">
           <NuxtLink to="/dashboard" class="app-brand">
-            <img src="/logo.svg" alt="Lidimus" class="app-brand-logo" />
+            <img src="/logo-simbolo.svg" alt="Lidimus" class="app-brand-logo" />
           </NuxtLink>
           <SeloBeta />
           <!-- Em equipe, saber em qual organização se está trabalhando é o que
@@ -327,7 +327,7 @@ watch(() => route.path, () => {
   margin-top: 14px;
   background: var(--color-bg);
   border: 1px solid var(--color-divider);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--marinho) 12%, transparent);
   padding: 6px 0;
 }
 .app-nav-dropdown-item {
@@ -444,7 +444,7 @@ watch(() => route.path, () => {
     display: none;
   }
   .app-shell {
-    background: #fff;
+    background: var(--fundo-elevado);
   }
   .app-main {
     max-width: 100%;

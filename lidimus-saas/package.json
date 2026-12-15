@@ -25,6 +25,8 @@
     "db:generate": "pnpm --filter db generate",
     "db:migrate": "pnpm --filter db migrate",
     "db:studio": "pnpm --filter db studio",
+    "ds:tokens": "node apps/web/design-system/gerar-tokens.mjs",
+    "ds:verificar": "node apps/web/design-system/gerar-tokens.mjs --verificar",
     "chave:api": "pnpm --filter db exec tsx src/gerar-chave-api.ts"
   },
   "devDependencies": {

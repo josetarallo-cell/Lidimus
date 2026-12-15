@@ -39,7 +39,7 @@ const rota = useRoute()
     <header class="doc-topo">
       <div class="doc-topo-inner">
         <a href="/" class="doc-marca">
-          <img src="/logo.svg" alt="Lidimus" class="doc-logo" />
+          <img src="/logo-simbolo.svg" alt="Lidimus" class="doc-logo" />
         </a>
         <div class="doc-topo-dir">
           <span v-if="selo" class="doc-selo">{{ selo }}</span>

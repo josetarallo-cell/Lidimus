@@ -1,6 +1,21 @@
 /* ============================================================
-   Lidimus — "A Prancha Viva"
-   Tokens e primitivas globais. Fonte normativa: DESIGN.md
+   Lidimus — tokens e primitivas globais.
+   Fonte normativa: DESIGN.md, que resume o design system "Lidimus"
+   do Claude (https://claude.ai/artifact/CBpji3PdhbwnondxWrm8qn).
+
+   Os valores da marca moram em tokens.css, GERADO de
+   design-system/tokens.json (`pnpm ds:tokens`): --fundo, --texto,
+   --marinho, --petroleo, --perigo, --espaco-*, --raio-*, --font-texto
+   e as classes .display, .titulo-1…3, .destaque, .corpo,
+   .corpo-pequeno e .rotulo. Tela nova usa SÓ esses nomes.
+
+   Rebrand de 14/12/2026: os blocos --ld-* ("A Prancha Viva", verde) e
+   --color-* ("Modernista", vermelho) abaixo deixaram de ter valor
+   próprio e viraram APELIDOS dos tokens novos. Foi assim que o app
+   inteiro trocou de marca sem reescrever os ~1.400 usos de uma vez;
+   cada tela migra para os nomes novos na fase 2 e os apelidos somem
+   na fase 3. Não acrescente apelido nem use --ld-* nem --color-* em
+   código novo (o `pnpm ds:verificar` acusa).
    ============================================================ */
 
 *,
@@ -9,55 +24,61 @@
   box-sizing: border-box;
 }
 
+html {
+  font-family: var(--font-texto);
+  color: var(--texto);
+  background: var(--fundo);
+}
+
+/* ── Apelidos legados: identidade "A Prancha Viva" (--ld-*) ───────────── */
 :root {
-  /* Cores — canônicos OKLCH no DESIGN.md */
-  --ld-verde: #0c5c3c;          /* verde-registro (marca) */
-  --ld-verde-profundo: #00482a; /* hover/active */
-  --ld-verde-selo: #e4f3ea;     /* fundo calmo / sucesso */
-  --ld-tinta: #171c19;          /* texto principal */
-  --ld-tinta-suave: #4e5852;    /* texto secundário (piso de contraste) */
-  --ld-papel: #f8fbf9;          /* fundo do corpo */
-  --ld-bancada: #f1f4f2;        /* 2ª camada neutra */
-  --ld-filete: #d3d9d6;         /* bordas 1px, réguas */
-  --ld-carimbo: #c92f33;        /* risco jurídico — exclusivo */
-  --ld-carimbo-tinta: #a51e24;  /* texto sobre carimbo-selo */
-  --ld-carimbo-selo: #ffedeb;   /* fundo de alerta */
-  --ld-ocre: #8a5f18;           /* aviso intermediário */
-  --ld-ocre-selo: #faf1df;      /* fundo de aviso */
-  --ld-folha: #ffffff;          /* a folha do documento sobre o papel */
+  /* Cores */
+  --ld-verde: var(--petroleo);              /* era a cor de ação e de marca */
+  --ld-verde-profundo: var(--marinho);      /* hover/active da ação */
+  --ld-verde-selo: color-mix(in srgb, var(--petroleo) 10%, var(--fundo-elevado));
+  --ld-tinta: var(--texto);
+  --ld-tinta-suave: var(--texto-suave);
+  --ld-papel: var(--fundo);
+  /* 2ª camada neutra: o design system não tem uma; sai da linha sobre o fundo */
+  --ld-bancada: color-mix(in srgb, var(--linha) 40%, var(--fundo));
+  --ld-filete: var(--linha);
+  --ld-carimbo: var(--perigo);
+  --ld-carimbo-tinta: var(--perigo);
+  --ld-carimbo-selo: color-mix(in srgb, var(--perigo) 9%, var(--fundo-elevado));
+  --ld-ocre: var(--alerta);
+  --ld-ocre-selo: color-mix(in srgb, var(--alerta) 8%, var(--fundo-elevado));
+  --ld-folha: var(--fundo-elevado);
 
-  /* Certidão — o laudo concluído veste o papel de segurança do ofício */
-  --ld-anil: #26346b;            /* azul anil (índigo) — acento de certidão */
-  --ld-certidao-papel: #fbf6e6;  /* folha amarelada de certidão (moldura/topo) */
-  --ld-certidao-conteudo: #eef1fa; /* campo de leitura em azul anil suave */
-  --ld-certidao-filete: #d8d3bf; /* filete quente sobre o papel amarelado */
-  /* Guilhoché de segurança — o padrão do fundo da página de laudo. Resolvido a
-     partir deste arquivo CSS, então serve as três telas sem duplicação.
-     Recorte da área opaca do original (a borda tinha alpha em degradê, que com
-     `cover` deixava uma emenda visível na direita/base) + paleta reduzida. */
-  --ld-guilloche: url('../guilloche_seguranca.png');
+  /* Certidão: o papel amarelado e o guilhoché saíram com a marca nova
+     (superfícies planas, sem textura); a moldura do laudo fica no neutro. */
+  --ld-anil: var(--marinho);
+  --ld-certidao-papel: var(--fundo);
+  --ld-certidao-conteudo: color-mix(in srgb, var(--petroleo) 6%, var(--fundo-elevado));
+  --ld-certidao-filete: var(--linha);
 
-  /* Tipografia */
-  --ld-font-serif: 'Besley', Georgia, 'Times New Roman', serif;
-  --ld-font-sans: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --ld-font-mono: 'Fragment Mono', ui-monospace, 'Cascadia Mono', monospace;
+  /* Tipografia: a marca tem uma família só (Exo 2). A mono não é marca:
+     fica para código, hash e chave de API, e usa a do sistema. */
+  --ld-font-serif: var(--font-texto);
+  --ld-font-sans: var(--font-texto);
+  --ld-font-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace;
 
-  /* Espaçamento (base 4pt) */
-  --ld-space-xs: 4px;
-  --ld-space-sm: 8px;
-  --ld-space-md: 16px;
-  --ld-space-lg: 24px;
+  /* Espaçamento: xs…lg coincidem com a escala do design system; xl e 2xl
+     não existem lá e ficam com o valor antigo até a tela migrar. */
+  --ld-space-xs: var(--espaco-1);
+  --ld-space-sm: var(--espaco-2);
+  --ld-space-md: var(--espaco-4);
+  --ld-space-lg: var(--espaco-6);
   --ld-space-xl: 40px;
   --ld-space-2xl: 64px;
 
-  /* Raios — retangular como um documento */
-  --ld-r-xs: 2px;
-  --ld-r-sm: 4px;
-  --ld-r-md: 8px;
+  /* Raios */
+  --ld-r-xs: var(--raio-de-canto);
+  --ld-r-sm: var(--raio-de-canto);
+  --ld-r-md: var(--raio-cartao);
 
-  /* Sombras — só para o que flutua de verdade */
-  --ld-shadow-flutuante: 0 4px 16px -4px rgba(23, 28, 25, 0.16);
-  --ld-shadow-sobreposto: 0 24px 48px -16px rgba(23, 28, 25, 0.28);
+  /* Sombras — só para o que flutua de verdade (menu, modal, toast) */
+  --ld-shadow-flutuante: 0 4px 16px -4px color-mix(in srgb, var(--marinho) 18%, transparent);
+  --ld-shadow-sobreposto: 0 24px 48px -16px color-mix(in srgb, var(--marinho) 30%, transparent);
 
   /* Motion */
   --ld-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -73,76 +94,63 @@
   --ld-z-tooltip: 60;
 }
 
-/* ============================================================
-   Sistema Modernista — "O Cartaz Oficial" (marca vigente)
-   Base global de tokens. Fonte normativa: DESIGN.md e
-   .impeccable/design.json. A landing (escopo .lp) e as telas
-   já migradas consomem estes tokens.
-   Os tokens --ld-* acima são a identidade anterior ("A Prancha
-   Viva", verde), mantida até a migração incremental do app
-   concluir — não usar em tela nova.
-   ============================================================ */
+/* ── Apelidos legados: sistema "Modernista" (--color-*), da landing ───── */
 :root {
-  /* Cores — vermelho quase-mono sobre branco */
-  --color-bg: #f3f2f2;        /* ground — fundo do corpo */
-  --color-surface: #eae9e9;   /* 2ª camada neutra */
-  --color-text: #201e1d;      /* ink — texto e réguas */
-  --color-accent: #ec3013;    /* acento — ação primária e risco jurídico */
-  --color-divider: color-mix(in srgb, #201e1d 40%, transparent);
+  --color-bg: var(--fundo);
+  --color-surface: var(--ld-bancada);
+  --color-text: var(--texto);
+  --color-text-muted: var(--texto-suave);
+  --color-accent: var(--petroleo);
+  --color-divider: var(--linha);
 
-  /* Rampa do acento (100–900). 200 omitido de propósito. */
-  --color-accent-100: #fff2ef;
-  --color-accent-300: #ffc4b8;
-  --color-accent-400: #ff9783;
-  --color-accent-500: #ff563c;
-  --color-accent-600: #dd2b0f;
-  --color-accent-700: #ae1800;
-  --color-accent-800: #7c1405;
-  --color-accent-900: #4d170e;
+  /* A rampa do vermelho vira a do petróleo: clara para cima, marinho para baixo */
+  --color-accent-100: color-mix(in srgb, var(--petroleo) 8%, var(--fundo-elevado));
+  --color-accent-300: color-mix(in srgb, var(--petroleo) 30%, var(--fundo-elevado));
+  --color-accent-400: color-mix(in srgb, var(--petroleo) 55%, var(--fundo-elevado));
+  --color-accent-500: color-mix(in srgb, var(--petroleo) 80%, var(--fundo-elevado));
+  --color-accent-600: color-mix(in srgb, var(--petroleo) 65%, var(--marinho));
+  --color-accent-700: var(--marinho);
+  --color-accent-800: var(--marinho);
+  --color-accent-900: var(--marinho);
 
-  /* Folha — o branco do documento sobre o ground */
-  --color-folha: #ffffff;
+  --color-folha: var(--fundo-elevado);
 
-  /* Tipografia — Archivo do display ao corpo, Narrow nos rótulos */
-  --font-heading: 'Archivo', system-ui, sans-serif;
-  --font-body: 'Archivo', system-ui, sans-serif;
-  --font-cond: 'Archivo Narrow', 'Archivo', sans-serif;
-  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font-heading: var(--font-texto);
+  --font-body: var(--font-texto);
+  --font-cond: var(--font-texto);
+  --font-mono: var(--ld-font-mono);
 
-  /* Espaçamento (mesma base 4pt da identidade anterior) */
-  --space-xs: 4px;
-  --space-sm: 8px;
-  --space-md: 16px;
-  --space-lg: 24px;
+  --space-xs: var(--espaco-1);
+  --space-sm: var(--espaco-2);
+  --space-md: var(--espaco-4);
+  --space-lg: var(--espaco-6);
   --space-xl: 40px;
   --space-2xl: 64px;
 
-  /* Régua — a moldura é a identidade (A Regra do Raio Zero dispensa raio) */
   --rule: 2px;
   --rule-fina: 1px;
 
-  /* Sombra — a única em repouso é o Cartaz: sólida, sem blur */
-  --shadow-cartaz: 12px 12px 0 var(--color-text);
-  --shadow-cartaz-curto: 6px 6px 0 var(--color-text);
+  /* A sombra sólida do Cartaz não existe na marca nova: superfícies planas */
+  --shadow-cartaz: none;
+  --shadow-cartaz-curto: none;
 
-  /* Motion — 150–250ms ease-out só para mudança de estado */
   --motion-ease: cubic-bezier(0.16, 0.8, 0.24, 1);
   --motion-dur: 180ms;
   --motion-dur-superficie: 240ms;
 }
 
-/* Utilitários do sistema Modernista */
+/* Utilitários */
 .cond { font-family: var(--font-cond); }
 .mono { font-family: var(--font-mono); }
 .grayscale { filter: grayscale(1) contrast(1.08); }
 
 ::selection {
-  background: var(--ld-verde);
-  color: var(--ld-papel);
+  background: var(--marinho);
+  color: var(--sobre-marinho);
 }
 
 :focus-visible {
-  outline: 2px solid var(--ld-verde);
+  outline: 2px solid var(--foco);
   outline-offset: 2px;
 }
 
@@ -254,7 +262,7 @@
   width: 100%;
   background: var(--ld-folha);
   color: var(--ld-tinta);
-  border: 1px solid var(--ld-filete);
+  border: 1px solid var(--texto-suave);
   border-radius: var(--ld-r-sm);
   padding: 12px 14px;
   font-family: var(--ld-font-sans);
@@ -268,8 +276,8 @@
 }
 .ld-input:focus {
   outline: none;
-  border-color: var(--ld-verde);
-  box-shadow: 0 0 0 3px var(--ld-verde-selo);
+  border-color: var(--foco);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--foco) 22%, transparent);
 }
 .ld-input:disabled {
   background: var(--ld-bancada);
@@ -320,13 +328,13 @@
   line-height: 1.4;
   white-space: nowrap;
 }
-.ld-selo--verde { background: var(--ld-verde-selo); color: var(--ld-verde-profundo); }
+.ld-selo--verde { background: color-mix(in srgb, var(--verde) 12%, var(--fundo-elevado)); color: var(--verde); }
 .ld-selo--ocre { background: var(--ld-ocre-selo); color: var(--ld-ocre); }
 .ld-selo--carimbo { background: var(--ld-carimbo-selo); color: var(--ld-carimbo-tinta); }
 /* Crítico é um degrau acima de alto: vermelho cheio, não vermelho sobre palha.
    Sem ele, "crítico" caía no selo neutro e o laudo anunciava risco médio ao lado
    de um parecer que dizia "impeditiva". */
-.ld-selo--critico { background: var(--ld-carimbo); color: #fff; }
+.ld-selo--critico { background: var(--perigo); color: var(--fundo-elevado); }
 .ld-selo--neutro { background: var(--ld-bancada); color: var(--ld-tinta-suave); }
 
 /* Carimbo de risco — o veredito do laudo, estampado como um selo de tinta.
@@ -337,7 +345,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--ld-font-serif);
+  font-family: var(--font-texto);
   font-weight: 700;
   font-size: 1rem;
   letter-spacing: 0.08em;
@@ -358,31 +366,23 @@
 }
 /* O carimbo de crítico inverte: tinta cheia, texto vago. É o único estado que
    não pede leitura — pede parada. */
-.ld-carimbo--critico { color: #fff; background: var(--ld-carimbo); }
+.ld-carimbo--critico { color: var(--fundo-elevado); background: var(--perigo); }
 .ld-carimbo--alto { color: var(--ld-carimbo); background: var(--ld-carimbo-selo); }
 .ld-carimbo--medio { color: var(--ld-ocre); background: var(--ld-ocre-selo); }
-.ld-carimbo--baixo { color: var(--ld-verde-profundo); background: var(--ld-verde-selo); }
+.ld-carimbo--baixo { color: var(--verde); background: color-mix(in srgb, var(--verde) 12%, var(--fundo-elevado)); }
 .ld-carimbo--neutro { color: var(--ld-tinta-suave); background: var(--ld-bancada); }
 
 /* ── Páginas de laudo ────────────────────────────────────────────────────────
-   O guilhoché de segurança forra o corpo da página: a folha do documento
-   repousa sobre o papel timbrado, e não o contrário. A classe entra pelo
-   bodyAttrs das três telas de laudo (matrícula, memorial, detector).
-   `fixed` mantém a densidade do padrão constante em laudos longos. */
+   A classe entra pelo bodyAttrs das três telas de laudo (matrícula, memorial,
+   detector). Até 14/12/2026 ela forrava a página com o guilhoché de segurança
+   sobre papel amarelado; a marca nova pede superfícies planas, então o laudo
+   repousa no fundo neutro e a folha se destaca só pela linha. */
 body.ld-pagina-certidao .app-shell {
-  background-color: var(--ld-certidao-papel);
-  background-image:
-    linear-gradient(rgba(251, 246, 230, 0.35), rgba(251, 246, 230, 0.35)),
-    var(--ld-guilloche);
-  background-repeat: no-repeat;
-  background-position: center top;
-  background-size: cover;
-  background-attachment: fixed;
+  background: var(--fundo);
 }
 
 @media print {
-  /* Tinta e nitidez: o padrão é da tela, não do PDF */
   body.ld-pagina-certidao .app-shell {
-    background: var(--ld-folha);
+    background: var(--fundo-elevado);
   }
 }

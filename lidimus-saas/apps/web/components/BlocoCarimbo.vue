@@ -21,7 +21,7 @@ defineProps<{
 <template>
   <header class="carimbo" aria-label="Identificação do documento">
     <div class="carimbo-cell carimbo-cell--marca">
-      <img src="/logo.svg" alt="Lidimus" class="carimbo-logo" />
+      <img src="/logo-simbolo.svg" alt="Lidimus" class="carimbo-logo" />
     </div>
     <div class="carimbo-cell">
       <span class="carimbo-label">Análise</span>

@@ -26,13 +26,13 @@ Modelo de negócio: créditos por análise, planos Croqui / Essencial / Profissi
 
 ## Brand Personality
 
-**Sóbrio, premium, discreto** — a autoridade silenciosa de uma banca de elite; transmite que é caro porque vale. Direção visual confirmada: **"norma técnica viva"** — a identidade nasce do objeto físico do ofício (certidão, selo, carimbo, prancha de engenharia), reinterpretado de forma contemporânea, nunca nostálgica. Voz em pt-BR profissional, direta, sem hype de IA e sem juridiquês desnecessário. O produto afirma ("Ônus identificado · Hipoteca · R.4"), não enfeita. O sistema visual completo está em DESIGN.md ("A Prancha Viva").
+**Seguro, preciso, tecnológico** — a autoridade de quem protege decisões críticas; transmite que é caro porque vale. Direção visual desde o rebrand de 14/12/2026: **"Informação que protege"** — plataforma de inteligência documental e segurança da informação, em azul-marinho e azul-petróleo, com uma única família tipográfica (Exo 2). A marca é tratada no feminino ("a Lidimus entrega"). Voz em pt-BR profissional, direta, sem hype de IA e sem juridiquês desnecessário. O produto afirma ("Ônus identificado · Hipoteca · R.4"), não enfeita. O sistema visual completo está em DESIGN.md, que traduz o design system "Lidimus" do Claude.
 
 ## Anti-references
 
 - **Ferramenta técnica intimidadora** — visual de terminal/dev tool, densidade hostil, jargão de máquina. O escrevente de cartório precisa se sentir em casa.
-- **Legaltech corporativo frio** — azul-marinho institucional, fotos de stock, tom impessoal de grande consultoria.
-- A landing atual (creme/pergaminho editorial) **não é cânone** — é um rascunho a ser substituído, não um sistema a preservar.
+- **Legaltech corporativo frio** — fotos de stock, tom impessoal de grande consultoria, dourado e serifa de escritório. O marinho da marca é tecnológico e preciso (com petróleo, linha fina e ícones de linha), não o azul institucional de banco.
+- As identidades anteriores ("A Prancha Viva", verde, e "Modernista", vermelho com Archivo) **não são cânone**: sobrevivem só como apelidos de token até a migração terminar.
 
 ## Design Principles
 
@@ -40,7 +40,7 @@ Modelo de negócio: créditos por análise, planos Croqui / Essencial / Profissi
 2. **Rigor visível, máquina invisível.** Mostrar de onde veio cada apontamento; nunca expor OCR, filas, workers ou estágios internos como jargão cru na interface.
 3. **Familiaridade conquistada.** Affordances padrão, vocabulário de componentes consistente, nada de reinvenção decorativa. A ferramenta desaparece na tarefa.
 4. **Desenhado para o menos técnico da sala.** Se o fluxo funciona para o escrevente do cartório, funciona para todos. Linguagem simples, estados vazios que ensinam, erros que dizem o que fazer.
-5. **Uma identidade, duas superfícies.** Quando a nova identidade for definida, landing e app falam a mesma língua visual — sem o abismo atual entre landing com marca e app genérico.
+5. **Uma identidade, duas superfícies.** Landing e app falam a mesma língua visual, a do design system Lidimus — sem abismo entre landing com marca e app genérico.
 
 ## Accessibility & Inclusion
 

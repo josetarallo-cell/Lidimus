@@ -150,7 +150,7 @@ function fechar() {
 .bv-folha {
   /* A "folha" branca do documento sobre o ground — ainda sem token próprio
      no sistema Modernista, que só nomeia bg/surface. */
-  background: #fff;
+  background: var(--fundo-elevado);
   border-top: 2px solid var(--color-text);
   max-height: inherit;
   overflow-y: auto;
@@ -273,7 +273,7 @@ function fechar() {
   padding: 9px 12px;
   border: 1px solid var(--color-divider);
   border-radius: 0;
-  background: #fff;
+  background: var(--fundo-elevado);
   color: var(--color-text);
   font-family: inherit;
   font-size: 0.9375rem;
@@ -296,7 +296,7 @@ function fechar() {
      abaixo da dobra e a saída da tela vira uma caça ao botão. */
   position: sticky;
   bottom: 0;
-  background: #fff;
+  background: var(--fundo-elevado);
 }
 .bv-nota {
   margin: 0;
@@ -312,9 +312,8 @@ function fechar() {
   border: none;
   border-radius: 0;
   background: var(--color-accent);
-  /* 700 em 14px conta como texto grande no AA — o par branco↔acento entrega
-     4.2:1, acima do piso de 3:1 dessa faixa. */
-  color: #fff;
+  /* sobre-petroleo sobre petroleo: 6:1, AA em qualquer tamanho */
+  color: var(--sobre-petroleo);
   font-family: var(--font-cond);
   font-size: 0.875rem;
   font-weight: 700;

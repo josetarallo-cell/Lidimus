@@ -135,7 +135,8 @@ async function aceitar() {
 }
 .auth-marca-logo {
   display: block;
-  height: 52px;
+  /* logo empilhado: 72px de altura dá 120px de largura, acima do mínimo de 96px do design system */
+  height: 72px;
   width: auto;
 }
 .auth-painel {

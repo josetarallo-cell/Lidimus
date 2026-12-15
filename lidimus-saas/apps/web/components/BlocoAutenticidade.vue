@@ -63,9 +63,10 @@ const APRESENTACAO: Record<Classificacao, Apresentacao> = {
 
 // As sete classificações possíveis, na mesma ordem do medidor — da mais
 // confiável (verde, esquerda) à mais grave (vermelho, direita):
-//   • cor          — a cor da fatia no medidor (gradiente contínuo verde→
-//                     vermelho; os tokens ld-selo só têm três tons, poucos
-//                     para sete posições lerem-se com precisão);
+//   • cor          — a cor da fatia no medidor: os três tons de risco do
+//                     design system (verde, alerta, perigo) e as misturas
+//                     entre eles, porque três tons são poucos para sete
+//                     posições lerem-se com precisão;
 //   • rotuloCurto   — a palavra que aparece junto do medidor;
 //   • tituloCarimbo / textoCarimbo — o mesmo par título+texto da seção
 //     "No seu relatório" da documentação (verificacao-autenticidade.html),
@@ -80,49 +81,49 @@ type ItemMedidor = {
 const LEGENDA: ItemMedidor[] = [
   {
     classificacao: 'original_assinado',
-    cor: '#2f7d4f',
+    cor: 'var(--verde)',
     rotuloCurto: 'Íntegro',
     tituloCarimbo: 'assinatura íntegra',
     textoCarimbo: 'O arquivo ainda carrega a assinatura eletrônica original, sem sinal de ter sido mexido depois.',
   },
   {
     classificacao: 'copia_verificavel',
-    cor: '#6fae6b',
+    cor: 'color-mix(in srgb, var(--verde) 65%, var(--alerta))',
     rotuloCurto: 'Cópia',
     tituloCarimbo: 'cópia confirmada',
     textoCarimbo: 'Não é o arquivo assinado original, mas um código oficial confirma que corresponde a um documento genuíno.',
   },
   {
     classificacao: 'reimpresso',
-    cor: '#b9c94f',
+    cor: 'color-mix(in srgb, var(--verde) 35%, var(--alerta))',
     rotuloCurto: 'Reimpresso',
     tituloCarimbo: 'reimpressão sem alarme',
     textoCarimbo: 'O arquivo foi reimpresso ou digitalizado de novo — comum e esperado — sem nenhum sinal de alteração de conteúdo.',
   },
   {
     classificacao: 'copia_sem_ancora',
-    cor: '#e8c34a',
+    cor: 'var(--alerta)',
     rotuloCurto: 'Sem código',
     tituloCarimbo: 'sem código para conferir',
     textoCarimbo: 'É uma digitalização comum, sem nenhum dos códigos que permitiriam checar a procedência por fora.',
   },
   {
     classificacao: 'editado',
-    cor: '#e2954a',
+    cor: 'color-mix(in srgb, var(--alerta) 60%, var(--perigo))',
     rotuloCurto: 'Editado',
     tituloCarimbo: 'indício de edição',
     textoCarimbo: 'O arquivo mostra sinais de ter passado por um editor de PDF depois de pronto.',
   },
   {
     classificacao: 'indicios_de_adulteracao',
-    cor: '#d16a4a',
+    cor: 'color-mix(in srgb, var(--alerta) 25%, var(--perigo))',
     rotuloCurto: 'Adulterado',
     tituloCarimbo: 'indício de adulteração',
     textoCarimbo: 'Encontramos inconsistências que um documento genuíno normalmente não tem.',
   },
   {
     classificacao: 'arquivo_danificado',
-    cor: '#a51e24',
+    cor: 'var(--perigo)',
     rotuloCurto: 'Danificado',
     tituloCarimbo: 'arquivo danificado',
     textoCarimbo: 'O arquivo chegou incompleto ou corrompido — não foi possível conferir a procedência.',

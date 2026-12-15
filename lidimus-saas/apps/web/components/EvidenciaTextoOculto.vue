@@ -72,7 +72,7 @@ function tecnica(it: ItemOculto): string {
 function estiloInvisivel(it: ItemOculto) {
   const invisivel = it.invisibleRender || it.transparent || it.zeroSize
   return {
-    color: invisivel ? 'transparent' : (it.color?.css ?? '#ffffff'),
+    color: invisivel ? 'transparent' : (it.color?.css ?? '#ffffff'), // ds:permitido — fallback da cor do texto do PDF analisado, não é cor da marca
     fontSize: it.tinyFont ? '5px' : undefined,
     // Texto fora da folha não está nesta moldura — a caixa fica vazia de
     // propósito, que é o que o leitor encontraria no papel.
@@ -162,7 +162,7 @@ function estiloInvisivel(it: ItemOculto) {
 .quadro-folha {
   border: 1px solid var(--ld-filete);
   border-radius: var(--ld-r-sm);
-  background: #ffffff;
+  background: var(--fundo-elevado);
   padding: var(--ld-space-md);
   min-height: 72px;
   font-size: 0.875rem;

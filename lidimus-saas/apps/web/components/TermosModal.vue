@@ -87,7 +87,7 @@ defineExpose({ abrir, fechar })
 }
 
 .tm-folha {
-  background: #fff;
+  background: var(--fundo-elevado);
   border-top: 2px solid var(--color-text);
   max-height: inherit;
   display: flex;
@@ -168,7 +168,7 @@ defineExpose({ abrir, fechar })
   flex-wrap: wrap;
   padding: var(--ld-space-md) var(--ld-space-lg);
   border-top: 2px solid var(--color-text);
-  background: #fff;
+  background: var(--fundo-elevado);
 }
 .tm-nota {
   margin: 0;
@@ -184,7 +184,7 @@ defineExpose({ abrir, fechar })
   border: none;
   border-radius: 0;
   background: var(--color-accent);
-  color: #fff;
+  color: var(--sobre-petroleo);
   font-family: var(--font-cond);
   font-size: 0.875rem;
   font-weight: 700;

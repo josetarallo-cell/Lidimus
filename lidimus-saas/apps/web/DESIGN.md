@@ -1,247 +1,287 @@
 ---
 name: Lidimus
-description: Inteligência documental jurídica e técnica — o cartaz oficial da era digital
+description: Plataforma de inteligência documental e segurança da informação — informação que protege, confiança que gera valor
 colors:
-  ground: "#F3F2F2"
-  surface: "#EAE9E9"
-  ink: "#201E1D"
-  folha: "#FFFFFF"
-  accent: "#EC3013"
-  accent-100: "#FFF2EF"
-  accent-300: "#FFC4B8"
-  accent-400: "#FF9783"
-  accent-600: "#DD2B0F"
-  accent-700: "#AE1800"
-  accent-800: "#7C1405"
+  fundo: "#F6F7F9"
+  fundo-elevado: "#FFFFFF"
+  linha: "#D3DBE2"
+  texto: "#0A1D3B"
+  texto-suave: "#4A5A70"
+  marinho: "#001C44"
+  sobre-marinho: "#FFFFFF"
+  petroleo: "#056D78"
+  sobre-petroleo: "#FFFFFF"
+  verde: "#35683F"
+  sobre-verde: "#FFFFFF"
+  turquesa: "#00C3B0"
+  menta: "#37AA95"
+  celeste: "#7FD2EB"
+  alerta: "#B45309"
+  perigo: "#B42318"
+  foco: "#1A7AA0"
+  fundo-escuro: "#001437"
+  fundo-elevado-escuro: "#0B2350"
+  linha-escuro: "#22406B"
+  texto-escuro: "#EEF3F8"
+  texto-suave-escuro: "#A9B8CC"
+  marinho-escuro: "#163A73"
+  petroleo-escuro: "#3FB3B5"
+  verde-escuro: "#5CC19B"
+  alerta-escuro: "#F5B544"
+  perigo-escuro: "#FF8A7A"
 typography:
   display:
-    fontFamily: "Archivo, system-ui, sans-serif"
-    fontSize: "clamp(2.6rem, 5.4vw, 4.6rem)"
+    fontFamily: "Exo 2, system-ui, sans-serif"
+    fontSize: "56px"
     fontWeight: 800
-    lineHeight: 0.98
-    letterSpacing: "-0.025em"
-  headline:
-    fontFamily: "Archivo, system-ui, sans-serif"
-    fontSize: "clamp(1.5rem, 2.6vw, 2.1rem)"
-    fontWeight: 800
-    lineHeight: 1.08
+    lineHeight: "60px"
+    letterSpacing: "-0.02em"
+  titulo-1:
+    fontFamily: "Exo 2, system-ui, sans-serif"
+    fontSize: "40px"
+    fontWeight: 700
+    lineHeight: "44px"
     letterSpacing: "-0.015em"
-  title:
-    fontFamily: "Archivo, system-ui, sans-serif"
-    fontSize: "1.4rem"
-    fontWeight: 800
-    lineHeight: 1.1
-  body:
-    fontFamily: "Archivo, system-ui, sans-serif"
-    fontSize: "1rem"
-    fontWeight: 400
-    lineHeight: 1.55
-  condensed:
-    fontFamily: "Archivo Narrow, Archivo, sans-serif"
-    fontSize: "0.875rem"
+  titulo-2:
+    fontFamily: "Exo 2, system-ui, sans-serif"
+    fontSize: "28px"
+    fontWeight: 700
+    lineHeight: "34px"
+    letterSpacing: "-0.01em"
+  titulo-3:
+    fontFamily: "Exo 2, system-ui, sans-serif"
+    fontSize: "20px"
     fontWeight: 600
-    lineHeight: 1.2
-    letterSpacing: "0.06em"
+    lineHeight: "26px"
+  destaque:
+    fontFamily: "Exo 2, system-ui, sans-serif"
+    fontSize: "18px"
+    fontWeight: 500
+    lineHeight: "26px"
+  corpo:
+    fontFamily: "Exo 2, system-ui, sans-serif"
+    fontSize: "16px"
+    fontWeight: 400
+    lineHeight: "24px"
+  corpo-pequeno:
+    fontFamily: "Exo 2, system-ui, sans-serif"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: "20px"
+  rotulo:
+    fontFamily: "Exo 2, system-ui, sans-serif"
+    fontSize: "12px"
+    fontWeight: 600
+    lineHeight: "16px"
+    letterSpacing: "0.08em"
   doc-id:
-    fontFamily: "ui-monospace, SF Mono, Menlo, Consolas, monospace"
+    fontFamily: "ui-monospace, Cascadia Mono, SF Mono, Menlo, Consolas, monospace"
     fontSize: "0.75rem"
     fontWeight: 400
     lineHeight: 1.4
 rounded:
-  xs: "0px"
-  sm: "0px"
-  md: "0px"
+  canto: "4px"
+  cartao: "10px"
+  pilula: "999px"
 spacing:
-  xs: "4px"
-  sm: "8px"
-  md: "16px"
-  lg: "24px"
-  xl: "32px"
-  2xl: "64px"
+  espaco-1: "4px"
+  espaco-2: "8px"
+  espaco-3: "12px"
+  espaco-4: "16px"
+  espaco-6: "24px"
+  espaco-8: "32px"
 components:
   button-primary:
-    backgroundColor: "{colors.accent}"
-    textColor: "{colors.ground}"
-    rounded: "{rounded.md}"
-    padding: "9px 16px"
+    backgroundColor: "{colors.petroleo}"
+    textColor: "{colors.sobre-petroleo}"
+    rounded: "{rounded.canto}"
+    padding: "0 24px"
   button-primary-hover:
-    backgroundColor: "{colors.accent-600}"
-    textColor: "{colors.ground}"
+    backgroundColor: "{colors.marinho}"
+    textColor: "{colors.sobre-marinho}"
   button-secondary:
     backgroundColor: "transparent"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.md}"
-    padding: "9px 16px"
+    textColor: "{colors.texto}"
+    rounded: "{rounded.canto}"
+    padding: "0 24px"
   input:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.md}"
-    padding: "6px 10px"
-  badge-risco:
-    backgroundColor: "{colors.accent-100}"
-    textColor: "{colors.accent-800}"
-    rounded: "{rounded.xs}"
-    padding: "4px 10px"
-  selo-risco:
-    backgroundColor: "{colors.accent}"
-    textColor: "{colors.ground}"
-    rounded: "{rounded.xs}"
-    padding: "4px 10px"
+    backgroundColor: "{colors.fundo-elevado}"
+    textColor: "{colors.texto}"
+    rounded: "{rounded.canto}"
+    padding: "12px 14px"
+  card:
+    backgroundColor: "{colors.fundo-elevado}"
+    textColor: "{colors.texto}"
+    rounded: "{rounded.cartao}"
+    padding: "16px"
+  etiqueta-risco:
+    backgroundColor: "{colors.fundo-elevado}"
+    textColor: "{colors.perigo}"
+    rounded: "{rounded.canto}"
+    padding: "4px 12px"
+  faixa-marinho:
+    backgroundColor: "{colors.marinho}"
+    textColor: "{colors.sobre-marinho}"
+    rounded: "{rounded.cartao}"
+    padding: "12px 24px"
 ---
 
-<!-- Nota de transição: este documento descreve o sistema Modernista ("O Cartaz
-     Oficial"), adotado primeiro na landing (pages/index.vue, tokens --color-* no
-     escopo .lp). O restante do app (dashboard, matrículas, kml, injection, conta,
-     admin) ainda usa a identidade anterior "A Prancha Viva" (verde, tokens --ld-*
-     em assets/css/lidimus.css) e será migrado incrementalmente para esta direção.
-     Enquanto a migração não conclui, divergências apontadas pelo impeccable nessas
-     telas são esperadas — medem a distância até o alvo aqui documentado. -->
+<!-- Fonte da verdade: o design system "Lidimus" no Claude
+     (https://claude.ai/artifact/CBpji3PdhbwnondxWrm8qn). Este arquivo o traduz
+     para o app. Quando os dois divergirem, vale o design system: atualize lá,
+     copie o tokens.json para design-system/tokens.json, rode `pnpm ds:tokens` e
+     ajuste este texto. -->
 
 # Design System: Lidimus
 
+## 0. Como usar no código
+
+- **Tokens.** Os valores vivem em `design-system/tokens.json` (cópia fiel do design system) e chegam ao app por `assets/css/tokens.css`, **gerado** por `pnpm ds:tokens`. Nunca edite o tokens.css à mão, e nunca escreva em `.vue`/`.css` um hex, `rgb()` ou nome de fonte que um token já carrega. Tons intermediários saem de `color-mix(in srgb, var(--token) N%, var(--fundo-elevado))`, nunca de um hex novo.
+- **Nomes.** Código novo usa só os nomes do design system: `--fundo`, `--fundo-elevado`, `--linha`, `--texto`, `--texto-suave`, `--marinho`, `--petroleo`, `--verde`, `--alerta`, `--perigo`, `--foco`, os pares `--sobre-*`, `--espaco-*`, `--raio-*`, `--font-texto` e as classes `.display`, `.titulo-1`…`.titulo-3`, `.destaque`, `.corpo`, `.corpo-pequeno` e `.rotulo`.
+- **Legado.** Os tokens `--ld-*` (identidade "A Prancha Viva") e `--color-*`/`--font-*`/`--space-*` (landing "Modernista") continuam existindo só como **apelidos** dos novos, em `assets/css/lidimus.css`. Foi assim que o app inteiro trocou de marca de uma vez. Não os use em código novo; ao mexer numa tela, troque os dela pelos nomes novos.
+- **Logo.** Os arquivos estão em `public/`: `logo.svg` (completo, fundo claro), `logo-branco.svg` (completo, fundo escuro), `logo-simbolo.svg` e `logo-simbolo-branco.svg` (só o L). `favicon.svg` é o símbolo. Nunca redesenhe o logo em SVG inline.
+
+### Migração (rebrand de 14/12/2026, para o lançamento)
+1. **Fase 1 (feita):** tokens, fonte, logos e apelidos. O app inteiro já está em marinho, petróleo e Exo 2, com o layout antigo.
+2. **Fase 2:** cada grupo de telas ganha o layout do sistema e troca `--ld-*`/`--color-*` pelos nomes novos: landing e autenticação; painel e matrículas (envio, acompanhamento, relatório); ferramentas (croqui, KML, autenticidade, injeção); conta, planos, admin, docs e páginas legais. Os componentes do design system (`EtiquetaRisco`, `Icone`, `Quadro`, `CartaoFuncionalidade`, `FaixaBeneficios`) entram como componentes Vue em `components/ds/` na primeira tela que precisar deles.
+3. **Fase 3:** apagar os apelidos de `lidimus.css`.
+
+Enquanto a fase 2 não termina, uma tela com layout "Modernista" (réguas de 2px, cantos retos, caixa-alta condensada) já vestida com as cores novas é o estado esperado, não um bug.
+
 ## 1. Overview
 
-**Creative North Star: "O Cartaz Oficial"**
+**Creative North Star: "Informação que protege"**
 
-O Lidimus é o documento oficial da era digital — e o sistema veste esse papel como um **cartaz modernista**: plano, arquitetural, composto inteiramente em Archivo, um vermelho quase-mono sobre branco, uma grade modular visível, raio zero e réguas fortes de 2px. Nada flutua e nada é decorado — o alinhamento e a força dos filetes fazem toda a organização. Os rótulos ficam rentes à esquerda (inclusive dentro dos botões) e a fotografia imprime em preto e branco puro.
+A Lidimus é uma plataforma de inteligência documental e segurança da informação (*AI Document Intelligence & Security Platform*). A marca promete informação confiável para decisões críticas, e o visual deve transmitir isso: **sólido, preciso e tecnológico**, com o azul-marinho como cor-mãe, o azul-petróleo como apoio e uma única família tipográfica, a Exo 2, geométrica e técnica.
 
-A autoridade nasce da estrutura, não do ornamento. A herança do ofício — a certidão, o carimbo, a legenda de prancha técnica, o número de matrícula conferido dígito a dígito — permanece, mas expressa na gramática do cartaz oficial: manchete em caixa-alta, tema em condensada, o número do documento em mono, o selo de risco em vermelho. A personalidade é **assertiva, precisa e sem ruído**: a página inteira lê como uma folha impressa de tipografia forte, onde o vermelho, raro, funciona como alarme.
-
-O sistema rejeita explicitamente (do PRODUCT.md): a **ferramenta técnica intimidadora** (terminal, densidade hostil, jargão de máquina) e o **legaltech corporativo frio** (azul-marinho institucional, stock photos, tom impessoal). Rejeita também toda suavização: cantos arredondados, sombras difusas em repouso, filetes reduzidos a fios, rótulos centralizados e fotos coloridas.
+O raciocínio do produto organiza a página: **Entrada → o que a Lidimus entrega → Saída**, fechando com os benefícios. Superfícies planas, cartões brancos contornados por uma linha fina, cantos levemente arredondados, ícones de linha. A cor carrega significado: marinho é a marca, petróleo é o apoio e a ação, verde é resultado, alerta e perigo são risco, sempre com o rótulo escrito.
 
 **Key Characteristics:**
-- Fundo claro neutro (ground #F3F2F2), tinta quase-preta (ink #201E1D), um único acento vermelho (#EC3013)
-- Grade modular visível: células de largura igual, réguas de 2px entre seções, estrutura à mostra
-- Raio 0px em tudo — retangular como uma folha impressa, nunca pill
-- Tudo alinhado à esquerda: manchetes, texto e os rótulos dentro de botões largos
-- Vermelho usado com parcimônia — ação primária, pequena ênfase e risco jurídico; corre como campo apenas nos "cartazes" (citação, CTA final)
-- Fotografia sempre em P&B (`.grayscale`); tipografia Archivo do display ao rótulo
+- Fundo claro frio (`fundo` #F6F7F9), cartões brancos (`fundo-elevado`) contornados por `linha`, texto em azul quase-preto (`texto` #0A1D3B)
+- `marinho` (#001C44) como cor-mãe em faixas, cabeçalhos de quadro e selos; `petroleo` (#056D78) como apoio, links, ícones e ação
+- Uma família só: Exo 2, com títulos que se distinguem só por peso (600 a 800) e tamanho
+- Cantos de 4px em controles e de 10px em cartões; superfícies planas, sem sombra em repouso
+- Risco em três níveis (`verde`, `alerta`, `perigo`), sempre com o nível escrito ao lado da cor
 
-## 2. Colors: Vermelho quase-mono sobre branco
+## 2. Colors
 
-Um chão claro com tinta quase-preta e **um único acento**. Este é um esquema mono: não há segunda cor de marca. Cada papel carrega uma rampa tonal 100–900 gerada em OKLCH numa mesma escala perceptual de luminosidade, para que o mesmo passo de qualquer rampa tenha o mesmo peso visual. Prefira passos da rampa a `color-mix()` ad-hoc.
+Tema principal claro. O tema escuro existe no design system (`[data-theme="dark"]` em tokens.css) e usa o azul-marinho do painel Lidimus Core como fundo; o app ainda não o oferece.
 
-Tokens canônicos: `--color-*` no `styles.css` do design system. Nunca escreva um hex que o token já carrega.
+### Superfícies e texto
+- **fundo** (#F6F7F9): fundo da página.
+- **fundo-elevado** (#FFFFFF): cartões, quadros, tabelas, modais, a folha do relatório.
+- **linha** (#D3DBE2): contorno decorativo de cartões e divisórias. Fica abaixo de 3:1, então **não serve como borda de controle**: campo, checkbox e botão secundário usam `texto-suave`.
+- **texto** (#0A1D3B): títulos e texto corrido (15:1 ou mais).
+- **texto-suave** (#4A5A70): descrições, legendas, fonte de dados e bordas de campos (6,5:1).
 
-### Ground / Neutros
-- **Ground** (#F3F2F2 · ≈ `oklch(0.955 0.001 60)`): fundo do corpo. Off-white neutro.
-- **Surface** (#EAE9E9 · ≈ `oklch(0.93 0.001 60)`): segunda camada — preenchimentos tonais, barras-fantasma, cabeçalhos.
-- **Folha** (#FFFFFF): o branco puro da folha de documento sobre o ground (pranchas, cards de conteúdo, células de plano).
-- **Ink** (#201E1D · ≈ `oklch(0.26 0.004 40)`): todo o texto principal e as réguas de 2px. Contraste altíssimo sobre ground.
-- **Filete** (`color-mix(in srgb, var(--color-ink) 40%, transparent)`): divisores de 1px internos. As divisões estruturais entre seções são de 2px em ink cheio.
-- Rampa **neutral-100 … neutral-900** para texto sobre preenchimentos, estados e chrome.
+### Marca
+- **marinho** (#001C44): cor-mãe. Faixa de rodapé com o lema, cabeçalho de quadro, selo, painel central, hover da ação primária. Texto sobre ela em `sobre-marinho`.
+- **petroleo** (#056D78): cor de apoio. Ação primária, links, ícones, círculos de ícone, subtítulos em caixa-alta, palavra-chave destacada no título (5,6:1 sobre `fundo`). Texto sobre ela em `sobre-petroleo`.
+- **turquesa** (#00C3B0), **menta** (#37AA95), **celeste** (#7FD2EB): só sobre `marinho` ou fundo escuro (detalhes gráficos, símbolo, mapas). **Nunca sobre branco**: turquesa cai para 2,2:1.
 
-### Acento (papel único)
-- **Accent** (#EC3013 · ≈ `oklch(0.60 0.23 32)`): o vermelho da marca. Ação primária, ênfase pequena, o losango-vértice e — sobretudo — **risco jurídico**. Corre como campo cheio apenas nos cartazes (citação, banner de CTA). Par acento↔ground afinado para ≥3:1: serve ícones, texto grande e chrome, **não** texto corrido.
-- **Accent-100** (#FFF2EF): fundo de callout/badge de risco.
-- **Accent-300** (#FFC4B8) / **Accent-400** (#FF9783): passos claros para grafismo e texto de acento sobre superfícies escuras (mapa do memorial, poster escuro).
-- **Accent-600** (#DD2B0F): hover da ação primária sobre ground.
-- **Accent-700** (#AE1800): texto tamanho-parágrafo em acento sobre ground (o passo que atinge contraste de leitura).
-- **Accent-800** (#7C1405): texto sobre fundo accent-100 (callout de risco).
-- Rampa completa **accent-100 … accent-900** (`#FFF2EF #FFE0D9 #FFC4B8 #FF9783 #FF563C #DD2B0F #AE1800 #7C1405 #4D170E`).
-
-*(O sistema importado mantém variáveis `--color-accent-2-*` como um stand-in derivado por máquina, só para ambos os conjuntos resolverem. Trate como o mesmo papel do acento — o esquema é mono.)*
+### Significado
+- **verde** (#35683F): resultado, saída, confirmação, risco BAIXO.
+- **alerta** (#B45309): risco MÉDIO e avisos.
+- **perigo** (#B42318): risco ALTO, ônus, inconsistência grave, erro.
+- **foco** (#1A7AA0): anel de foco de 2px em todo interativo.
 
 ### Named Rules
-**A Regra do Acento.** O vermelho aparece na ação primária, em ênfase pequena e onde há **risco jurídico real ou falha** — ônus, penhoras, indisponibilidades, erros de sistema. Numa página quase toda ink-sobre-ground, o vermelho lê naturalmente como alarme; sua raridade É o alerta. Nunca decorativo, nunca em ícones neutros, nunca em contadores. Se uma tela tem três vermelhos que não são ação nem risco, dois estão errados.
+**A Regra do Rótulo.** Risco nunca é indicado só pela cor: BAIXO, MÉDIO e ALTO (ou o nome do ônus) vêm sempre escritos ao lado. Use a `EtiquetaRisco`.
 
-**A Regra do Preto e Branco.** Toda fotografia de conteúdo passa pelo wrapper `.grayscale` e imprime em P&B puro. Imagem colorida ou tingida é proibida — o cartaz não coloriza.
+**A Regra do Fundo Escuro.** Turquesa, menta e celeste só aparecem sobre `marinho` ou o tema escuro. O logo para fundo escuro nunca vai sobre branco.
+
+**A Regra dos Pares.** Todo preenchimento de marca tem o seu par de texto: `marinho`/`sobre-marinho`, `petroleo`/`sobre-petroleo`, `verde`/`sobre-verde`. Branco literal sobre cor é proibido; use o par.
 
 ## 3. Typography
 
-**Fonte única:** Archivo (com system-ui, sans-serif) — do display ao corpo.
-**Condensada:** Archivo Narrow — rótulos, navegação, kickers e labels de botão.
-**Mono:** ui-monospace / SF Mono — restrita a identificadores documentais.
-
-**Character:** Archivo é uma grotesca de baixo contraste, geométrica e industrial — a letra do cartaz e do impresso oficial. Um só desenho carrega tudo: o peso 800 em caixa-alta dá a manchete; o 400 carrega o corpo. Archivo Narrow (condensada) marca o registro "editorial" — tema, eyebrow, rótulo — em caixa-alta com tracking. O contraste é de largura e peso dentro da mesma família, nunca de duas fontes brigando.
+**Fonte única:** Exo 2 (`--font-texto`), servida pelo próprio site (módulo `@nuxt/fonts`, nunca pelo CDN do Google: LGPD), pesos 400 a 800.
+**Mono:** a do sistema (`--ld-font-mono`), só para identificadores que se conferem dígito a dígito: hash, chave de API, trecho de código. Não é fonte da marca.
 
 ### Hierarchy
-- **Display** (800, clamp(2.6rem, 5.4vw, 4.6rem), 0.98, -0.025em, **UPPERCASE**): heros e cartazes da landing. Nunca dentro do app.
-- **Headline** (800, clamp(1.5rem, 2.6vw, 2.1rem), 1.08): título de ferramenta, de relatório e manchete de clipe.
-- **Title** (800, 1.4rem, uppercase): nome de plano, título de card de documento ("Matrícula nº 48.221").
-- **Body** (400, 1rem, 1.55): texto corrido, máximo ~66ch.
-- **Condensed** (Archivo Narrow, 600–700, uppercase, tracking 0.06–0.14em): eyebrows, navegação, rótulos de botão, temas de seção. A classe utilitária é `.cond`.
-- **Doc-id** (mono, 0.75rem, tabular): nº de matrícula, protocolo, coordenadas UTM, nome de arquivo, hash.
+- **display** (800, 56/60px, -0.02em): abertura da landing. Uma linha por tela.
+- **titulo-1** (700, 40/44px, -0.015em): título de página.
+- **titulo-2** (700, 28/34px, -0.01em): título de seção e de quadro grande.
+- **titulo-3** (600, 20/26px): título de cartão e de bloco.
+- **destaque** (500, 18/26px): linha-fina sob o título, frase de abertura.
+- **corpo** (400, 16/24px): texto corrido, até ~70ch.
+- **corpo-pequeno** (400, 14/20px): listas em cartões, tabelas, legendas.
+- **rotulo** (600, 12/16px, 0.08em, **caixa-alta**): selos, cabeçalhos de quadro, categorias, ENTRADA/SAÍDA.
 
 ### Named Rules
-**A Regra do Numerador.** Mono aparece apenas em identificadores que um profissional conferiria dígito a dígito (matrícula, protocolo, coordenada, arquivo, hash). Mono decorativo em corpo ou navegação é proibido — é o figurino de "ferramenta técnica" que o PRODUCT.md veta.
+**A Regra da Família Única.** Títulos e texto se distinguem só por peso e tamanho. Não acrescente outra família, nem serifada, nem condensada.
 
-**A Regra do Alinhamento à Esquerda.** Manchetes, texto e os rótulos dentro de botões ficam rentes à esquerda. Um botão mais largo que seu rótulo começa o texto (e o ícone à direita) na borda de padding esquerda, nunca centralizado. Hero centralizado é bug.
+**A Regra do Destaque.** No máximo uma palavra ou expressão por título vai em `petroleo` ("Transformar informação crítica em **decisão segura**").
 
-**A Regra da Escala Fixa.** No app, tamanhos em rem fixos (ratio ~1.2); `clamp()` fluido existe só na landing/cartazes. Um h1 que encolhe dentro de um painel é bug, não responsividade.
+**A Regra da Caixa.** Caixa-alta só no `rotulo` e em títulos de material comercial (lâminas). No app, títulos em caixa normal. "LIDIMUS" em caixa-alta só em selos e títulos; no texto, "Lidimus", no feminino ("a Lidimus entrega").
 
-## 4. Elevation: Plano, estrutura sobre sombra
+## 4. Elevation
 
-A profundidade vem da **estrutura**, não da sombra. Grade modular: conteúdo em células de largura igual, ritmo horizontal e vertical forte, estrutura visível. Réguas de 2px em ink separam as seções maiores; filetes de 1px dividem células internas. As bordas organizam — não as suavize em fios nem as troque por espaço em branco.
+Superfícies **planas**, separadas por `linha`. Cartão é `fundo-elevado` + borda de 1px em `linha` + `raio-cartao` (10px). Nada de sombra em repouso e nada de textura de fundo.
 
 ### Shadow Vocabulary
-Plano por padrão. Há dois usos de sombra, e só dois:
-- **Cartaz** (`box-shadow: 12px 12px 0 var(--color-ink)` — sólida, deslocada, sem blur): a assinatura de elevação do sistema. Reservada à prancha/documento em destaque (o card do hero). É desenho, não profundidade física.
-- **Flutuante** (`--shadow-sm/md/lg`, tingidas ao ink): apenas para o que de fato flutua acima da folha — dropdown, popover, modal, toast.
+- **Flutuante** (`--ld-shadow-flutuante`, sombra difusa tingida de marinho): só para o que de fato flutua — menu suspenso, popover, toast.
+- **Sobreposto** (`--ld-shadow-sobreposto`): modal, sempre com backdrop.
 
 ### Named Rules
-**A Regra da Régua.** Superfícies em repouso são planas, emolduradas por régua de 2px (seções) ou filete de 1px (células). Se um card estático tem sombra difusa, a sombra está errada — a única sombra em repouso permitida é a do Cartaz (sólida, sem blur), no documento em destaque.
-
-**A Regra do Raio Zero.** Nenhum canto é arredondado. `--radius-md` é 0px de propósito. Botão pill, card com borda macia e input com raio são proibidos.
+**A Regra do Plano.** Se um cartão estático tem sombra, a sombra está errada. A hierarquia vem de fundo, linha e espaço.
 
 ## 5. Components
 
-A gramática compartilhada: raio 0, réguas de 2px e filetes de 1px, rótulos à esquerda, estados temáticos completos (default, hover, focus-visible, active, disabled). Ícones: **Lucide** (https://lucide.dev). Estados vêm da rampa do acento — não os re-estilize por página.
+Ícones de **linha**, traço de 2px, cantos arredondados, sem preenchimento: componente `Icone` do design system ou, faltando um desenho, o equivalente do **Lucide**. Cor do ícone: `petroleo` sobre fundo claro, `sobre-petroleo` dentro de círculo `petroleo`, `turquesa` sobre `marinho`.
+
+Espaçamento na escala de 4px: `espaco-4` dentro de cartões, `espaco-6` entre cartões e colunas, `espaco-8` entre seções e na margem da página.
 
 ### Buttons
-- **Shape:** raio 0, padding 9px 16px (lg: 12px 22px), Archivo Narrow 700 caixa-alta, **rótulo rente à esquerda** em botões de bloco.
-- **Primary:** accent (#EC3013) com texto ground; hover accent-600; active accent-700.
-- **Secondary:** transparente com filete 1px; hover preenche com `color-mix(ink 7%)`.
-- **Ghost:** só texto em acento; hover tinta accent-100.
-- **Inverso:** sobre campo de acento (cartazes), fundo ground com texto acento.
-- **Focus-visible:** `outline: 2px solid var(--color-accent); outline-offset: 2px` — nunca o anel azul padrão.
-- **Disabled:** opacidade 45%, cursor not-allowed.
-
-### Selos / Tags de status
-- **Selo:** retângulo (raio 0), padding 4px 10px, condensada 700 caixa-alta.
-- **Risco alto / falha:** selo em accent cheio com texto ground; callout em accent-100 + texto accent-800 + borda accent.
-- **Neutro / meta:** tag-neutral (neutral-100 + neutral-800) ou tag-outline (filete de acento).
-
-### Cards / Containers
-- **Corner:** 0px sempre.
-- **Background:** folha (#FFFFFF) para conteúdo, surface para áreas de apoio (nunca card dentro de card).
-- **Border:** filete 1px nas células internas; régua de 2px ink nas molduras estruturais — a moldura é a identidade.
-- **Shadow:** nenhuma em repouso, salvo o Cartaz (12px 12px 0 ink) no documento em destaque.
-- **Padding interno:** 24px (lg); 16px (md) em densidade de tabela.
+- **Shape:** `raio-de-canto` (4px), altura 44px (36px no compacto), padding 0 24px, Exo 2 600 15px, rótulo centralizado.
+- **Primary:** `petroleo` com texto `sobre-petroleo`; hover e active em `marinho`.
+- **Secondary:** transparente, borda de 1px em `texto`, texto em `texto`; hover preenche em `texto` com texto `fundo`.
+- **Ghost:** só texto em `texto-suave`; hover com fundo neutro.
+- **Focus-visible:** `outline: 2px solid var(--foco); outline-offset: 2px`.
+- **Disabled:** fundo neutro, texto `texto-suave`, cursor not-allowed.
+- Implementação: `.ld-btn`, `.ld-btn--primary/--secondary/--ghost/--sm` em `lidimus.css`.
 
 ### Inputs / Fields
-- **Style:** fundo surface, filete 1px, raio 0, padding 6px 10px, texto ink, caret em acento.
-- **Placeholder:** neutro dessaturado — nunca cinza-claro sem contraste.
-- **Focus:** borda accent + `focus-visible` de 2px acento.
-- **Error:** borda accent + mensagem em accent-700 abaixo, nunca só cor.
+- **Style:** fundo `fundo-elevado`, borda de 1px em `texto-suave` (não `linha`: controle precisa de 3:1), `raio-de-canto`, padding 12px 14px, texto `texto`.
+- **Focus:** borda `foco` + halo de 3px em `foco` a 22%.
+- **Error:** borda `perigo` + mensagem em `perigo` abaixo, nunca só a cor.
+- Implementação: `.ld-campo`, `.ld-label`, `.ld-input`, `.ld-erro`.
 
-### Navigation / Masthead
-- **Masthead:** tira superior em ink com texto ground — o "cabeçalho de jornal" (registro + edição), condensada caixa-alta.
-- **Barra:** logo à esquerda, navegação em condensada caixa-alta, régua inferior de 2px ink, CTA primary à direita. Links em ink; hover em acento.
+### Cards / Quadros
+- **Cartão:** `fundo-elevado`, borda `linha`, `raio-cartao`, padding `espaco-4`. Nunca cartão dentro de cartão.
+- **Quadro Entrada/núcleo/Saída** (`Quadro`): cabeçalho em `rotulo` sobre `petroleo` (entrada), `marinho` (núcleo) ou `verde` (saída), lista em `corpo-pequeno` com ícone `petroleo`.
+- **Cartão de funcionalidade** (`CartaoFuncionalidade`): círculo `petroleo` de 64px com ícone, título em `titulo-3`, lista em `corpo-pequeno` `texto-suave`.
 
-### Bloco-documento (componente-assinatura)
-A prancha/documento em destaque, herdeira da legenda de prancha técnica e do cabeçalho de certidão: moldura de régua 2px com sombra de Cartaz, topo dividido em células por filete — marca, "Documento", nº em mono, selo de status — e corpo com título, cartório e o callout de risco (accent-100 + accent-800). É a assinatura visual do produto: aparece no relatório na tela, no PDF impresso e, em miniatura, nos cards do dashboard.
+### Risco
+- **EtiquetaRisco:** borda de 1,5px na cor do nível, ponto de 8px, nível escrito em `rotulo`: BAIXO (`verde`), MÉDIO (`alerta`), ALTO (`perigo`). Fundo `fundo-elevado`.
+- Selos de status do app (`.ld-selo--verde/--ocre/--carimbo/--critico/--neutro`) e o carimbo do relatório (`.ld-carimbo--*`) já resolvem para esses três tons.
 
-**Implementação canônica:** `components/BlocoCarimbo.vue` (props `analise`/`documentoLabel`/`documento`/`emitido`, slot = selo). Os laudos NUNCA reimplementam o bloco localmente. Estados compartilhados vivem em `components/PranchaFalha.vue` (falha com retry) e `components/PranchaEsqueleto.vue` (skeleton). O utilitário `.sr-only` é global — não redefinir por página.
+### Faixas
+- **Rodapé com lema** (`RodapeLema`): faixa `marinho`, `raio-cartao`, ícone de escudo em `turquesa` e o lema em `rotulo` ("Informação que protege. Confiança que gera valor."), com "LIDIMUS" e a palavra-chave em `turquesa`.
+- **Faixa de benefícios** (`FaixaBeneficios`): quatro a cinco itens com ícone `petroleo`, título em `rotulo` `petroleo` e descrição em `corpo-pequeno`, separados por `linha`.
+
+### Logo
+- Fundo claro: `logo.svg`; fundo escuro ou `marinho`: `logo-branco.svg`.
+- O logo completo é empilhado (símbolo sobre a assinatura) e tem **mínimo de 96px de largura** (58px de altura). Onde não cabe (cabeçalho do app, carimbo do relatório, favicon), use só o símbolo (`logo-simbolo*.svg`, mínimo 20px).
+- Área livre ao redor igual à altura da assinatura LIDIMUS. Sem sombra, contorno, rotação ou recolorir.
+
+### Bloco-documento
+O cabeçalho do relatório (`components/BlocoCarimbo.vue`, com `PranchaFalha.vue` e `PranchaEsqueleto.vue`) é a peça-assinatura das telas de laudo: os laudos nunca o reimplementam localmente. O utilitário `.sr-only` é global.
 
 ## 6. Do's and Don'ts
 
 ### Do:
-- **Do** deixar a grade aparecer: células de largura igual, réguas de 2px entre seções, estrutura visível.
-- **Do** manter tudo rente à esquerda — manchetes, texto e rótulos dentro de botões largos.
-- **Do** usar o acento com parcimônia (ação primária, ênfase pequena, risco); deixá-lo correr como campo só nos cartazes (citação, CTA final).
-- **Do** reservar o vermelho a ação, ênfase e risco jurídico/falha (A Regra do Acento).
-- **Do** imprimir fotografia em P&B com `.grayscale`.
-- **Do** compor tudo em Archivo (display→corpo) e Archivo Narrow (rótulos/nav/kickers); mono só em identificadores documentais.
-- **Do** dar a todo interativo estados temáticos: hover e active da rampa do acento, focus-visible de 2px acento.
-- **Do** usar ícones Lucide; motion 150–250ms ease-out só para mudança de estado, com alternativa via `prefers-reduced-motion`.
+- **Do** usar só os tokens do design system, pelos nomes de lá; tons intermediários com `color-mix()` sobre um token.
+- **Do** compor em Exo 2, variando peso e tamanho pelas classes `.titulo-*`, `.corpo*` e `.rotulo`.
+- **Do** organizar telas de produto como Entrada → entrega → Saída, com listas curtas no lugar de parágrafos longos.
+- **Do** escrever o nível ao lado de toda cor de risco.
+- **Do** dar a todo interativo hover, active, focus-visible (2px `foco`) e disabled.
+- **Do** usar ícones de linha (`Icone` ou Lucide) e motion de 150 a 250ms só para mudança de estado, com alternativa em `prefers-reduced-motion`.
 
 ### Don't:
-- **Don't** arredondar nenhum canto — raio é 0 de propósito (A Regra do Raio Zero).
-- **Don't** centralizar rótulos de botão nem o texto do hero (A Regra do Alinhamento à Esquerda).
-- **Don't** suavizar as réguas em fios nem trocá-las por espaço em branco.
-- **Don't** tingir ou colorizar imagem (A Regra do Preto e Branco).
-- **Don't** usar sombra difusa em superfície estática — a única sombra em repouso é o Cartaz (sólida, sem blur).
-- **Don't** deixar o vermelho virar decoração: fora de ação, ênfase e risco, ele é ruído.
-- **Don't** parecer "ferramenta técnica intimidadora" (mono decorativo, tema terminal, jargão de máquina) nem "legaltech corporativo frio" (azul-marinho, stock photos, tom de grande consultoria).
-- **Don't** introduzir uma segunda cor de marca — o esquema é mono; o acento-2 é apenas um stand-in que resolve para o mesmo papel.
+- **Don't** escrever hex, `rgb()` ou nome de fonte em componente; o tokens.css é gerado e o lidimus.css só apelida.
+- **Don't** usar `--ld-*` ou `--color-*` em código novo.
+- **Don't** pôr turquesa, menta ou celeste sobre branco, nem o logo para fundo escuro sobre fundo claro.
+- **Don't** usar `linha` como borda de controle.
+- **Don't** dar sombra a superfície estática nem forrar a página com textura.
+- **Don't** trazer de volta a Archivo, a serifada ou a sombra sólida do "Cartaz": são das identidades anteriores.
+- **Don't** usar emoji, nem dizer "parecer jurídico" ao cliente (o produto é o "relatório técnico").

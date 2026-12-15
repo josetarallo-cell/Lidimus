@@ -1,0 +1,100 @@
+/* Lidimus — gerado de design-system/tokens.json por `pnpm ds:tokens`. NÃO EDITE À MÃO. */
+:root, [data-theme="light"] {
+  --fundo: #f6f7f9;
+  --fundo-elevado: #ffffff;
+  --linha: #d3dbe2;
+  --texto: #0a1d3b;
+  --texto-suave: #4a5a70;
+  --marinho: #001c44;
+  --sobre-marinho: #ffffff;
+  --petroleo: #056d78;
+  --sobre-petroleo: #ffffff;
+  --verde: #35683f;
+  --sobre-verde: #ffffff;
+  --turquesa: #00c3b0;
+  --menta: #37aa95;
+  --celeste: #7fd2eb;
+  --alerta: #b45309;
+  --perigo: #b42318;
+  --foco: #1a7aa0;
+}
+[data-theme="dark"] {
+  --fundo: #001437;
+  --fundo-elevado: #0b2350;
+  --linha: #22406b;
+  --texto: #eef3f8;
+  --texto-suave: #a9b8cc;
+  --marinho: #163a73;
+  --sobre-marinho: #ffffff;
+  --petroleo: #3fb3b5;
+  --sobre-petroleo: #001437;
+  --verde: #5cc19b;
+  --sobre-verde: #001437;
+  --alerta: #f5b544;
+  --perigo: #ff8a7a;
+  --foco: #7fd2eb;
+}
+:root {
+  --espaco-1: 4px;
+  --espaco-2: 8px;
+  --espaco-3: 12px;
+  --espaco-4: 16px;
+  --espaco-6: 24px;
+  --espaco-8: 32px;
+  --raio-de-canto: 4px;
+  --raio-cartao: 10px;
+  --raio-pilula: 999px;
+  --font-texto: "Exo 2", system-ui, sans-serif;
+}
+.display {
+  font-family: var(--font-texto);
+  font-size: 56px;
+  line-height: 60px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.titulo-1 {
+  font-family: var(--font-texto);
+  font-size: 40px;
+  line-height: 44px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.titulo-2 {
+  font-family: var(--font-texto);
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.titulo-3 {
+  font-family: var(--font-texto);
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 600;
+}
+.destaque {
+  font-family: var(--font-texto);
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 500;
+}
+.corpo {
+  font-family: var(--font-texto);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+}
+.corpo-pequeno {
+  font-family: var(--font-texto);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+}
+.rotulo {
+  font-family: var(--font-texto);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}

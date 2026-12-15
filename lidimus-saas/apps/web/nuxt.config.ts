@@ -3,7 +3,9 @@ export default defineNuxtConfig({
 
   modules: ['@nuxt/ui'],
 
-  css: ['~/assets/css/lidimus.css'],
+  // tokens.css primeiro: é gerado de design-system/tokens.json (`pnpm ds:tokens`)
+  // e o lidimus.css apelida os tokens legados sobre ele.
+  css: ['~/assets/css/tokens.css', '~/assets/css/lidimus.css'],
 
   app: {
     head: {
@@ -18,33 +20,15 @@ export default defineNuxtConfig({
   // servidor do Google nos EUA antes de qualquer clique — dado pessoal e
   // transferência internacional sem base legal declarada (LGPD, arts. 33-36).
   //
-  // `global: true` em cada família é o que garante o @font-face: o módulo o
-  // injeta independentemente de detectar uso. Sem isso o build emitia apenas
-  // 'Archivo' e 'Archivo Narrow' — o scanner enxerga `font-family` literal e
-  // variáveis `--font-*`, mas Besley, Hanken Grotesk e Fragment Mono moram em
-  // `--ld-font-serif/-sans/-mono` (assets/css/lidimus.css, tokens da identidade
-  // anterior ainda em uso em ~230 lugares), que ele não resolve. Apagar o
-  // <link> do Google sem isto derrubaria as três para o fallback do sistema.
-  //
-  // Os pesos são os mesmos que a querystring do Google pedia antes, para a
-  // renderização não mudar junto.
+  // Uma família só desde o rebrand de 14/12/2026: o design system Lidimus usa
+  // Exo 2 do título ao rótulo, variando peso (400 a 800) e tamanho. `global:
+  // true` garante o @font-face mesmo quando o scanner não enxerga o uso — a
+  // família chega às telas por `--font-texto` e pelos apelidos `--ld-font-*` e
+  // `--font-*` (assets/css/lidimus.css), que ele não resolve.
+  // A mono do código (docs da API, hashes) é a do sistema: não é marca.
   fonts: {
     families: [
-      { name: 'Archivo', provider: 'google', global: true, weights: [400, 600, 700, 800] },
-      {
-        name: 'Archivo Narrow',
-        provider: 'google',
-        global: true,
-        weights: [400, 500, 600, 700],
-      },
-      { name: 'Besley', provider: 'google', global: true, weights: [500, 600, 700] },
-      {
-        name: 'Hanken Grotesk',
-        provider: 'google',
-        global: true,
-        weights: [400, 500, 600, 700],
-      },
-      { name: 'Fragment Mono', provider: 'google', global: true, weights: [400] },
+      { name: 'Exo 2', provider: 'google', global: true, weights: [400, 500, 600, 700, 800] },
     ],
   },
 

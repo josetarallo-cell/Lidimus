@@ -103,7 +103,7 @@ function fechar() {
 }
 .sb-selo:hover {
   background: var(--color-accent);
-  color: #fff;
+  color: var(--sobre-petroleo);
 }
 
 /* Só um dos dois rótulos ocupa espaço; o curto some acima do breakpoint. */
@@ -151,7 +151,7 @@ function fechar() {
 }
 
 .sb-folha {
-  background: #fff;
+  background: var(--fundo-elevado);
   border-top: 2px solid var(--color-accent);
   max-height: inherit;
   display: flex;
@@ -231,13 +231,13 @@ function fechar() {
   justify-content: flex-end;
   padding: var(--ld-space-md) var(--ld-space-lg);
   border-top: 1px solid var(--color-divider);
-  background: #fff;
+  background: var(--fundo-elevado);
 }
 .sb-cta {
   border: none;
   border-radius: 0;
   background: var(--color-accent);
-  color: #fff;
+  color: var(--sobre-petroleo);
   font-family: var(--font-cond);
   font-size: 0.875rem;
   font-weight: 700;

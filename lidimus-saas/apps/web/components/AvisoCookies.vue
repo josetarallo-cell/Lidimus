@@ -56,7 +56,7 @@ const visivel = computed(() => montado.value && !decidiu.value)
   gap: var(--ld-space-md);
   flex-wrap: wrap;
   padding: var(--ld-space-sm) var(--ld-space-md);
-  background: var(--color-folha, #fff);
+  background: var(--fundo-elevado);
   border: 1px solid var(--color-text);
   box-shadow: var(--ld-shadow-flutuante);
   font-family: var(--font-body);
@@ -78,7 +78,7 @@ const visivel = computed(() => montado.value && !decidiu.value)
   border: none;
   border-radius: 0;
   background: var(--color-accent);
-  color: #fff;
+  color: var(--sobre-petroleo);
   font-family: var(--font-cond);
   font-size: 0.8125rem;
   font-weight: 700;

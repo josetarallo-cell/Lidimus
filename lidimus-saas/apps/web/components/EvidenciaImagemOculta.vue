@@ -110,7 +110,7 @@ onMounted(() => {
 .quadro-moldura {
   border: 1px solid var(--ld-filete);
   border-radius: var(--ld-r-sm);
-  background: #ffffff;
+  background: var(--fundo-elevado);
   padding: var(--ld-space-sm);
 }
 .quadro-moldura--revelado {

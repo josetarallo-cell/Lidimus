@@ -288,10 +288,10 @@ function exportarPdf() {
         </aside>
         <div v-else-if="croqui && !secoes.length" class="croqui-mapa" aria-hidden="true">
           <svg viewBox="0 0 160 120" width="180" height="132">
-            <polygon :points="croqui.pontosAttr" fill="rgba(228,243,234,0.14)" stroke="#8FC3A8" stroke-width="1.5" />
-            <circle v-for="(p, i) in croqui.pontos" :key="i" :cx="p.x" :cy="p.y" r="2.5" fill="#8FC3A8" />
+            <polygon :points="croqui.pontosAttr" class="croqui-poligono" stroke-width="1.5" />
+            <circle v-for="(p, i) in croqui.pontos" :key="i" :cx="p.x" :cy="p.y" r="2.5" class="croqui-vertice" />
             <template v-if="croqui.frente && ruaFrente">
-              <polyline :points="croqui.frente.linhaAttr" fill="none" stroke="#E8C170" stroke-width="1.5" stroke-linecap="round" />
+              <polyline :points="croqui.frente.linhaAttr" fill="none" class="croqui-frente" stroke-width="1.5" stroke-linecap="round" />
               <text
                 :x="croqui.frente.labelX"
                 :y="croqui.frente.labelY"
@@ -318,10 +318,10 @@ function exportarPdf() {
             </div>
             <div v-if="croqui" class="croqui-mapa croqui-mapa--rodape" aria-hidden="true">
               <svg viewBox="0 0 160 120" width="180" height="132">
-                <polygon :points="croqui.pontosAttr" fill="rgba(228,243,234,0.14)" stroke="#8FC3A8" stroke-width="1.5" />
-                <circle v-for="(p, i) in croqui.pontos" :key="i" :cx="p.x" :cy="p.y" r="2.5" fill="#8FC3A8" />
+                <polygon :points="croqui.pontosAttr" class="croqui-poligono" stroke-width="1.5" />
+                <circle v-for="(p, i) in croqui.pontos" :key="i" :cx="p.x" :cy="p.y" r="2.5" class="croqui-vertice" />
                 <template v-if="croqui.frente && ruaFrente">
-                  <polyline :points="croqui.frente.linhaAttr" fill="none" stroke="#E8C170" stroke-width="1.5" stroke-linecap="round" />
+                  <polyline :points="croqui.frente.linhaAttr" fill="none" class="croqui-frente" stroke-width="1.5" stroke-linecap="round" />
                   <text
                     :x="croqui.frente.labelX"
                     :y="croqui.frente.labelY"
@@ -434,24 +434,34 @@ function exportarPdf() {
   flex: none;
   width: 200px;
   min-height: 148px;
-  background: var(--ld-verde-profundo);
+  background: var(--marinho);
   border-radius: var(--ld-r-md);
   display: flex;
   align-items: center;
   justify-content: center;
-  background-image: linear-gradient(rgba(228, 243, 234, 0.1) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(228, 243, 234, 0.1) 1px, transparent 1px);
+  background-image: linear-gradient(color-mix(in srgb, var(--sobre-marinho) 10%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--sobre-marinho) 10%, transparent) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 .croqui-mapa svg {
   max-width: 100%;
   height: auto;
 }
+.croqui-poligono {
+  fill: color-mix(in srgb, var(--turquesa) 14%, transparent);
+  stroke: var(--turquesa);
+}
+.croqui-vertice {
+  fill: var(--turquesa);
+}
+.croqui-frente {
+  stroke: var(--celeste);
+}
 .croqui-rua-texto {
   font-family: var(--ld-font-sans);
   font-size: 5.5px;
   font-weight: 600;
-  fill: #e8c170;
+  fill: var(--celeste);
   letter-spacing: 0.01em;
 }
 .croqui-arquivo {
@@ -460,7 +470,7 @@ function exportarPdf() {
   left: 12px;
   font-family: var(--ld-font-mono);
   font-size: 0.6875rem;
-  color: #8fc3a8;
+  color: var(--turquesa);
 }
 .meta-grid {
   display: grid;
