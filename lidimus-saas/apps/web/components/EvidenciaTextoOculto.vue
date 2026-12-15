@@ -127,7 +127,7 @@ function estiloInvisivel(it: ItemOculto) {
 
 <style scoped>
 .evidencia-explica {
-  margin: 0 0 var(--ld-space-md);
+  margin: 0 0 var(--espaco-4);
   max-width: 72ch;
   font-size: 0.9375rem;
   line-height: 1.6;
@@ -135,19 +135,19 @@ function estiloInvisivel(it: ItemOculto) {
 }
 
 .par + .par {
-  margin-top: var(--ld-space-lg);
+  margin-top: var(--espaco-6);
 }
 .par-tecnica {
-  margin: 0 0 var(--ld-space-sm);
+  margin: 0 0 var(--espaco-2);
   font-size: 0.8125rem;
   font-weight: 500;
-  color: var(--ld-carimbo-tinta);
+  color: var(--perigo);
 }
 
 .par-quadros {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--ld-space-md);
+  gap: var(--espaco-4);
 }
 @media (max-width: 640px) {
   .par-quadros {
@@ -160,10 +160,10 @@ function estiloInvisivel(it: ItemOculto) {
   break-inside: avoid;
 }
 .quadro-folha {
-  border: 1px solid var(--ld-filete);
-  border-radius: var(--ld-r-sm);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-de-canto);
   background: var(--fundo-elevado);
-  padding: var(--ld-space-md);
+  padding: var(--espaco-4);
   min-height: 72px;
   font-size: 0.875rem;
   line-height: 1.55;
@@ -175,15 +175,15 @@ function estiloInvisivel(it: ItemOculto) {
   unicode-bidi: isolate;
 }
 .quadro-folha--revelado {
-  border-color: var(--ld-carimbo);
-  background: var(--ld-carimbo-selo);
-  color: var(--ld-tinta);
+  border-color: var(--perigo);
+  background: color-mix(in srgb, var(--perigo) 9%, var(--fundo-elevado));
+  color: var(--texto);
   font-family: var(--ld-font-mono);
   font-size: 0.8125rem;
 }
 .quadro figcaption {
-  margin-top: var(--ld-space-xs);
+  margin-top: var(--espaco-1);
   font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 </style>

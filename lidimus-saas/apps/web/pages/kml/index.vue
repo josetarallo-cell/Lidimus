@@ -30,7 +30,7 @@ async function onSubmit(file: File) {
 <template>
   <div>
     <header class="pagina-cabecalho">
-      <h1>Memorial descritivo de terreno</h1>
+      <h1 class="titulo-1">Memorial descritivo de terreno</h1>
       <p>
         Envie o KML com a poligonal do terreno e receba o memorial técnico-jurídico pronto para
         o registro de imóveis — vértices, azimutes, distâncias e confrontações.
@@ -43,6 +43,7 @@ async function onSubmit(file: File) {
       accept=".kml,application/vnd.google-earth.kml+xml"
       :uploading="uploading"
       :custo-creditos="50"
+      icone="mapa"
       @submit="onSubmit"
     >
       <template #campos>
@@ -74,31 +75,30 @@ async function onSubmit(file: File) {
 
 <style scoped>
 .pagina-cabecalho {
-  margin-bottom: var(--ld-space-lg);
+  margin-bottom: var(--espaco-6);
 }
 .pagina-cabecalho h1 {
-  margin: 0 0 var(--ld-space-xs);
-  font-family: var(--ld-font-serif);
-  font-weight: 600;
-  font-size: 1.75rem;
-  line-height: 1.2;
+  margin: 0 0 var(--espaco-2);
+  color: var(--texto);
+  text-wrap: balance;
 }
 .pagina-cabecalho p {
   margin: 0;
-  color: var(--ld-tinta-suave);
-  font-size: 0.9375rem;
+  color: var(--texto-suave);
+  font-size: 16px;
+  line-height: 24px;
   max-width: 60ch;
 }
 .campo-ajuda {
   margin: 0;
   font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .pagina-erro {
-  margin-top: var(--ld-space-md);
+  margin-top: var(--espaco-4);
 }
 .pagina-erro-link {
-  color: var(--ld-carimbo-tinta);
+  color: var(--perigo);
   font-weight: 600;
 }
 </style>

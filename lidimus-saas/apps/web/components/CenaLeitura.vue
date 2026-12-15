@@ -91,7 +91,8 @@ const duracao = computed(() => `${Math.min(180, Math.max(40, linhas.value.length
   overflow: hidden;
   min-height: 26rem;
   background: var(--fundo-elevado);
-  border: 1px solid var(--texto);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-cartao);
 }
 
 /* ── O documento rolando ─────────────────────────────────── */
@@ -155,12 +156,12 @@ const duracao = computed(() => `${Math.min(180, Math.max(40, linhas.value.length
   inset: 0 0 auto 0;
   height: 38%;
   pointer-events: none;
-  border-bottom: 1px solid var(--texto);
+  border-bottom: 1px solid var(--petroleo);
   background: linear-gradient(
     180deg,
     transparent 0%,
-    color-mix(in srgb, var(--texto) 5%, transparent) 65%,
-    color-mix(in srgb, var(--texto) 13%, transparent) 100%
+    color-mix(in srgb, var(--petroleo) 5%, transparent) 65%,
+    color-mix(in srgb, var(--petroleo) 12%, transparent) 100%
   );
   animation: cena-varredura 3.4s var(--ld-ease) infinite;
 }

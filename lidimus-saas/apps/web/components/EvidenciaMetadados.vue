@@ -116,7 +116,7 @@ const SEVERIDADE: Record<string, string> = {
 
 <style scoped>
 .evidencia-explica {
-  margin: 0 0 var(--ld-space-md);
+  margin: 0 0 var(--espaco-4);
   max-width: 72ch;
   font-size: 0.9375rem;
   line-height: 1.6;
@@ -125,51 +125,51 @@ const SEVERIDADE: Record<string, string> = {
 
 /* A "ficha": reprodução dos metadados com aparência de painel de propriedades */
 .ficha {
-  border: 1px solid var(--ld-filete);
-  border-radius: var(--ld-r-sm);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-de-canto);
   overflow: hidden;
   break-inside: avoid;
 }
 .ficha-cabecalho {
   margin: 0;
-  padding: 10px var(--ld-space-md);
-  background: var(--ld-bancada);
-  border-bottom: 1px solid var(--ld-filete);
+  padding: 10px var(--espaco-4);
+  background: color-mix(in srgb, var(--linha) 40%, var(--fundo));
+  border-bottom: 1px solid var(--linha);
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .ficha-linha {
   display: grid;
   grid-template-columns: minmax(120px, 200px) 1fr;
-  gap: var(--ld-space-md);
-  padding: 8px var(--ld-space-md);
+  gap: var(--espaco-4);
+  padding: 8px var(--espaco-4);
   font-family: var(--ld-font-mono);
   font-size: 0.8125rem;
   line-height: 1.5;
 }
 .ficha-linha + .ficha-linha {
-  border-top: 1px solid var(--ld-filete);
+  border-top: 1px solid var(--linha);
 }
 .ficha-linha--suspeita {
-  background: var(--ld-ocre-selo);
+  background: color-mix(in srgb, var(--alerta) 8%, var(--fundo-elevado));
 }
 .ficha-linha--oculta {
-  background: var(--ld-carimbo-selo);
+  background: color-mix(in srgb, var(--perigo) 9%, var(--fundo-elevado));
 }
 .ficha-campo {
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .ficha-linha--oculta .ficha-campo {
-  color: var(--ld-carimbo-tinta);
+  color: var(--perigo);
   font-weight: 700;
 }
 .ficha-valor {
   overflow-wrap: anywhere;
 }
 .ficha-selo {
-  margin-left: var(--ld-space-xs);
-  font-family: var(--ld-font-sans);
+  margin-left: var(--espaco-1);
+  font-family: var(--font-texto);
 }
 
 @media (max-width: 640px) {
@@ -180,19 +180,19 @@ const SEVERIDADE: Record<string, string> = {
 }
 
 .parecer {
-  margin-top: var(--ld-space-md);
+  margin-top: var(--espaco-4);
 }
 .parecer-titulo {
-  margin: 0 0 var(--ld-space-xs);
+  margin: 0 0 var(--espaco-1);
   font-size: 0.875rem;
   font-weight: 600;
   display: flex;
   align-items: center;
-  gap: var(--ld-space-sm);
+  gap: var(--espaco-2);
   flex-wrap: wrap;
 }
 .parecer-item {
-  margin: var(--ld-space-xs) 0 0;
+  margin: var(--espaco-1) 0 0;
   font-size: 0.875rem;
   line-height: 1.6;
   max-width: 72ch;

@@ -81,7 +81,7 @@ function dataFmt(iso: string): string {
 <template>
   <div>
     <header class="pagina-cabecalho">
-      <h1>Croqui do terreno</h1>
+      <h1 class="titulo-1">Croqui do terreno</h1>
       <p>
         Desenho do lote a partir da descrição do perímetro na matrícula — medidas, confrontantes
         e área, prontos para conferência visual.
@@ -137,38 +137,38 @@ function dataFmt(iso: string): string {
 
 <style scoped>
 .pagina-cabecalho {
-  margin-bottom: var(--ld-space-lg);
+  margin-bottom: var(--espaco-6);
 }
 .pagina-cabecalho h1 {
-  margin: 0 0 var(--ld-space-xs);
-  font-family: var(--ld-font-serif);
-  font-weight: 600;
-  font-size: 1.75rem;
-  line-height: 1.2;
+  margin: 0 0 var(--espaco-2);
+  color: var(--texto);
+  text-wrap: balance;
 }
 .pagina-cabecalho p {
   margin: 0;
-  color: var(--ld-tinta-suave);
-  font-size: 0.9375rem;
+  color: var(--texto-suave);
+  font-size: 16px;
+  line-height: 24px;
   max-width: 60ch;
 }
 
 .enviar {
-  margin-bottom: var(--ld-space-lg);
+  margin-bottom: var(--espaco-6);
 }
 .reaproveitar-cabecalho {
-  padding: var(--ld-space-lg) var(--ld-space-lg) var(--ld-space-md);
+  padding: var(--espaco-6) var(--espaco-6) var(--espaco-4);
 }
 .reaproveitar-cabecalho h2 {
-  margin: 0 0 var(--ld-space-xs);
-  font-size: 1.125rem;
+  margin: 0 0 var(--espaco-1);
+  font-size: 20px;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 26px;
+  color: var(--texto);
 }
 .reaproveitar-cabecalho p {
   margin: 0;
   font-size: 0.9375rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   max-width: 60ch;
 }
 .reaproveitar-lista {
@@ -182,9 +182,9 @@ function dataFmt(iso: string): string {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--ld-space-md);
-  padding: 12px var(--ld-space-lg);
-  border-top: 1px solid var(--ld-filete);
+  gap: var(--espaco-4);
+  padding: 12px var(--espaco-6);
+  border-top: 1px solid var(--linha);
 }
 .reaproveitar-info {
   display: flex;
@@ -199,17 +199,17 @@ function dataFmt(iso: string): string {
 }
 .reaproveitar-data {
   font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .reaproveitar-item .ld-btn {
   flex: none;
 }
 
 .pagina-erro {
-  margin-top: var(--ld-space-md);
+  margin-top: var(--espaco-4);
 }
 .pagina-erro-link {
-  color: var(--ld-carimbo-tinta);
+  color: var(--perigo);
   font-weight: 600;
 }
 </style>

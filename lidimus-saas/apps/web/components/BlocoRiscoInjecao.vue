@@ -90,31 +90,32 @@ function estado(c: Camada): EstadoCamada {
 </template>
 
 <style scoped>
-/* O medidor é desenhado sobre a folha do laudo, que aqui é o azul anil da
-   certidão — não o papel padrão da interface. */
+/* O medidor é desenhado sobre a folha do laudo, que é branca como as demais
+   folhas de resultado. */
 .secao-risco {
-  --medidor-fundo: var(--ld-certidao-conteudo);
+  --medidor-fundo: var(--fundo-elevado);
 }
 /* O h2 precisa da regra aqui: `.secao h2` do laudo é estilo com escopo da
    página e não alcança o interior de um componente — só a raiz dele. */
 .secao-cabecalho {
   display: flex;
   align-items: baseline;
-  gap: var(--ld-space-md);
+  gap: var(--espaco-4);
   flex-wrap: wrap;
-  margin-bottom: var(--ld-space-md);
+  margin-bottom: var(--espaco-4);
 }
 .secao-cabecalho h2 {
   margin: 0;
-  font-size: 1.125rem;
+  font-size: 20px;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 26px;
+  color: var(--texto);
 }
 
 .risco-corpo {
   display: grid;
   grid-template-columns: 1fr minmax(260px, 320px);
-  gap: var(--ld-space-xl);
+  gap: calc(var(--espaco-8) + var(--espaco-2));
   align-items: start;
 }
 @media (max-width: 720px) {
@@ -132,13 +133,13 @@ function estado(c: Camada): EstadoCamada {
 }
 
 .risco-camadas-titulo {
-  margin: var(--ld-space-lg) 0 var(--ld-space-sm);
-  font-family: var(--ld-font-sans);
-  font-size: 0.75rem;
+  margin: var(--espaco-6) 0 var(--espaco-2);
+  font-size: 12px;
+  line-height: 16px;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ld-tinta-suave);
+  color: var(--petroleo);
 }
 .risco-camadas {
   list-style: none;
@@ -147,7 +148,7 @@ function estado(c: Camada): EstadoCamada {
   max-width: 88ch;
   display: flex;
   flex-direction: column;
-  gap: var(--ld-space-xs);
+  gap: var(--espaco-1);
 }
 /* Duas linhas por camada em qualquer largura: o selo e o nome em cima, a nota
    embaixo. Em três colunas a nota vira uma fita de uma palavra por linha assim
@@ -156,9 +157,9 @@ function estado(c: Camada): EstadoCamada {
   display: grid;
   grid-template-columns: 9.5rem 1fr;
   align-items: baseline;
-  gap: 2px var(--ld-space-sm);
+  gap: 2px var(--espaco-2);
   padding: 6px 0;
-  border-top: 1px solid var(--ld-filete);
+  border-top: 1px solid var(--linha);
   font-size: 0.875rem;
   line-height: 1.45;
 }
@@ -175,16 +176,16 @@ function estado(c: Camada): EstadoCamada {
 }
 .risco-camada-nota {
   grid-column: 2;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   text-wrap: pretty;
 }
 
 .risco-saiba-mais {
-  margin: var(--ld-space-md) 0 0;
+  margin: var(--espaco-4) 0 0;
   font-size: 0.875rem;
 }
 .risco-saiba-mais a {
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -192,6 +193,6 @@ function estado(c: Camada): EstadoCamada {
 .risco-medidor {
   display: flex;
   justify-content: center;
-  padding-top: var(--ld-space-sm);
+  padding-top: var(--espaco-2);
 }
 </style>

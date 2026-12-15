@@ -83,7 +83,7 @@ const rotulo = (it: ItemEstrutural) => ROTULO[it.type] ?? it.type
 
 <style scoped>
 .evidencia-explica {
-  margin: 0 0 var(--ld-space-md);
+  margin: 0 0 var(--espaco-4);
   max-width: 72ch;
   font-size: 0.9375rem;
   line-height: 1.6;
@@ -100,7 +100,7 @@ const rotulo = (it: ItemEstrutural) => ROTULO[it.type] ?? it.type
   list-style: none;
 }
 .item + .item {
-  margin-top: var(--ld-space-lg);
+  margin-top: var(--espaco-6);
 }
 .item {
   break-inside: avoid;
@@ -110,22 +110,22 @@ const rotulo = (it: ItemEstrutural) => ROTULO[it.type] ?? it.type
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--ld-space-sm);
-  margin: 0 0 var(--ld-space-xs);
+  gap: var(--espaco-2);
+  margin: 0 0 var(--espaco-1);
 }
 .item-origem {
   font-family: var(--ld-font-mono);
   font-size: 0.75rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   overflow-wrap: anywhere;
 }
 
 .item-texto {
-  border: 1px solid var(--ld-carimbo);
-  border-radius: var(--ld-r-sm);
-  background: var(--ld-carimbo-selo);
-  color: var(--ld-tinta);
-  padding: var(--ld-space-md);
+  border: 1px solid var(--perigo);
+  border-radius: var(--raio-de-canto);
+  background: color-mix(in srgb, var(--perigo) 9%, var(--fundo-elevado));
+  color: var(--texto);
+  padding: var(--espaco-4);
   font-family: var(--ld-font-mono);
   font-size: 0.8125rem;
   line-height: 1.55;
@@ -133,8 +133,8 @@ const rotulo = (it: ItemEstrutural) => ROTULO[it.type] ?? it.type
 }
 
 .item-nota {
-  margin: var(--ld-space-xs) 0 0;
+  margin: var(--espaco-1) 0 0;
   font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 </style>

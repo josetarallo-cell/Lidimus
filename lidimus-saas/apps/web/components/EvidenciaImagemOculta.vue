@@ -82,7 +82,7 @@ onMounted(() => {
 
 <style scoped>
 .evidencia-explica {
-  margin: 0 0 var(--ld-space-md);
+  margin: 0 0 var(--espaco-4);
   max-width: 72ch;
   font-size: 0.9375rem;
   line-height: 1.6;
@@ -92,10 +92,10 @@ onMounted(() => {
 .par-quadros {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--ld-space-md);
+  gap: var(--espaco-4);
 }
 .par-quadros + .par-quadros {
-  margin-top: var(--ld-space-lg);
+  margin-top: var(--espaco-6);
 }
 @media (max-width: 640px) {
   .par-quadros {
@@ -108,14 +108,14 @@ onMounted(() => {
   break-inside: avoid;
 }
 .quadro-moldura {
-  border: 1px solid var(--ld-filete);
-  border-radius: var(--ld-r-sm);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-de-canto);
   background: var(--fundo-elevado);
-  padding: var(--ld-space-sm);
+  padding: var(--espaco-2);
 }
 .quadro-moldura--revelado {
-  border-color: var(--ld-carimbo);
-  background: var(--ld-carimbo-selo);
+  border-color: var(--perigo);
+  background: color-mix(in srgb, var(--perigo) 9%, var(--fundo-elevado));
 }
 .quadro-moldura img,
 .quadro-moldura canvas {
@@ -124,16 +124,16 @@ onMounted(() => {
   height: auto;
 }
 .quadro figcaption {
-  margin-top: var(--ld-space-xs);
+  margin-top: var(--espaco-1);
   font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 
 .lido {
-  margin-top: var(--ld-space-md);
+  margin-top: var(--espaco-4);
 }
 .lido-titulo {
-  margin: 0 0 var(--ld-space-xs);
+  margin: 0 0 var(--espaco-1);
   font-size: 0.875rem;
   font-weight: 600;
 }
@@ -148,9 +148,9 @@ onMounted(() => {
   overflow-wrap: anywhere;
 }
 .lido-motivo {
-  margin: var(--ld-space-sm) 0 0;
+  margin: var(--espaco-2) 0 0;
   font-size: 0.875rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   max-width: 72ch;
 }
 </style>

@@ -9,6 +9,9 @@ const props = defineProps<{
   // então aqui mostramos a tarifa. Mostrado no rodapé para o usuário decidir com
   // a informação à vista, em vez de descobrir num erro 402.
   custoCreditos?: number
+  // Ícone do círculo da área de envio (nome do DsIcone). O KML usa "mapa":
+  // o arquivo é um desenho, não um documento.
+  icone?: string
   custoPorPagina?: number
   custoBase?: number
   // Análise que a casa paga (a primeira matrícula). Cala a tarifa e a checagem
@@ -163,7 +166,7 @@ function submit() {
       @drop.prevent="onDrop"
     >
       <template v-if="!arquivos.length">
-        <span class="envio-icone"><DsIcone nome="documento" :tamanho="26" /></span>
+        <span class="envio-icone"><DsIcone :nome="props.icone ?? 'documento'" :tamanho="26" /></span>
         <p class="envio-instrucao">
           {{ multiple ? 'Arraste os arquivos aqui ou' : 'Arraste o arquivo aqui ou' }}
           <label class="envio-selecionar">

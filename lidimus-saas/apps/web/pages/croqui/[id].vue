@@ -64,7 +64,7 @@ const processando = computed(
 )
 
 // O guilhoché entra junto com a folha do croqui: durante a espera não há folha,
-// e o papel verde brigaria com a tela de espera (sistema Modernista).
+// e o papel verde brigaria com a tela de espera.
 useHead({
   title: 'Croqui do terreno — Lidimus',
   bodyAttrs: { class: computed(() => (processando.value ? '' : 'ld-pagina-certidao')) },
@@ -300,7 +300,7 @@ function exportarPdf() {
 
       <div class="prancha-cabecalho-grade">
         <div class="prancha-titulo">
-          <h1>Croqui do terreno</h1>
+          <h1 class="titulo-2">Croqui do terreno</h1>
           <p class="prancha-eyebrow">{{ arquivoOriginal }}</p>
           <p v-if="numeroMatricula" class="prancha-matricula">Matrícula nº {{ numeroMatricula }}</p>
           <dl v-if="resultado.ok" class="meta-grid">
@@ -376,8 +376,8 @@ function exportarPdf() {
 .acoes {
   display: flex;
   align-items: center;
-  gap: var(--ld-space-md);
-  margin-bottom: var(--ld-space-lg);
+  gap: var(--espaco-4);
+  margin-bottom: var(--espaco-6);
   flex-wrap: wrap;
 }
 .acoes-baixar {
@@ -385,69 +385,67 @@ function exportarPdf() {
 }
 
 .fuso {
-  margin-bottom: var(--ld-space-lg);
-  padding: var(--ld-space-md) var(--ld-space-lg);
-  background: var(--ld-certidao-papel);
-  border: 1px solid var(--ld-certidao-filete);
-  border-radius: var(--ld-r-md);
+  margin-bottom: var(--espaco-6);
+  padding: var(--espaco-4) var(--espaco-6);
+  background: var(--fundo);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-cartao);
 }
 .fuso-linha {
   display: flex;
   align-items: flex-end;
-  gap: var(--ld-space-md);
+  gap: var(--espaco-4);
   flex-wrap: wrap;
 }
 .fuso-texto {
   margin: 0;
   flex: 1 1 22rem;
   font-size: 0.9375rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .fuso-campo {
   display: flex;
   flex-direction: column;
   gap: 4px;
   font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .fuso-campo select {
   min-width: 6rem;
 }
 .fuso-confere {
-  margin: var(--ld-space-sm) 0 0;
+  margin: var(--espaco-2) 0 0;
   font-size: 0.875rem;
 }
 .fuso-confere a {
-  color: var(--ld-carimbo-tinta);
+  color: var(--petroleo);
   font-weight: 600;
 }
 
 /* A régua de etapas e a tela de espera vivem em EstadoProcessando.vue — esta
    página tinha uma cópia que já havia divergido da de matrícula. */
 
-/* Prancha sobre o guilhoché, como as demais folhas de resultado */
+/* Prancha sobre o guilhoché, como as demais folhas de resultado: branca e
+   plana, sem sombra em repouso (DESIGN.md). */
 .prancha {
-  background: var(--ld-certidao-papel);
-  border: 1px solid var(--ld-certidao-filete);
-  border-radius: var(--ld-r-md);
+  background: var(--fundo-elevado);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-cartao);
   overflow: hidden;
-  box-shadow: var(--ld-shadow-flutuante);
 }
 .prancha-cabecalho-grade {
-  padding: var(--ld-space-xl) var(--ld-space-xl) var(--ld-space-lg);
+  padding: calc(var(--espaco-8) + var(--espaco-2)) calc(var(--espaco-8) + var(--espaco-2)) var(--espaco-6);
 }
 .prancha-titulo h1 {
   margin: 0;
-  font-family: var(--ld-font-serif);
-  font-size: 1.75rem;
-  font-weight: 600;
-  line-height: 1.2;
+  color: var(--texto);
+  text-wrap: balance;
 }
 .prancha-eyebrow {
   margin: 6px 0 0;
   font-size: 0.8125rem;
   font-weight: 500;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   overflow-wrap: anywhere;
 }
 .prancha-matricula {
@@ -459,14 +457,17 @@ function exportarPdf() {
 .meta-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
-  gap: var(--ld-space-md) var(--ld-space-lg);
-  margin: var(--ld-space-lg) 0 0;
+  gap: var(--espaco-4) var(--espaco-6);
+  margin: var(--espaco-6) 0 0;
 }
 .meta-grid dt {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--ld-tinta-suave);
-  margin-bottom: 2px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+  margin-bottom: var(--espaco-1);
 }
 .meta-grid dd {
   margin: 0;
@@ -478,12 +479,17 @@ function exportarPdf() {
 }
 
 .secao {
-  border-top: 1px solid var(--ld-filete);
-  padding: var(--ld-space-lg) var(--ld-space-xl) var(--ld-space-xl);
-  background: var(--ld-certidao-conteudo);
+  border-top: 1px solid var(--linha);
+  padding: var(--espaco-6) calc(var(--espaco-8) + var(--espaco-2)) calc(var(--espaco-8) + var(--espaco-2));
+  background: var(--fundo-elevado);
 }
+/* O desenho fica numa mesa em `fundo`, separado das seções de texto. */
 .croqui-figura {
   margin: 0;
+  padding: var(--espaco-6);
+  background: var(--fundo);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-de-canto);
 }
 /* Lotes estreitos e compridos geram SVG mais alto que largo — limitar pela
    altura e centrar, senão os rótulos escalam gigantes na largura da folha */
@@ -497,13 +503,15 @@ function exportarPdf() {
 }
 
 .inviavel-titulo {
-  margin: 0 0 var(--ld-space-sm);
-  font-size: 1.125rem;
+  margin: 0 0 var(--espaco-2);
+  font-size: 20px;
   font-weight: 600;
+  line-height: 26px;
+  color: var(--texto);
 }
 .inviavel-motivo {
-  margin: 0 0 var(--ld-space-sm);
-  font-family: var(--ld-font-serif);
+  margin: 0 0 var(--espaco-2);
+  font-family: var(--font-texto);
   font-size: 1.0625rem;
   line-height: 1.6;
   max-width: 70ch;
@@ -511,20 +519,24 @@ function exportarPdf() {
 .inviavel-nota {
   margin: 0;
   font-size: 0.9375rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   max-width: 70ch;
 }
 
 .secao-avisos h2 {
-  margin: 0 0 var(--ld-space-sm);
-  font-size: 1rem;
+  margin: 0 0 var(--espaco-2);
+  font-size: 12px;
+  line-height: 16px;
   font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--petroleo);
 }
 .avisos-lista {
   margin: 0;
   padding-left: 1.25rem;
   font-size: 0.9375rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -532,10 +544,10 @@ function exportarPdf() {
 }
 
 .prancha-rodape {
-  border-top: 1px solid var(--ld-filete);
-  padding: var(--ld-space-md) var(--ld-space-xl) var(--ld-space-lg);
+  border-top: 1px solid var(--linha);
+  padding: var(--espaco-4) calc(var(--espaco-8) + var(--espaco-2)) var(--espaco-6);
   font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .prancha-rodape p {
   margin: 0;
@@ -543,24 +555,24 @@ function exportarPdf() {
 }
 
 .depuracao {
-  margin-top: var(--ld-space-lg);
+  margin-top: var(--espaco-6);
 }
 .depuracao summary {
   cursor: pointer;
   font-size: 0.875rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .depuracao summary:hover {
-  color: var(--ld-tinta);
+  color: var(--texto);
 }
 .depuracao pre {
-  margin-top: var(--ld-space-sm);
+  margin-top: var(--espaco-2);
   font-family: var(--ld-font-mono);
   font-size: 0.75rem;
-  background: var(--ld-bancada);
-  border: 1px solid var(--ld-filete);
-  border-radius: var(--ld-r-sm);
-  padding: var(--ld-space-md);
+  background: color-mix(in srgb, var(--linha) 40%, var(--fundo));
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-de-canto);
+  padding: var(--espaco-4);
   overflow: auto;
   max-height: 24rem;
   white-space: pre-wrap;
@@ -570,11 +582,27 @@ function exportarPdf() {
 @media (max-width: 640px) {
   .prancha-cabecalho-grade,
   .secao {
-    padding-left: var(--ld-space-md);
-    padding-right: var(--ld-space-md);
+    padding-left: var(--espaco-4);
+    padding-right: var(--espaco-4);
   }
   .prancha-cabecalho-grade {
-    padding-top: var(--ld-space-lg);
+    padding-top: var(--espaco-6);
+  }
+  .croqui-figura {
+    padding: var(--espaco-3);
+  }
+  /* "← Painel" na primeira linha e as ações dividindo a largura, como no
+     relatório de matrícula. */
+  .acoes {
+    gap: var(--espaco-3);
+  }
+  .acoes .ld-btn:not(.ld-btn--ghost) {
+    flex: 1 1 40%;
+    margin-left: 0;
+  }
+  .acoes .ld-btn--ghost {
+    flex: 1 1 100%;
+    justify-content: flex-start;
   }
 }
 </style>

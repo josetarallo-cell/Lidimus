@@ -9,8 +9,8 @@
 // 150 px de CSS faria os dois medidores divergirem no primeiro ajuste fino.
 //
 // O fundo do furo central acompanha a folha em que o medidor está posado — cada
-// laudo tem a sua cor de papel. Quem usa passa `--medidor-fundo`; sem isso, o
-// papel padrão da interface.
+// laudo pode ter a sua cor de papel. Quem usa passa `--medidor-fundo`; sem isso,
+// o branco das folhas de resultado (desde o design system de 14/12/2026).
 
 export type FatiaMedidor = {
   cor: string
@@ -54,14 +54,35 @@ const gradiente = computed(() => {
 
 // Centro do palco (300×150) e raio onde os rótulos ficam — um pouco além do anel
 // (raio externo 150px), para não sobrepor as cores.
+//
+// Os rótulos das laterais se prendem pelo lado de fora: o da esquerda pela
+// borda direita, o da direita pela esquerda, e o texto cresce para longe do
+// anel. Centrados no ponto, como eram até 14/12/2026, a metade de dentro de
+// "Camuflado" e "Ordenado" caía sobre as cores quando a Exo 2, mais larga que
+// a fonte antiga, entrou com o design system. Os das duas pontas, presos assim,
+// sairiam da folha (que corta o que transborda); eles descem para baixo da
+// ponta do arco, no meio da faixa colorida.
 const CENTRO = 150
-const RAIO_ROTULO = 172
+const RAIO_ROTULO = 162
+const RAIO_FAIXA = 124
 const posicoes = computed(() =>
   props.fatias.map((_, i) => {
     const rad = (anguloDaFatia(i) * Math.PI) / 180
+    const seno = Math.sin(rad)
+    if (Math.abs(seno) > 0.9) {
+      return {
+        left: `${(CENTRO + Math.sign(seno) * RAIO_FAIXA).toFixed(1)}px`,
+        top: `${CENTRO + 16}px`,
+        transform: 'translate(-50%, -50%)',
+        alignItems: 'center',
+      }
+    }
+    const desloc = seno > 0.35 ? '0%' : seno < -0.35 ? '-100%' : '-50%'
     return {
-      left: `${(CENTRO + RAIO_ROTULO * Math.sin(rad)).toFixed(1)}px`,
+      left: `${(CENTRO + RAIO_ROTULO * seno).toFixed(1)}px`,
       top: `${(CENTRO - RAIO_ROTULO * Math.cos(rad)).toFixed(1)}px`,
+      transform: `translate(${desloc}, -50%)`,
+      alignItems: seno > 0.35 ? 'flex-start' : seno < -0.35 ? 'flex-end' : 'center',
     }
   }),
 )
@@ -107,11 +128,12 @@ function ladoTooltip(i: number): 'esquerda' | 'centro' | 'direita' {
 </template>
 
 <style scoped>
+/* A margem de baixo é dos rótulos das pontas, que ficam sob o arco. */
 .medidor-palco {
   position: relative;
   width: 300px;
   height: 150px;
-  margin: 0 auto;
+  margin: 0 auto 28px;
 }
 .medidor-arco {
   position: absolute;
@@ -134,7 +156,7 @@ function ladoTooltip(i: number): 'esquerda' | 'centro' | 'direita' {
   height: 195px;
   transform: translateX(-50%);
   border-radius: 50%;
-  background: var(--medidor-fundo, var(--fundo));
+  background: var(--medidor-fundo, var(--fundo-elevado));
 }
 .medidor-agulha {
   position: absolute;
@@ -176,7 +198,7 @@ function ladoTooltip(i: number): 'esquerda' | 'centro' | 'direita' {
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  width: 62px;
+  white-space: nowrap;
   background: none;
   border: none;
   padding: 3px 2px;

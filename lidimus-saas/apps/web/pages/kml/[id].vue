@@ -11,7 +11,7 @@ const processando = computed(
 
 // O guilhoché de segurança forra o corpo da página (ver lidimus.css); a folha do
 // memorial repousa limpa sobre ele. Entra junto com o memorial: durante a espera
-// não há folha, e o papel verde brigaria com a tela de espera (Modernista).
+// não há folha, e o papel verde brigaria com a tela de espera.
 useHead({
   title: 'Memorial descritivo — Lidimus',
   bodyAttrs: { class: computed(() => (processando.value ? '' : 'ld-pagina-certidao')) },
@@ -258,8 +258,8 @@ function exportarPdf() {
 
       <div class="prancha-cabecalho-grade">
         <div class="prancha-titulo">
-          <h1>Memorial descritivo</h1>
           <p class="prancha-eyebrow">Identificação do imóvel</p>
+          <h1 class="titulo-2">Memorial descritivo</h1>
           <dl class="meta-grid">
             <div v-if="result.area_m2">
               <dt>Área</dt>
@@ -309,7 +309,7 @@ function exportarPdf() {
         <h2 id="sec-memorial" class="sr-only">Texto do memorial</h2>
 
         <template v-if="secoes.length">
-          <!-- Descrição dos vértices (corpo miúdo, sem serifa) à esquerda;
+          <!-- Descrição dos vértices (corpo miúdo) à esquerda;
                o croqui gerado à direita, no rodapé da folha. -->
           <div class="vertices-linha">
             <div v-if="secVertices" class="vertices-bloco">
@@ -336,7 +336,7 @@ function exportarPdf() {
           </div>
 
           <!-- Descrição do perímetro: a representação cartorial do imóvel, o
-               trecho mais importante — em destaque, com serifa itálica. -->
+               trecho mais importante — em destaque, em corpo maior. -->
           <div v-if="perimetroTexto" class="perimetro-bloco">
             <h3 class="bloco-titulo bloco-titulo--destaque">
               {{ secPerimetro?.titulo ?? 'Descrição do perímetro' }}
@@ -382,8 +382,8 @@ function exportarPdf() {
 .acoes {
   display: flex;
   align-items: center;
-  gap: var(--ld-space-md);
-  margin-bottom: var(--ld-space-lg);
+  gap: var(--espaco-4);
+  margin-bottom: var(--espaco-6);
   flex-wrap: wrap;
 }
 .acoes-copiar {
@@ -392,21 +392,20 @@ function exportarPdf() {
 
 /* A tela de espera vive em EstadoProcessando.vue */
 
-/* Prancha — a folha do memorial repousa sobre o papel de segurança da página:
-   sombra leve para descolar do guilhoché, folha amarelada, dados em azul anil. */
+/* Prancha — a folha do memorial repousa sobre o papel de segurança da página,
+   branca e plana como as demais folhas de resultado (DESIGN.md). */
 .prancha {
-  background: var(--ld-certidao-papel);
-  border: 1px solid var(--ld-certidao-filete);
-  border-radius: var(--ld-r-md);
+  background: var(--fundo-elevado);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-cartao);
   overflow: hidden;
-  box-shadow: var(--ld-shadow-flutuante);
 }
 .prancha-cabecalho-grade {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--ld-space-xl);
-  padding: var(--ld-space-xl) var(--ld-space-xl) var(--ld-space-lg);
+  gap: calc(var(--espaco-8) + var(--espaco-2));
+  padding: calc(var(--espaco-8) + var(--espaco-2)) calc(var(--espaco-8) + var(--espaco-2)) var(--espaco-6);
   flex-wrap: wrap;
 }
 .prancha-titulo {
@@ -415,17 +414,18 @@ function exportarPdf() {
 }
 .prancha-titulo h1 {
   margin: 0;
-  font-family: var(--ld-font-serif);
-  font-size: 1.75rem;
-  font-weight: 600;
-  line-height: 1.2;
+  color: var(--texto);
+  text-wrap: balance;
 }
-/* Caixa normal: uppercase é exclusivo do bloco-carimbo (DESIGN.md) */
+/* Sobretítulo em petróleo, como a fonte do relatório de matrícula */
 .prancha-eyebrow {
-  margin: 6px 0 0;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--ld-tinta-suave);
+  margin: 0 0 var(--espaco-2);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--petroleo);
 }
 
 /* Croqui: o mesmo padrão visual do "mapa" da landing page, em escala de relatório */
@@ -435,7 +435,7 @@ function exportarPdf() {
   width: 200px;
   min-height: 148px;
   background: var(--marinho);
-  border-radius: var(--ld-r-md);
+  border-radius: var(--raio-cartao);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -458,7 +458,7 @@ function exportarPdf() {
   stroke: var(--celeste);
 }
 .croqui-rua-texto {
-  font-family: var(--ld-font-sans);
+  font-family: var(--font-texto);
   font-size: 5.5px;
   font-weight: 600;
   fill: var(--celeste);
@@ -475,14 +475,17 @@ function exportarPdf() {
 .meta-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
-  gap: var(--ld-space-md) var(--ld-space-lg);
-  margin: var(--ld-space-lg) 0 0;
+  gap: var(--espaco-4) var(--espaco-6);
+  margin: var(--espaco-6) 0 0;
 }
 .meta-grid dt {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--ld-tinta-suave);
-  margin-bottom: 2px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+  margin-bottom: var(--espaco-1);
 }
 .meta-grid dd {
   margin: 0;
@@ -493,52 +496,57 @@ function exportarPdf() {
   font-variant-numeric: tabular-nums;
 }
 
-/* Identificação do imóvel — cartão chave→valor no cabeçalho, sem serifa e
+/* Identificação do imóvel — cartão chave→valor no cabeçalho,
    em corpo miúdo, no espaço antes ocupado pelo croqui. */
 .ident-bloco {
   flex: 0 1 320px;
   min-width: 220px;
 }
+/* Uma grade só para todas as linhas: a coluna da chave tem a largura da maior
+   (os rótulos em caixa-alta variam muito), e os valores começam alinhados. */
 .ident-lista {
   margin: 0;
   display: grid;
-  gap: 6px 0;
-}
-.ident-item {
-  display: grid;
-  grid-template-columns: minmax(78px, max-content) 1fr;
-  gap: 0 var(--ld-space-sm);
+  grid-template-columns: max-content 1fr;
+  gap: 6px var(--espaco-3);
   align-items: baseline;
 }
+.ident-item {
+  display: contents;
+}
+.ident-item dd:only-child {
+  grid-column: 1 / -1;
+}
 .ident-item dt {
-  font-family: var(--ld-font-sans);
-  font-size: 0.6875rem;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .ident-item dd {
   margin: 0;
-  font-family: var(--ld-font-sans);
+  font-family: var(--font-texto);
   font-size: 0.8125rem;
   line-height: 1.4;
-  color: var(--ld-tinta);
+  color: var(--texto);
   overflow-wrap: break-word;
 }
 
-/* Rótulo de seção — sem numeração, sem serifa, discreto como a legenda do
-   carimbo. Serve todas as seções do corpo. */
+/* Rótulo de seção — sem numeração, em petróleo como os rótulos de análise do
+   relatório de matrícula. Serve todas as seções do corpo. */
 .bloco-titulo {
-  margin: 0 0 var(--ld-space-sm);
-  font-family: var(--ld-font-sans);
-  font-size: 0.6875rem;
+  margin: 0 0 var(--espaco-2);
+  font-size: 12px;
+  line-height: 16px;
   font-weight: 600;
-  text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--ld-tinta-suave);
+  text-transform: uppercase;
+  color: var(--petroleo);
 }
 .bloco-titulo--destaque {
-  color: var(--ld-anil);
+  color: var(--marinho);
 }
 
 /* Vértices (esquerda) + croqui (direita) */
@@ -546,7 +554,7 @@ function exportarPdf() {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--ld-space-xl);
+  gap: calc(var(--espaco-8) + var(--espaco-2));
   flex-wrap: wrap;
 }
 .vertices-bloco {
@@ -555,10 +563,10 @@ function exportarPdf() {
 }
 .vertices-corpo {
   margin: 0;
-  font-family: var(--ld-font-sans);
+  font-family: var(--font-texto);
   font-size: 0.75rem;
   line-height: 1.55;
-  color: var(--ld-tinta);
+  color: var(--texto);
   white-space: pre-wrap;
   overflow-wrap: break-word;
   font-variant-numeric: tabular-nums;
@@ -578,40 +586,38 @@ function exportarPdf() {
   height: auto;
 }
 
-/* Descrição do perímetro — o destaque cartorial: folha de certidão (papel
-   quente) embutida sobre o campo anil de leitura, com serifa itálica. O
-   contraste do fundo é o próprio destaque; sem barra lateral. */
+/* Descrição do perímetro — o destaque cartorial: uma caixa em `fundo` sobre a
+   folha branca. O contraste do fundo e o corpo maior são o destaque; sem barra
+   lateral e sem itálico (o sistema varia só peso e tamanho). */
 .perimetro-bloco {
-  margin-top: var(--ld-space-xl);
-  padding: var(--ld-space-lg);
-  background: var(--ld-certidao-papel);
-  border: 1px solid var(--ld-certidao-filete);
-  border-radius: var(--ld-r-sm);
-  box-shadow: var(--ld-shadow-flutuante);
+  margin-top: calc(var(--espaco-8) + var(--espaco-2));
+  padding: var(--espaco-6);
+  background: var(--fundo);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-de-canto);
 }
 .perimetro-corpo {
   margin: 0;
-  font-family: var(--ld-font-serif);
-  font-style: italic;
-  font-size: 1rem;
-  line-height: 1.8;
-  color: var(--ld-tinta);
+  font-family: var(--font-texto);
+  font-size: 17px;
+  line-height: 28px;
+  color: var(--texto);
   max-width: 72ch;
   white-space: pre-wrap;
   overflow-wrap: break-word;
   text-wrap: pretty;
 }
 
-/* Resumo geométrico e encerramento legal — notas sem serifa, corpo miúdo. */
+/* Resumo geométrico e encerramento legal — notas em corpo miúdo. */
 .nota-bloco {
-  margin-top: var(--ld-space-xl);
+  margin-top: calc(var(--espaco-8) + var(--espaco-2));
 }
 .nota-corpo {
   margin: 0;
-  font-family: var(--ld-font-sans);
+  font-family: var(--font-texto);
   font-size: 0.8125rem;
   line-height: 1.65;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   max-width: 80ch;
   white-space: pre-wrap;
   overflow-wrap: break-word;
@@ -619,13 +625,13 @@ function exportarPdf() {
 }
 
 .secao {
-  border-top: 1px solid var(--ld-filete);
-  padding: var(--ld-space-lg) var(--ld-space-xl) var(--ld-space-xl);
-  background: var(--ld-certidao-conteudo);
+  border-top: 1px solid var(--linha);
+  padding: var(--espaco-8) calc(var(--espaco-8) + var(--espaco-2));
+  background: var(--fundo-elevado);
 }
 .memorial-texto {
   margin: 0;
-  font-family: var(--ld-font-serif);
+  font-family: var(--font-texto);
   font-size: 1.0625rem;
   line-height: 1.75;
   max-width: 72ch;
@@ -635,15 +641,15 @@ function exportarPdf() {
 }
 .vazio {
   margin: 0;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   font-size: 0.9375rem;
 }
 
 .prancha-rodape {
-  border-top: 1px solid var(--ld-filete);
-  padding: var(--ld-space-md) var(--ld-space-xl) var(--ld-space-lg);
+  border-top: 1px solid var(--linha);
+  padding: var(--espaco-4) calc(var(--espaco-8) + var(--espaco-2)) var(--espaco-6);
   font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .prancha-rodape p {
   margin: 0;
@@ -651,24 +657,24 @@ function exportarPdf() {
 }
 
 .depuracao {
-  margin-top: var(--ld-space-lg);
+  margin-top: var(--espaco-6);
 }
 .depuracao summary {
   cursor: pointer;
   font-size: 0.875rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .depuracao summary:hover {
-  color: var(--ld-tinta);
+  color: var(--texto);
 }
 .depuracao pre {
-  margin-top: var(--ld-space-sm);
+  margin-top: var(--espaco-2);
   font-family: var(--ld-font-mono);
   font-size: 0.75rem;
-  background: var(--ld-bancada);
-  border: 1px solid var(--ld-filete);
-  border-radius: var(--ld-r-sm);
-  padding: var(--ld-space-md);
+  background: color-mix(in srgb, var(--linha) 40%, var(--fundo));
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-de-canto);
+  padding: var(--espaco-4);
   overflow: auto;
   max-height: 24rem;
   white-space: pre-wrap;
@@ -679,14 +685,30 @@ function exportarPdf() {
 @media (max-width: 640px) {
   .prancha-cabecalho-grade,
   .secao {
-    padding-left: var(--ld-space-md);
-    padding-right: var(--ld-space-md);
+    padding-left: var(--espaco-4);
+    padding-right: var(--espaco-4);
   }
   .prancha-cabecalho-grade {
-    padding-top: var(--ld-space-lg);
+    padding-top: var(--espaco-6);
   }
   .croqui-mapa {
     width: 100%;
+  }
+  .perimetro-bloco {
+    padding: var(--espaco-4);
+  }
+  /* "← Painel" na primeira linha e as ações dividindo a largura, como no
+     relatório de matrícula. */
+  .acoes {
+    gap: var(--espaco-3);
+  }
+  .acoes .ld-btn:not(.ld-btn--ghost) {
+    flex: 1 1 40%;
+    margin-left: 0;
+  }
+  .acoes .ld-btn--ghost {
+    flex: 1 1 100%;
+    justify-content: flex-start;
   }
 }
 </style>

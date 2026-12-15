@@ -63,9 +63,9 @@ async function onSubmit(file: File) {
 <template>
   <div>
     <header class="pagina-cabecalho">
-      <h1>Verificar integridade de PDF</h1>
+      <h1 class="titulo-1">Verificar integridade de PDF</h1>
       <p>
-        O Lidimus varre o arquivo em busca de instruções ocultas — texto invisível, fontes
+        A Lidimus varre o arquivo em busca de instruções ocultas — texto invisível, fontes
         minúsculas, metadados suspeitos — e sinaliza o risco.
       </p>
     </header>
@@ -91,7 +91,7 @@ async function onSubmit(file: File) {
         <p>
           PDFs de teste que usamos aqui internamente — cada um esconde uma fraude diferente.
           Abra e veja que a olho nu não dá pra perceber nada; depois envie o mesmo arquivo acima e
-          veja o Lidimus apontar o conteúdo oculto.
+          veja a Lidimus apontar o conteúdo oculto.
         </p>
       </header>
       <ul class="amostras-lista">
@@ -109,66 +109,66 @@ async function onSubmit(file: File) {
 
 <style scoped>
 .pagina-cabecalho {
-  margin-bottom: var(--ld-space-lg);
+  margin-bottom: var(--espaco-6);
 }
 .pagina-cabecalho h1 {
-  margin: 0 0 var(--ld-space-xs);
-  font-family: var(--ld-font-serif);
-  font-weight: 600;
-  font-size: 1.75rem;
-  line-height: 1.2;
+  margin: 0 0 var(--espaco-2);
+  color: var(--texto);
+  text-wrap: balance;
 }
 .pagina-cabecalho p {
   margin: 0;
-  color: var(--ld-tinta-suave);
-  font-size: 0.9375rem;
+  color: var(--texto-suave);
+  font-size: 16px;
+  line-height: 24px;
   max-width: 60ch;
 }
 .pagina-erro {
-  margin-top: var(--ld-space-md);
+  margin-top: var(--espaco-4);
 }
 .pagina-erro-link {
-  color: var(--ld-carimbo-tinta);
+  color: var(--perigo);
   font-weight: 600;
 }
 
 .amostras {
-  margin-top: var(--ld-space-lg);
+  margin-top: var(--espaco-6);
 }
 .amostras-cabecalho {
-  padding: var(--ld-space-lg) var(--ld-space-lg) 0;
+  padding: var(--espaco-6) var(--espaco-6) 0;
 }
 .amostras-cabecalho h2 {
-  margin: 0 0 var(--ld-space-xs);
-  font-size: 1.125rem;
+  margin: 0 0 var(--espaco-1);
+  font-size: 20px;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 26px;
+  color: var(--texto);
 }
 .amostras-cabecalho p {
   margin: 0;
   font-size: 0.9375rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   max-width: 68ch;
 }
 
 .amostras-lista {
   list-style: none;
-  margin: var(--ld-space-lg);
-  margin-top: var(--ld-space-md);
+  margin: var(--espaco-6);
+  margin-top: var(--espaco-4);
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--ld-space-sm);
+  gap: var(--espaco-2);
 }
 .amostra {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--ld-space-md);
-  border: 1px solid var(--ld-filete);
-  border-radius: var(--ld-r-sm);
-  background: var(--ld-papel);
-  padding: 12px var(--ld-space-md);
+  gap: var(--espaco-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-de-canto);
+  background: var(--fundo);
+  padding: 12px var(--espaco-4);
 }
 .amostra-info {
   display: flex;
@@ -182,7 +182,7 @@ async function onSubmit(file: File) {
 }
 .amostra-desc {
   font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   overflow-wrap: anywhere;
 }
 </style>

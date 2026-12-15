@@ -11,7 +11,7 @@ const processando = computed(
 
 // O guilhoché de segurança forra o corpo da página (ver lidimus.css); a folha do
 // laudo repousa limpa sobre ele. Entra junto com o laudo: durante a espera não
-// há folha, e o papel verde brigaria com a tela de espera (Modernista).
+// há folha, e o papel verde brigaria com a tela de espera.
 useHead({
   title: 'Laudo de verificação — Lidimus',
   bodyAttrs: { class: computed(() => (processando.value ? '' : 'ld-pagina-certidao')) },
@@ -163,7 +163,7 @@ function exportarPdf() {
       </BlocoCarimbo>
 
       <div class="prancha-titulo">
-        <h1>Laudo de verificação</h1>
+        <h1 class="titulo-2">Laudo de verificação</h1>
         <p class="prancha-sub">
           Varredura de instruções ocultas: texto invisível, fontes minúsculas, imagens, metadados
           e a estrutura interna do arquivo.
@@ -240,8 +240,8 @@ function exportarPdf() {
 .acoes {
   display: flex;
   align-items: center;
-  gap: var(--ld-space-md);
-  margin-bottom: var(--ld-space-lg);
+  gap: var(--espaco-4);
+  margin-bottom: var(--espaco-6);
   flex-wrap: wrap;
 }
 .acoes-exportar {
@@ -250,55 +250,54 @@ function exportarPdf() {
 
 /* A tela de espera vive em EstadoProcessando.vue */
 
-/* Prancha — a folha do laudo repousa sobre o papel de segurança da página:
-   sombra leve para descolar do guilhoché, folha amarelada, dados em azul anil. */
+/* Prancha — a folha do laudo repousa sobre o papel de segurança da página,
+   branca e plana como as demais folhas de resultado (DESIGN.md). */
 .prancha {
-  background: var(--ld-certidao-papel);
-  border: 1px solid var(--ld-certidao-filete);
-  border-radius: var(--ld-r-md);
+  background: var(--fundo-elevado);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-cartao);
   overflow: hidden;
-  box-shadow: var(--ld-shadow-flutuante);
 }
 .prancha :deep(.carimbo) {
   background: transparent;
 }
 .prancha-titulo {
-  padding: var(--ld-space-xl) var(--ld-space-xl) var(--ld-space-lg);
+  padding: calc(var(--espaco-8) + var(--espaco-2)) calc(var(--espaco-8) + var(--espaco-2)) var(--espaco-6);
 }
 .prancha-titulo h1 {
   margin: 0;
-  font-family: var(--ld-font-serif);
-  font-size: 1.75rem;
-  font-weight: 600;
-  line-height: 1.2;
+  color: var(--texto);
+  text-wrap: balance;
 }
 .prancha-sub {
-  margin: var(--ld-space-xs) 0 0;
-  color: var(--ld-tinta-suave);
-  font-size: 0.9375rem;
+  margin: var(--espaco-2) 0 0;
+  color: var(--texto-suave);
+  font-size: 16px;
+  line-height: 24px;
   max-width: 60ch;
 }
 
 .secao {
-  border-top: 1px solid var(--ld-filete);
-  padding: var(--ld-space-lg) var(--ld-space-xl) var(--ld-space-xl);
-  background: var(--ld-certidao-conteudo);
+  border-top: 1px solid var(--linha);
+  padding: var(--espaco-8) calc(var(--espaco-8) + var(--espaco-2));
+  background: var(--fundo-elevado);
 }
 .secao h2 {
-  margin: 0 0 var(--ld-space-md);
-  font-size: 1.125rem;
+  margin: 0 0 var(--espaco-4);
+  font-size: 20px;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 26px;
+  color: var(--texto);
 }
 .contagem {
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   font-weight: 400;
 }
 
 
 /* Integridade: eixo informativo, não alarme — sem o vermelho do carimbo */
 .integridade-texto {
-  margin: 0 0 var(--ld-space-sm);
+  margin: 0 0 var(--espaco-2);
   max-width: 72ch;
   font-size: 0.9375rem;
   line-height: 1.6;
@@ -309,7 +308,7 @@ function exportarPdf() {
   max-width: 72ch;
   font-size: 0.8125rem;
   line-height: 1.55;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
   text-wrap: pretty;
 }
 
@@ -320,24 +319,24 @@ function exportarPdf() {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--ld-space-sm);
+  gap: var(--espaco-2);
 }
 .achado {
-  border: 1px solid var(--ld-carimbo);
-  background: var(--ld-carimbo-selo);
-  border-radius: var(--ld-r-sm);
-  padding: 12px var(--ld-space-md);
+  border: 1px solid var(--perigo);
+  background: color-mix(in srgb, var(--perigo) 9%, var(--fundo-elevado));
+  border-radius: var(--raio-de-canto);
+  padding: 12px var(--espaco-4);
   font-size: 0.9375rem;
-  color: var(--ld-tinta);
+  color: var(--texto);
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
 .prancha-rodape {
-  border-top: 1px solid var(--ld-filete);
-  padding: var(--ld-space-md) var(--ld-space-xl) var(--ld-space-lg);
+  border-top: 1px solid var(--linha);
+  padding: var(--espaco-4) calc(var(--espaco-8) + var(--espaco-2)) var(--espaco-6);
   font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .prancha-rodape p {
   margin: 0;
@@ -345,24 +344,24 @@ function exportarPdf() {
 }
 
 .depuracao {
-  margin-top: var(--ld-space-lg);
+  margin-top: var(--espaco-6);
 }
 .depuracao summary {
   cursor: pointer;
   font-size: 0.875rem;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .depuracao summary:hover {
-  color: var(--ld-tinta);
+  color: var(--texto);
 }
 .depuracao pre {
-  margin-top: var(--ld-space-sm);
+  margin-top: var(--espaco-2);
   font-family: var(--ld-font-mono);
   font-size: 0.75rem;
-  background: var(--ld-bancada);
-  border: 1px solid var(--ld-filete);
-  border-radius: var(--ld-r-sm);
-  padding: var(--ld-space-md);
+  background: color-mix(in srgb, var(--linha) 40%, var(--fundo));
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-de-canto);
+  padding: var(--espaco-4);
   overflow: auto;
   max-height: 24rem;
   /* Texto extraído tem linhas longas — quebrar em vez de rolar na horizontal */
@@ -373,11 +372,15 @@ function exportarPdf() {
 @media (max-width: 640px) {
   .prancha-titulo,
   .secao {
-    padding-left: var(--ld-space-md);
-    padding-right: var(--ld-space-md);
+    padding-left: var(--espaco-4);
+    padding-right: var(--espaco-4);
   }
   .prancha-titulo {
-    padding-top: var(--ld-space-lg);
+    padding-top: var(--espaco-6);
+  }
+  .secao {
+    padding-top: var(--espaco-6);
+    padding-bottom: var(--espaco-6);
   }
 }
 </style>

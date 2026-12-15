@@ -30,7 +30,8 @@ withDefaults(defineProps<{ semMoldura?: boolean }>(), { semMoldura: false })
 .esqueleto {
   position: relative;
   background: var(--fundo-elevado);
-  border: 1px solid var(--texto);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-cartao);
   overflow: hidden;
   margin-top: var(--espaco-2);
 }

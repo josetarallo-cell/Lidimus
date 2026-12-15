@@ -188,15 +188,16 @@ onUnmounted(() => {
   margin-bottom: var(--espaco-4);
 }
 
-/* O painel é o cartaz da espera: folha, régua de 2px e a sombra sólida do
-   sistema. Repousa no centro da folha, mas o texto dentro dele é rente à
-   esquerda (A Regra do Alinhamento à Esquerda). */
+/* O painel é o cartaz da espera: um cartão que flutua sobre a cena de leitura,
+   por isso leva a sombra de flutuante (a única que o sistema admite). Repousa
+   no centro da folha, mas o texto dentro dele é rente à esquerda. */
 .painel {
   width: min(30rem, 100%);
   padding: var(--espaco-6);
   background: var(--fundo-elevado);
-  border: 1px solid var(--texto);
-  box-shadow: none;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-cartao);
+  box-shadow: var(--ld-shadow-flutuante);
   font-family: var(--font-texto);
   text-align: left;
 }
@@ -222,20 +223,20 @@ onUnmounted(() => {
 
 .painel-kicker {
   margin: 0 0 var(--espaco-1);
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--marinho);
+  color: var(--petroleo);
 }
 
 .painel-titulo {
   margin: 0 0 var(--espaco-2);
   font-family: var(--font-texto);
-  font-size: 1.5rem;
+  font-size: 24px;
   font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  line-height: 30px;
   color: var(--texto);
 }
 
