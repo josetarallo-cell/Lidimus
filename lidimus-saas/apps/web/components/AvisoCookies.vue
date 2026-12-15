@@ -36,60 +36,51 @@ const visivel = computed(() => montado.value && !decidiu.value)
         nenhum de publicidade ou de rastreamento.
         <NuxtLink to="/privacidade#cookies" class="ac-link">Saiba o que guardamos</NuxtLink>.
       </p>
-      <button type="button" class="ac-cta" @click="registrarCiencia">Entendi</button>
+      <button type="button" class="ld-btn ld-btn--primary ld-btn--sm ac-cta" @click="registrarCiencia">
+        Entendi
+      </button>
     </aside>
   </Transition>
 </template>
 
 <style scoped>
+/* Design system Lidimus desde a fase 2 do rebrand (14/12/2026): cartão
+   flutuante (o único caso em que a sombra é permitida) com a ação primária. */
 .ac {
   position: fixed;
   z-index: var(--ld-z-modal);
-  left: var(--ld-space-md);
-  right: var(--ld-space-md);
-  bottom: var(--ld-space-md);
+  left: var(--espaco-4);
+  right: var(--espaco-4);
+  bottom: var(--espaco-4);
   margin-inline: auto;
   max-width: 46rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--ld-space-md);
+  gap: var(--espaco-4);
   flex-wrap: wrap;
-  padding: var(--ld-space-sm) var(--ld-space-md);
+  padding: var(--espaco-3) var(--espaco-4);
   background: var(--fundo-elevado);
-  border: 1px solid var(--color-text);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-cartao);
   box-shadow: var(--ld-shadow-flutuante);
-  font-family: var(--font-body);
+  font-family: var(--font-texto);
 }
 .ac-texto {
   margin: 0;
   flex: 1 1 28ch;
-  font-size: 0.8125rem;
-  line-height: 1.5;
-  color: color-mix(in srgb, var(--color-text) 80%, transparent);
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--texto-suave);
   text-wrap: pretty;
 }
 .ac-link {
-  color: var(--color-accent);
+  color: var(--petroleo);
+  font-weight: 600;
   text-underline-offset: 2px;
 }
 .ac-cta {
   flex-shrink: 0;
-  border: none;
-  border-radius: 0;
-  background: var(--color-accent);
-  color: var(--sobre-petroleo);
-  font-family: var(--font-cond);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 9px 22px;
-  cursor: pointer;
-  transition: background var(--ld-dur-estado) var(--ld-ease);
-}
-.ac-cta:hover {
-  background: var(--color-accent-600);
 }
 
 .ac-enter-active,

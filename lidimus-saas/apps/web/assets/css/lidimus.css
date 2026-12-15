@@ -30,6 +30,13 @@ html {
   background: var(--fundo);
 }
 
+/* Sem este reset o navegador deixa 8px de margem no body, e as faixas de
+   ponta a ponta da marca (painel marinho do login, seções da landing)
+   apareciam com uma moldura branca (14/12/2026). */
+body {
+  margin: 0;
+}
+
 /* ── Apelidos legados: identidade "A Prancha Viva" (--ld-*) ───────────── */
 :root {
   /* Cores */
@@ -170,11 +177,11 @@ html {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--ld-space-sm);
+  gap: var(--espaco-2);
   height: 44px;
-  padding: 0 var(--ld-space-lg);
-  border-radius: var(--ld-r-sm);
-  font-family: var(--ld-font-sans);
+  padding: 0 var(--espaco-6);
+  border-radius: var(--raio-de-canto);
+  font-family: var(--font-texto);
   font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1;
@@ -186,48 +193,48 @@ html {
     border-color var(--ld-dur-estado) var(--ld-ease);
 }
 .ld-btn:disabled {
-  background: var(--ld-bancada);
-  border-color: var(--ld-filete);
-  color: var(--ld-tinta-suave);
+  background: color-mix(in srgb, var(--linha) 40%, var(--fundo));
+  border-color: var(--linha);
+  color: var(--texto-suave);
   cursor: not-allowed;
   opacity: 0.7;
 }
 
 .ld-btn--primary {
-  background: var(--ld-verde);
-  color: var(--ld-papel);
+  background: var(--petroleo);
+  color: var(--sobre-petroleo);
 }
 .ld-btn--primary:hover:not(:disabled) {
-  background: var(--ld-verde-profundo);
+  background: var(--marinho);
 }
 .ld-btn--primary:active:not(:disabled) {
-  background: var(--ld-verde-profundo);
+  background: var(--marinho);
   transform: translateY(1px);
 }
 
 .ld-btn--secondary {
   background: transparent;
-  border-color: var(--ld-tinta);
-  color: var(--ld-tinta);
+  border-color: var(--texto);
+  color: var(--texto);
 }
 .ld-btn--secondary:hover:not(:disabled) {
-  background: var(--ld-tinta);
-  color: var(--ld-papel);
+  background: var(--texto);
+  color: var(--fundo);
 }
 
 .ld-btn--ghost {
   background: transparent;
-  color: var(--ld-tinta-suave);
-  padding: 0 var(--ld-space-md);
+  color: var(--texto-suave);
+  padding: 0 var(--espaco-4);
 }
 .ld-btn--ghost:hover:not(:disabled) {
-  color: var(--ld-tinta);
-  background: var(--ld-bancada);
+  color: var(--texto);
+  background: color-mix(in srgb, var(--linha) 40%, var(--fundo));
 }
 
 .ld-btn--sm {
   height: 36px;
-  padding: 0 var(--ld-space-md);
+  padding: 0 var(--espaco-4);
   font-size: 0.875rem;
 }
 
@@ -252,27 +259,27 @@ html {
   gap: 6px;
 }
 .ld-label {
-  font-family: var(--ld-font-sans);
+  font-family: var(--font-texto);
   font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.4;
-  color: var(--ld-tinta);
+  color: var(--texto);
 }
 .ld-input {
   width: 100%;
-  background: var(--ld-folha);
-  color: var(--ld-tinta);
+  background: var(--fundo-elevado);
+  color: var(--texto);
   border: 1px solid var(--texto-suave);
-  border-radius: var(--ld-r-sm);
+  border-radius: var(--raio-de-canto);
   padding: 12px 14px;
-  font-family: var(--ld-font-sans);
+  font-family: var(--font-texto);
   font-size: 0.9375rem;
   line-height: 1.4;
   transition: border-color var(--ld-dur-estado) var(--ld-ease),
     box-shadow var(--ld-dur-estado) var(--ld-ease);
 }
 .ld-input::placeholder {
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 .ld-input:focus {
   outline: none;
@@ -280,23 +287,23 @@ html {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--foco) 22%, transparent);
 }
 .ld-input:disabled {
-  background: var(--ld-bancada);
-  color: var(--ld-tinta-suave);
+  background: color-mix(in srgb, var(--linha) 40%, var(--fundo));
+  color: var(--texto-suave);
 }
 .ld-input--erro {
-  border-color: var(--ld-carimbo);
+  border-color: var(--perigo);
 }
 .ld-erro {
   margin: 0;
   font-size: 0.875rem;
-  color: var(--ld-carimbo-tinta);
+  color: var(--perigo);
 }
 
 /* Painel folha sobre papel — a moldura é a identidade */
 .ld-painel {
-  background: var(--ld-folha);
-  border: 1px solid var(--ld-filete);
-  border-radius: var(--ld-r-md);
+  background: var(--fundo-elevado);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-cartao);
 }
 
 /* Só para leitores de tela. Ancorado em 0,0: sem left/top, o absolute fica

@@ -125,191 +125,138 @@ async function register() {
 </script>
 
 <template>
-  <div class="auth">
-    <main class="auth-caixa">
-      <NuxtLink to="/" class="auth-marca">
-        <img src="/logo.svg" alt="Lidimus" class="auth-marca-logo" />
-      </NuxtLink>
-
-      <section v-if="aguardandoVerificacao" class="ld-painel auth-painel">
-        <h1>Confirme seu e-mail</h1>
-        <p class="auth-nota">
-          Enviamos um link de confirmação para <strong>{{ email }}</strong>. Abra o link para
-          ativar sua conta e entrar — ele vale por 1 hora.
-        </p>
-        <p class="auth-nota">
-          Não chegou? Confira a caixa de spam ou
-          <NuxtLink to="/auth/login">tente entrar</NuxtLink> para receber um novo link.
-        </p>
-      </section>
-
-      <section v-else class="ld-painel auth-painel">
-        <h1>Criar conta</h1>
-        <p class="auth-nota">
-          A primeira análise de matrícula é grátis, e você ainda ganha 150 créditos para as demais
-          ferramentas — sem cartão de crédito.
-        </p>
-        <form class="auth-form" novalidate @submit.prevent="register">
-          <label class="ld-campo">
-            <span class="ld-label">Nome</span>
-            <input
-              v-model="name"
-              class="ld-input"
-              type="text"
-              autocomplete="name"
-              placeholder="Seu nome completo"
-              required
-            />
-          </label>
-          <label v-if="!veioDeConvite" class="ld-campo">
-            <span class="ld-label">Empresa <span class="auth-opcional">(opcional)</span></span>
-            <input
-              v-model="company"
-              class="ld-input"
-              type="text"
-              autocomplete="organization"
-              maxlength="120"
-              placeholder="Nome do seu escritório ou cartório"
-            />
-            <span class="auth-dica">
-              Deixe em branco se você usa o Lidimus sozinho — dá para criar uma equipe depois.
-            </span>
-          </label>
-          <label class="ld-campo">
-            <span class="ld-label">E-mail</span>
-            <input
-              v-model="email"
-              class="ld-input"
-              :class="{ 'ld-input--erro': erroCampo === 'credenciais' }"
-              type="email"
-              autocomplete="email"
-              placeholder="voce@escritorio.com.br"
-              required
-            />
-          </label>
-          <label class="ld-campo">
-            <span class="ld-label">Senha</span>
-            <input
-              v-model="password"
-              class="ld-input"
-              :class="{ 'ld-input--erro': erroCampo === 'credenciais' }"
-              type="password"
-              autocomplete="new-password"
-              minlength="8"
-              required
-            />
-            <span class="auth-dica">Mínimo de 8 caracteres.</span>
-          </label>
-
-          <!-- O aceite fica acima do botão: é a última coisa lida antes da
-               ação, e não uma letra miúda depois dela. -->
-          <label class="auth-termos" :class="{ 'auth-termos--erro': erroCampo === 'termos' }">
-            <input v-model="aceitouTermos" type="checkbox" class="auth-termos-check" />
-            <span>
-              Li e compreendi os
-              <button type="button" class="auth-termos-link" @click="termos?.abrir()">
-                Termos e Condições de Uso
-              </button>
-              e concordo com eles.
-            </span>
-          </label>
-
-          <p v-if="error" class="ld-erro" role="alert">{{ error }}</p>
-
-          <button type="submit" class="ld-btn ld-btn--primary auth-cta" :disabled="loading">
-            <span v-if="loading" class="ld-spinner" aria-hidden="true" />
-            {{ loading ? 'Criando conta…' : 'Criar conta' }}
-          </button>
-        </form>
-
-        <template v-if="providers?.google">
-          <div class="auth-separador" role="separator">ou</div>
-          <button type="button" class="ld-btn ld-btn--secondary auth-cta" @click="entrarComGoogle">
-            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.66-.22-2.45H12v4.64h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.09 3.57-5.16 3.57-8.81Z"/><!-- ds:permitido: logo do Google -->
-              <path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.87-3c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.72-4.96H1.29v3.1A12 12 0 0 0 12 24Z"/><!-- ds:permitido: logo do Google -->
-              <path fill="#FBBC05" d="M5.28 14.28a7.2 7.2 0 0 1 0-4.56v-3.1H1.29a12 12 0 0 0 0 10.76l3.99-3.1Z"/><!-- ds:permitido: logo do Google -->
-              <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.6 4.59 1.79l3.44-3.44A11.98 11.98 0 0 0 1.29 6.62l3.99 3.1C6.22 6.87 8.87 4.76 12 4.76Z"/><!-- ds:permitido: logo do Google -->
-            </svg>
-            Continuar com Google
-          </button>
-        </template>
-      </section>
-
-      <p class="auth-troca">
-        Já tem conta?
-        <NuxtLink :to="{ path: '/auth/login', query: route.query }">Entrar</NuxtLink>
+  <AuthMoldura>
+    <section v-if="aguardandoVerificacao" class="ld-painel auth-painel">
+      <h1 class="titulo-2">Confirme seu e-mail</h1>
+      <p class="auth-nota">
+        Enviamos um link de confirmação para <strong>{{ email }}</strong>. Abra o link para
+        ativar sua conta e entrar — ele vale por 1 hora.
       </p>
-    </main>
+      <p class="auth-nota">
+        Não chegou? Confira a caixa de spam ou
+        <NuxtLink to="/auth/login">tente entrar</NuxtLink> para receber um novo link.
+      </p>
+    </section>
 
-    <TermosModal ref="termos" />
-  </div>
+    <section v-else class="ld-painel auth-painel">
+      <h1 class="titulo-2">Criar conta</h1>
+      <p class="auth-nota">
+        A primeira análise de matrícula é grátis, e você ainda ganha 150 créditos para as demais
+        ferramentas — sem cartão de crédito.
+      </p>
+      <form class="auth-form" novalidate @submit.prevent="register">
+        <label class="ld-campo">
+          <span class="ld-label">Nome</span>
+          <input
+            v-model="name"
+            class="ld-input"
+            type="text"
+            autocomplete="name"
+            placeholder="Seu nome completo"
+            required
+          />
+        </label>
+        <label v-if="!veioDeConvite" class="ld-campo">
+          <span class="ld-label">Empresa <span class="auth-opcional">(opcional)</span></span>
+          <input
+            v-model="company"
+            class="ld-input"
+            type="text"
+            autocomplete="organization"
+            maxlength="120"
+            placeholder="Nome do seu escritório ou cartório"
+          />
+          <span class="auth-dica">
+            Deixe em branco se você usa a Lidimus sozinho — dá para criar uma equipe depois.
+          </span>
+        </label>
+        <label class="ld-campo">
+          <span class="ld-label">E-mail</span>
+          <input
+            v-model="email"
+            class="ld-input"
+            :class="{ 'ld-input--erro': erroCampo === 'credenciais' }"
+            type="email"
+            autocomplete="email"
+            placeholder="voce@escritorio.com.br"
+            required
+          />
+        </label>
+        <label class="ld-campo">
+          <span class="ld-label">Senha</span>
+          <input
+            v-model="password"
+            class="ld-input"
+            :class="{ 'ld-input--erro': erroCampo === 'credenciais' }"
+            type="password"
+            autocomplete="new-password"
+            minlength="8"
+            required
+          />
+          <span class="auth-dica">Mínimo de 8 caracteres.</span>
+        </label>
+
+        <!-- O aceite fica acima do botão: é a última coisa lida antes da
+             ação, e não uma letra miúda depois dela. -->
+        <label class="auth-termos" :class="{ 'auth-termos--erro': erroCampo === 'termos' }">
+          <input v-model="aceitouTermos" type="checkbox" class="auth-termos-check" />
+          <span>
+            Li e compreendi os
+            <button type="button" class="auth-termos-link" @click="termos?.abrir()">
+              Termos e Condições de Uso
+            </button>
+            e concordo com eles.
+          </span>
+        </label>
+
+        <p v-if="error" class="ld-erro" role="alert">{{ error }}</p>
+
+        <button type="submit" class="ld-btn ld-btn--primary auth-cta" :disabled="loading">
+          <span v-if="loading" class="ld-spinner" aria-hidden="true" />
+          {{ loading ? 'Criando conta…' : 'Criar conta' }}
+        </button>
+      </form>
+
+      <template v-if="providers?.google">
+        <div class="auth-separador" role="separator">ou</div>
+        <button type="button" class="ld-btn ld-btn--secondary auth-cta" @click="entrarComGoogle">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.66-.22-2.45H12v4.64h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.09 3.57-5.16 3.57-8.81Z"/><!-- ds:permitido: logo do Google -->
+            <path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.87-3c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.72-4.96H1.29v3.1A12 12 0 0 0 12 24Z"/><!-- ds:permitido: logo do Google -->
+            <path fill="#FBBC05" d="M5.28 14.28a7.2 7.2 0 0 1 0-4.56v-3.1H1.29a12 12 0 0 0 0 10.76l3.99-3.1Z"/><!-- ds:permitido: logo do Google -->
+            <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.6 4.59 1.79l3.44-3.44A11.98 11.98 0 0 0 1.29 6.62l3.99 3.1C6.22 6.87 8.87 4.76 12 4.76Z"/><!-- ds:permitido: logo do Google -->
+          </svg>
+          Continuar com Google
+        </button>
+      </template>
+    </section>
+
+    <p class="auth-troca">
+      Já tem conta?
+      <NuxtLink :to="{ path: '/auth/login', query: route.query }">Entrar</NuxtLink>
+    </p>
+  <TermosModal ref="termos" />
+  </AuthMoldura>
 </template>
 
 <style scoped>
-.auth {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--ld-papel);
-  color: var(--ld-tinta);
-  font-family: var(--ld-font-sans);
-  padding: var(--ld-space-lg) var(--ld-space-md);
-}
-.auth-caixa {
-  width: 100%;
-  max-width: 24rem;
-}
-.auth-marca {
-  display: flex;
-  justify-content: center;
-  margin-bottom: var(--ld-space-lg);
-}
-.auth-marca-logo {
-  display: block;
-  /* logo empilhado: 72px de altura dá 120px de largura, acima do mínimo de 96px do design system */
-  height: 72px;
-  width: auto;
-}
-.auth-painel {
-  padding: var(--ld-space-xl) var(--ld-space-lg);
-}
-.auth-painel h1 {
-  margin: 0 0 var(--ld-space-xs);
-  font-family: var(--ld-font-serif);
-  font-weight: 600;
-  font-size: 1.5rem;
-  line-height: 1.2;
-}
-.auth-nota {
-  margin: 0 0 var(--ld-space-lg);
-  font-size: 0.875rem;
-  color: var(--ld-tinta-suave);
-}
-.auth-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ld-space-md);
-}
-.auth-dica {
-  font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
-}
+/* A moldura e as peças comuns (painel, formulário, dica, separador, troca)
+   vêm de components/AuthMoldura.vue. */
+
 /* "(opcional)" é qualificador do rótulo, não parte dele: peso e cor abaixo do
    nome do campo para não competir com ele na varredura vertical do formulário. */
 .auth-opcional {
   font-weight: 400;
-  color: var(--ld-tinta-suave);
+  color: var(--texto-suave);
 }
 /* ── Aceite dos termos ──────────────────────────────────── */
 .auth-termos {
   display: flex;
   align-items: flex-start;
-  gap: var(--ld-space-sm);
-  font-size: 0.8125rem;
-  line-height: 1.45;
-  color: var(--ld-tinta-suave);
+  gap: var(--espaco-2);
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--texto-suave);
   cursor: pointer;
 }
 .auth-termos-check {
@@ -318,7 +265,7 @@ async function register() {
   margin-top: 1px;
   width: 1rem;
   height: 1rem;
-  accent-color: var(--ld-verde);
+  accent-color: var(--petroleo);
   cursor: pointer;
 }
 /* Abre o modal, então é botão — mas lê como link, que é o que a pessoa procura
@@ -328,56 +275,21 @@ async function register() {
   border: none;
   background: none;
   font: inherit;
-  color: var(--ld-verde);
+  color: var(--petroleo);
   font-weight: 600;
   text-decoration: underline;
   cursor: pointer;
 }
 .auth-termos-link:hover {
-  color: var(--ld-verde-profundo);
+  color: var(--marinho);
 }
-/* Mesmos tokens de .ld-erro e .ld-input--erro: a tinta do carimbo no texto, o
-   carimbo na moldura. */
+/* Mesma cor de .ld-erro e .ld-input--erro: perigo no texto e na moldura. */
 .auth-termos--erro,
 .auth-termos--erro .auth-termos-link {
-  color: var(--ld-carimbo-tinta);
+  color: var(--perigo);
 }
 .auth-termos--erro .auth-termos-check {
-  outline: 2px solid var(--ld-carimbo);
+  outline: 2px solid var(--perigo);
   outline-offset: 2px;
-}
-
-.auth-cta {
-  width: 100%;
-  margin-top: var(--ld-space-sm);
-}
-.auth-separador {
-  display: flex;
-  align-items: center;
-  gap: var(--ld-space-sm);
-  margin: var(--ld-space-md) 0;
-  font-size: 0.8125rem;
-  color: var(--ld-tinta-suave);
-}
-.auth-separador::before,
-.auth-separador::after {
-  content: '';
-  flex: 1;
-  border-top: 1px solid var(--ld-filete);
-}
-.auth-troca {
-  margin: var(--ld-space-lg) 0 0;
-  text-align: center;
-  font-size: 0.9375rem;
-  color: var(--ld-tinta-suave);
-}
-.auth-troca a {
-  color: var(--ld-verde);
-  font-weight: 600;
-  text-decoration: none;
-}
-.auth-troca a:hover {
-  color: var(--ld-verde-profundo);
-  text-decoration: underline;
 }
 </style>

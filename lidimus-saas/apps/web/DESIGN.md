@@ -143,10 +143,15 @@ components:
 
 ### Migração (rebrand de 14/12/2026, para o lançamento)
 1. **Fase 1 (feita):** tokens, fonte, logos e apelidos. O app inteiro já está em marinho, petróleo e Exo 2, com o layout antigo.
-2. **Fase 2:** cada grupo de telas ganha o layout do sistema e troca `--ld-*`/`--color-*` pelos nomes novos: landing e autenticação; painel e matrículas (envio, acompanhamento, relatório); ferramentas (croqui, KML, autenticidade, injeção); conta, planos, admin, docs e páginas legais. Os componentes do design system (`EtiquetaRisco`, `Icone`, `Quadro`, `CartaoFuncionalidade`, `FaixaBeneficios`) entram como componentes Vue em `components/ds/` na primeira tela que precisar deles.
+2. **Fase 2:** cada grupo de telas ganha o layout do sistema e troca `--ld-*`/`--color-*` pelos nomes novos:
+   - **Feito:** landing (`pages/index.vue`), autenticação e convite (todas pela moldura `components/AuthMoldura.vue`), selo e modal BETA, aviso de cookies, e as primitivas globais `.ld-btn`, `.ld-campo`, `.ld-input`, `.ld-erro` e `.ld-painel`.
+   - **Falta:** painel e matrículas (envio, acompanhamento, relatório); ferramentas (croqui, KML, autenticidade, injeção); conta, planos, admin, docs e páginas legais.
 3. **Fase 3:** apagar os apelidos de `lidimus.css`.
 
 Enquanto a fase 2 não termina, uma tela com layout "Modernista" (réguas de 2px, cantos retos, caixa-alta condensada) já vestida com as cores novas é o estado esperado, não um bug.
+
+### Componentes do design system em Vue (`components/ds/`)
+Tradução fiel dos componentes do artefato, com auto-import do Nuxt pelo prefixo da pasta: `<DsIcone nome="escudo" />`, `<DsQuadro tipo="entrada|nucleo|saida" titulo itens />`, `<DsCartaoFuncionalidade icone titulo itens />`, `<DsFaixaBeneficios titulo itens />`, `<DsEtiquetaRisco nivel="baixo|medio|alto" />` e `<DsRodapeLema />`. As classes são `ds-*` (e não `ld-*`, como no artefato) porque `.ld-selo` e outras já existem no app com outro sentido. O `DsIcone` traz os 11 desenhos do sistema e, num bloco separado, os equivalentes do Lucide que faltavam (`seta-baixo`, `mapa`, `check`, `mais`, `menos`, `menu`, `fechar`). O `SeloLamina` não foi portado: é peça de material comercial.
 
 ## 1. Overview
 
