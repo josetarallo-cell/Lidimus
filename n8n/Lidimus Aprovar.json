@@ -292,7 +292,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "http://evolution-api:8080/message/sendText/daily-tasks",
+        "url": "http://evolution-api:8080/message/sendText/Whats2Kanban",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
