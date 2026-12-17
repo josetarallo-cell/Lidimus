@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Medidor em semicírculo: fatias iguais em gradiente verde→vermelho, uma agulha
+// Medidor em semicírculo: fatias iguais em gradiente pastel verde→vermelho, uma agulha
 // apontando a fatia atual e um rótulo de uma palavra por fatia. Nada de números
 // — a posição da agulha e a palavra já dizem tudo, e quem quiser a frase inteira
 // passa o mouse ou chega no rótulo com Tab.
@@ -13,7 +13,6 @@
 // o branco das folhas de resultado (desde o design system de 14/12/2026).
 
 export type FatiaMedidor = {
-  cor: string
   rotuloCurto: string
   tituloCarimbo: string
   textoCarimbo: string
@@ -40,14 +39,43 @@ function anguloDaFatia(i: number): number {
 
 const anguloAgulha = computed(() => anguloDaFatia(props.indiceAtual))
 
+// A cor de cada fatia sai da posição dela, e não de quem usa o medidor: os dois
+// laudos (autenticidade e detector) têm escalas diferentes, mas a mesma paleta,
+// e lêem-se como um instrumento só. Até 17/12/2026 cada um trazia a sua lista
+// de cores, e elas já tinham divergido.
+//
+// Escala pastel. O matiz vem dos tokens de risco (verde → alerta → perigo,
+// interpolado em OKLCH, que passa pelo amarelo em vez do marrom que a mistura
+// em sRGB dava); a luminosidade e o croma são fixados aqui. Os tokens são cores
+// de TEXTO, escuras para passar contraste, e o anel pintado com eles virou um
+// bloco pesado na folha branca quando o design system de 14/12/2026 os
+// escureceu. Clarear misturando com branco não serve: o croma cai junto e as
+// fatias ficam cinzentas, as quatro de risco quase iguais. A luminosidade desce
+// um pouco e o croma sobe para o lado grave, para a ponta vermelha pesar mais
+// que a verde sem voltar a escurecer. A cor nunca fala sozinha: cada fatia tem
+// o rótulo escrito (Regra do Rótulo, DESIGN.md).
+function corDaFatia(i: number): string {
+  const t = props.fatias.length > 1 ? i / (props.fatias.length - 1) : 0
+  const pct = (x: number) => `${Math.round(x * 100)}%`
+  const matiz =
+    t <= 0.5
+      ? `color-mix(in oklch, var(--verde) ${pct(1 - t * 2)}, var(--alerta))`
+      : `color-mix(in oklch, var(--alerta) ${pct(1 - (t - 0.5) * 2)}, var(--perigo))`
+  const luz = 0.86 - 0.1 * t
+  const croma = 0.09 + 0.04 * t
+  return `oklch(from ${matiz} ${luz.toFixed(3)} ${croma.toFixed(3)} h)`
+}
+
+const cores = computed(() => props.fatias.map((_, i) => corDaFatia(i)))
+
 // `conic-gradient(from 270deg…)` começa a contagem apontando para a esquerda
 // (9h) e soma no sentido horário — exatamente o percurso esquerda → topo →
 // direita que o medidor precisa; a metade de baixo (180°–360°) fica transparente
 // porque o palco só mostra a metade de cima (ver .medidor-arco no <style>).
 const gradiente = computed(() => {
   const passo = 180 / props.fatias.length
-  const paradas = props.fatias.map(
-    (f, i) => `${f.cor} ${(i * passo).toFixed(2)}deg ${((i + 1) * passo).toFixed(2)}deg`,
+  const paradas = cores.value.map(
+    (cor, i) => `${cor} ${(i * passo).toFixed(2)}deg ${((i + 1) * passo).toFixed(2)}deg`,
   )
   return `conic-gradient(from 270deg, ${paradas.join(', ')}, transparent 180deg 360deg)`
 })
@@ -115,7 +143,7 @@ function ladoTooltip(i: number): 'esquerda' | 'centro' | 'direita' {
         :class="{ 'medidor-rotulo--atual': i === indiceAtual }"
         :style="posicoes[i]"
       >
-        <span class="medidor-rotulo-ponto" :style="{ background: fatia.cor }" aria-hidden="true"></span>
+        <span class="medidor-rotulo-ponto" :style="{ background: cores[i] }" aria-hidden="true"></span>
         {{ fatia.rotuloCurto }}
         <span v-if="i === indiceAtual" class="sr-only"> — {{ notaAtual }}</span>
         <span class="medidor-tooltip" :class="`medidor-tooltip--${ladoTooltip(i)}`" role="tooltip">

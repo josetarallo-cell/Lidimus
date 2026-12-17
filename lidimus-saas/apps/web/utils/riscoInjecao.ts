@@ -40,8 +40,6 @@ export type NivelInjecao =
 export type ItemNivel = {
   nivel: NivelInjecao
   faixa: FaixaRisco
-  /** Cor da fatia no medidor — gradiente contínuo verde→vermelho */
-  cor: string
   /** A palavra que aparece junto do medidor */
   rotuloCurto: string
   /** Título do selo no cabeçalho do bloco */
@@ -54,14 +52,14 @@ export type ItemNivel = {
 }
 
 // Os sete níveis, do mais benigno ao mais grave — a ordem é a do medidor, da
-// esquerda (verde) para a direita (vermelho). As cores são as mesmas do medidor
-// de autenticidade da matrícula: dois medidores com escalas diferentes mas
-// paleta igual leem-se como um instrumento só.
+// esquerda (verde) para a direita (vermelho). As cores não moram aqui: o
+// MedidorArco as tira da posição da fatia, e assim o medidor do detector e o de
+// autenticidade da matrícula têm sempre a mesma paleta, lendo-se como um
+// instrumento só.
 export const NIVEIS_INJECAO: ItemNivel[] = [
   {
     nivel: 'limpo',
     faixa: 'baixo',
-    cor: '#2f7d4f',
     rotuloCurto: 'Limpo',
     titulo: 'Nada encontrado',
     tituloCarimbo: 'nada encontrado',
@@ -73,7 +71,6 @@ export const NIVEIS_INJECAO: ItemNivel[] = [
   {
     nivel: 'atipico',
     faixa: 'medio',
-    cor: '#6fae6b',
     rotuloCurto: 'Atípico',
     titulo: 'Sinais atípicos',
     tituloCarimbo: 'sinais atípicos',
@@ -85,7 +82,6 @@ export const NIVEIS_INJECAO: ItemNivel[] = [
   {
     nivel: 'oculto',
     faixa: 'medio',
-    cor: '#b9c94f',
     rotuloCurto: 'Oculto',
     titulo: 'Conteúdo oculto',
     tituloCarimbo: 'conteúdo oculto',
@@ -97,7 +93,6 @@ export const NIVEIS_INJECAO: ItemNivel[] = [
   {
     nivel: 'dirigido',
     faixa: 'alto',
-    cor: '#e8c34a',
     rotuloCurto: 'Dirigido',
     titulo: 'Instrução à vista',
     tituloCarimbo: 'instrução à vista',
@@ -109,7 +104,6 @@ export const NIVEIS_INJECAO: ItemNivel[] = [
   {
     nivel: 'injetado',
     faixa: 'alto',
-    cor: '#e2954a',
     rotuloCurto: 'Injetado',
     titulo: 'Instrução escondida',
     tituloCarimbo: 'instrução escondida',
@@ -121,7 +115,6 @@ export const NIVEIS_INJECAO: ItemNivel[] = [
   {
     nivel: 'camuflado',
     faixa: 'critico',
-    cor: '#d16a4a',
     rotuloCurto: 'Camuflado',
     titulo: 'Instrução camuflada',
     tituloCarimbo: 'instrução camuflada',
@@ -133,7 +126,6 @@ export const NIVEIS_INJECAO: ItemNivel[] = [
   {
     nivel: 'coordenado',
     faixa: 'critico',
-    cor: '#a51e24',
     rotuloCurto: 'Coordenado',
     titulo: 'Ataque em várias camadas',
     tituloCarimbo: 'ataque em várias camadas',
