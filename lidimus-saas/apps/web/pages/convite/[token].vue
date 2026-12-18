@@ -34,7 +34,7 @@ async function aceitar() {
   aceitando.value = true
   try {
     await $fetch(`/api/invites/${token}/accept`, { method: 'POST' })
-    await navigateTo('/dashboard')
+    await navigateTo('/ferramentas')
   } catch (e: unknown) {
     erro.value =
       (e as { data?: { message?: string } })?.data?.message ??

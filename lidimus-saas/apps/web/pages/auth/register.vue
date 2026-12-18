@@ -27,7 +27,7 @@ const route = useRoute()
 // conta. Só caminhos internos — `redirect` absoluto viraria trampolim externo.
 const destino = computed(() => {
   const r = route.query.redirect
-  return typeof r === 'string' && r.startsWith('/') && !r.startsWith('//') ? r : '/dashboard'
+  return typeof r === 'string' && r.startsWith('/') && !r.startsWith('//') ? r : '/ferramentas'
 })
 
 // Quem foi convidado já tem organização esperando: perguntar a empresa aqui

@@ -3,7 +3,7 @@ useHead({ title: 'Custos — Lidimus' })
 
 const { data: me } = await useFetch('/api/me')
 if (!me.value?.isPlatformAdmin) {
-  await navigateTo('/dashboard')
+  await navigateTo('/ferramentas')
 }
 
 type ModeloLinha = {

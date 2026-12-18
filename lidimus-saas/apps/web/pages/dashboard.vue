@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { JobListado } from '~/composables/useJobApresentacao'
 
+// Desde 17/12/2026 o Painel é a segunda parada: quem entra cai na central de
+// ferramentas (pages/ferramentas.vue) e vem aqui para rever resultados.
 useHead({ title: 'Painel — Lidimus' })
 
 const PAGE_SIZE = 20
@@ -49,26 +51,9 @@ const matriculaDeCortesia = computed(
     (acesso.value?.cortesiasMatricula ?? 0) > 0,
 )
 
-// Boas-vindas do primeiro acesso — o painel é onde todo mundo cai depois de
-// confirmar o e-mail, então é aqui que a tela aparece (uma vez só).
-const { data: me } = await useFetch('/api/me')
+// As boas-vindas do primeiro acesso saíram daqui em 17/12/2026: moram na
+// central de ferramentas, que é onde a pessoa cai depois de entrar.
 const { data: equipeInfo } = await useFetch('/api/account/team')
-const mostrarBoasVindas = ref(me.value?.welcomed === false)
-
-// Pergunta a empresa só a quem chegou sem ela (Google, ou conta anterior ao
-// campo) e é dono da própria organização — convidado recebe a organização
-// pronta e não deve renomeá-la.
-const pedirEmpresa = computed(() => !me.value?.company && me.value?.donoDaOrg === true)
-
-async function encerrarBoasVindas(empresa: string) {
-  mostrarBoasVindas.value = false
-  // Se a marcação falhar, a tela volta no próximo acesso — incômodo pequeno,
-  // e melhor do que travar o painel por causa de um aviso de cortesia.
-  await $fetch('/api/account/welcome', {
-    method: 'POST',
-    body: empresa ? { company: empresa } : {},
-  }).catch(() => {})
-}
 
 const jobList = computed(() => jobData.value?.items ?? [])
 const totalPaginas = computed(() => Math.max(1, Math.ceil((jobData.value?.total ?? 0) / PAGE_SIZE)))
@@ -101,16 +86,13 @@ onMounted(() => {
 
 <template>
   <div>
-    <BoasVindas
-      v-if="mostrarBoasVindas"
-      :nome="me?.name"
-      :pedir-empresa="pedirEmpresa"
-      @fechar="encerrarBoasVindas"
-    />
-
     <header class="painel-cabecalho">
-      <h1 class="titulo-1">Painel</h1>
+      <div>
+        <h1 class="titulo-1">Painel</h1>
+        <p class="painel-sub">Os resultados das suas análises, por ferramenta.</p>
+      </div>
       <div class="painel-acoes">
+        <NuxtLink to="/ferramentas" class="ld-btn ld-btn--secondary ld-btn--sm">Nova análise</NuxtLink>
         <NuxtLink to="/conta/creditos" class="painel-saldo" title="Ver histórico de créditos">
           <span class="rotulo painel-saldo-rotulo">Saldo</span>
           <span class="painel-saldo-valor">{{ creditos?.balance ?? 0 }}</span>
@@ -231,6 +213,12 @@ onMounted(() => {
 .painel-cabecalho h1 {
   margin: 0;
   color: var(--texto);
+}
+.painel-sub {
+  margin: var(--espaco-1) 0 0;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--texto-suave);
 }
 @media (max-width: 640px) {
   .painel-cabecalho h1 {

@@ -3,7 +3,7 @@ useHead({ title: 'Clientes — Lidimus' })
 
 const { data: me } = await useFetch('/api/me')
 if (!me.value?.isPlatformAdmin) {
-  await navigateTo('/dashboard')
+  await navigateTo('/ferramentas')
 }
 
 const { data: clientes, refresh } = await useFetch('/api/admin/clients')

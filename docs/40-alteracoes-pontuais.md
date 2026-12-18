@@ -8,9 +8,11 @@ Mapa de "onde fica cada coisa" e como fazer um hotfix com segurança.
 lidimus-saas/
 ├── apps/web/
 │   ├── pages/                    # rotas (Nuxt file-based routing)
-│   │   ├── index.vue             # landing pública
-│   │   ├── auth/login.vue, register.vue
-│   │   ├── dashboard.vue         # painel de análises do usuário
+│   │   ├── index.vue             # raiz: tela de entrar + "Começar agora"/"Ver as ferramentas" (desde 17/12/2026)
+│   │   ├── conheca.vue           # apresentação pública (a antiga landing: ferramentas, planos, dúvidas)
+│   │   ├── auth/login.vue, register.vue  # o formulário de entrar é components/FormularioEntrar.vue
+│   │   ├── ferramentas.vue       # central de ferramentas: onde o usuário cai depois de entrar
+│   │   ├── dashboard.vue         # Painel: resultados das análises (segunda parada)
 │   │   ├── matriculas/           # index.vue = upload (1 a 10 PDFs); [id].vue = parecer (a "prancha")
 │   │   │   └── lote/[id].vue     # acompanhamento de um envio em lote
 │   │   ├── kml/                  # index.vue = upload; [id].vue = memorial

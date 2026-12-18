@@ -2,7 +2,8 @@
 // Antes deste middleware as APIs já respondiam 401 (nenhum dado vazava), mas o
 // esqueleto das páginas renderizava para visitantes deslogados.
 //
-// Rotas públicas: landing, o fluxo de autenticação, a tela de convite — que
+// Rotas públicas: a raiz (tela de entrar), a apresentação (/conheca), o fluxo
+// de autenticação, a tela de convite — que
 // precisa mostrar quem convidou antes de exigir conta (o aceite em si continua
 // exigindo sessão, no servidor) — e a documentação da API, que costuma ser lida
 // por quem faz a integração e não necessariamente tem login.
@@ -16,6 +17,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
   // que é exatamente a página que precisa abrir para quem ainda não tem conta.
   if (
     to.path === '/' ||
+    to.path === '/conheca' ||
     to.path === '/docs' ||
     to.path === '/privacidade' ||
     to.path === '/termos' ||

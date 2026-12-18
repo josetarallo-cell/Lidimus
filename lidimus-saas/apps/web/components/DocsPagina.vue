@@ -43,7 +43,7 @@ const rota = useRoute()
         </a>
         <div class="doc-topo-dir">
           <span v-if="selo" class="doc-selo">{{ selo }}</span>
-          <a href="/dashboard" class="doc-topo-link">Entrar</a>
+          <a href="/ferramentas" class="doc-topo-link">Entrar</a>
         </div>
       </div>
     </header>

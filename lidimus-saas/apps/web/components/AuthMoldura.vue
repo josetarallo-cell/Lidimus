@@ -7,6 +7,12 @@
 // Antes cada uma das cinco páginas repetia o mesmo CSS de moldura; agora ele
 // mora aqui, num <style> não escopado e preso a `.auth-moldura`, porque o
 // conteúdo do slot carrega o escopo da página e não o deste componente.
+//
+// O slot `acoes` (17/12/2026) leva os botões de quem ainda não tem conta
+// ("Começar agora", "Ver as ferramentas") para o painel marinho. Só a raiz o
+// usa. Em tela estreita o painel some, então o mesmo slot reaparece num cartão
+// marinho abaixo do formulário: sem ele o visitante no celular não teria como
+// chegar à apresentação.
 withDefaults(defineProps<{ largura?: string }>(), { largura: '26rem' })
 
 const ferramentas = [
@@ -34,6 +40,9 @@ const ferramentas = [
             {{ f.texto }}
           </li>
         </ul>
+        <div v-if="$slots.acoes" class="auth-moldura-acoes">
+          <slot name="acoes" />
+        </div>
       </div>
 
       <p class="rotulo auth-moldura-lema">
@@ -48,6 +57,9 @@ const ferramentas = [
           <img src="/logo.svg" alt="Lidimus — página inicial" />
         </NuxtLink>
         <slot />
+        <div v-if="$slots.acoes" class="auth-moldura-acoes auth-moldura-acoes--movel">
+          <slot name="acoes" />
+        </div>
       </div>
     </main>
   </div>
@@ -144,9 +156,76 @@ const ferramentas = [
   width: auto;
 }
 
+/* ── Ações sobre marinho (slot `acoes`) ─────────────────── */
+/* Os botões do sistema são desenhados para fundo claro: o hover do primário
+   vai a marinho (sumiria no painel) e a borda do secundário é `texto` (não se
+   veria). Aqui os dois ganham a versão para fundo escuro, com os pares
+   sobre-marinho/marinho, e o foco em turquesa, que é a cor permitida sobre
+   marinho (Regra do Fundo Escuro). */
+.auth-moldura-acoes {
+  margin-top: var(--espaco-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+.auth-moldura-acoes-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+}
+.auth-moldura .auth-moldura-acoes .ld-btn {
+  height: 48px;
+  padding: 0 var(--espaco-6);
+  font-size: 16px;
+}
+.auth-moldura .auth-moldura-acoes .ld-btn--primary:hover,
+.auth-moldura .auth-moldura-acoes .ld-btn--primary:active {
+  background: var(--fundo-elevado);
+  color: var(--marinho);
+}
+.auth-moldura .auth-moldura-acoes .ld-btn--secondary {
+  border-color: var(--sobre-marinho);
+  color: var(--sobre-marinho);
+}
+.auth-moldura .auth-moldura-acoes .ld-btn--secondary:hover,
+.auth-moldura .auth-moldura-acoes .ld-btn--secondary:active {
+  background: color-mix(in srgb, var(--sobre-marinho) 12%, transparent);
+  color: var(--sobre-marinho);
+}
+.auth-moldura .auth-moldura-acoes .ld-btn:focus-visible {
+  outline-color: var(--turquesa);
+}
+.auth-moldura-acoes-nota {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: color-mix(in srgb, var(--sobre-marinho) 85%, var(--marinho));
+}
+.auth-moldura-acoes-nota .ds-icone {
+  flex: none;
+  color: var(--turquesa);
+}
+.auth-moldura-acoes--movel {
+  display: none;
+}
+
 @media (max-width: 900px) {
   .auth-moldura {
     grid-template-columns: 1fr;
+  }
+  .auth-moldura-acoes--movel {
+    display: flex;
+    margin-top: var(--espaco-6);
+    padding: var(--espaco-6);
+    border-radius: var(--raio-cartao);
+    background: var(--marinho);
+    color: var(--sobre-marinho);
+  }
+  .auth-moldura-acoes--movel .ld-btn {
+    flex: 1 1 12rem;
   }
   .auth-moldura-marca {
     display: none;

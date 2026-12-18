@@ -1,10 +1,9 @@
 <script setup lang="ts">
 const { data: me } = await useFetch('/api/me')
-const { data: acesso } = await useAcesso()
 
 // Sem assinatura em vigor a pessoa ainda tem as ferramentas do piso (croqui,
 // memorial, detector) — dizer "Sem plano" é o que torna compreensível a
-// matrícula bloqueada logo ali no menu.
+// matrícula bloqueada na central de ferramentas.
 const planoRotulo = computed(() => (me.value?.planName ? `Plano ${me.value.planName}` : 'Sem plano'))
 
 const saindo = ref(false)
@@ -21,9 +20,13 @@ async function sair() {
   }
 }
 
-// ── Dropdown "Ferramentas" ──────────────────────────────────────────────────
+// ── Navegação ───────────────────────────────────────────────────────────────
+// Até 17/12/2026 "Ferramentas" era um menu suspenso ao lado do "Painel". Desde
+// então é a página inicial do app (pages/ferramentas.vue), com as quatro
+// ferramentas à mão, e vem primeiro; o Painel, com os resultados, é o segundo.
+// O item acende também dentro de cada ferramenta, para a pessoa saber onde está.
 const route = useRoute()
-const FERRAMENTAS_ROTAS = ['/matriculas', '/croqui', '/kml', '/injection']
+const FERRAMENTAS_ROTAS = ['/ferramentas', '/matriculas', '/croqui', '/kml', '/injection']
 const ferramentasAtivo = computed(() => FERRAMENTAS_ROTAS.some((r) => route.path.startsWith(r)))
 // /conta e /conta/creditos são páginas irmãs, não pai e filha: o
 // router-link-active do Vue Router não acende "Conta" nas subpáginas. Idem Admin.
@@ -34,28 +37,6 @@ const adminAtivo = computed(() => route.path.startsWith('/admin'))
 // o quadro abre além dos 72rem do resto do app (ver .app-shell--largo).
 const quadroLargo = computed(() => route.path.startsWith('/admin'))
 
-const ferramentasAberto = ref(false)
-const ferramentasRef = ref<HTMLElement | null>(null)
-
-function aoClicarFora(e: MouseEvent) {
-  if (ferramentasRef.value && !ferramentasRef.value.contains(e.target as Node)) {
-    ferramentasAberto.value = false
-  }
-}
-function aoPressionarEsc(e: KeyboardEvent) {
-  if (e.key === 'Escape') ferramentasAberto.value = false
-}
-onMounted(() => {
-  document.addEventListener('click', aoClicarFora)
-  document.addEventListener('keydown', aoPressionarEsc)
-})
-onBeforeUnmount(() => {
-  document.removeEventListener('click', aoClicarFora)
-  document.removeEventListener('keydown', aoPressionarEsc)
-})
-watch(() => route.path, () => {
-  ferramentasAberto.value = false
-})
 </script>
 
 <template>
@@ -65,7 +46,7 @@ watch(() => route.path, () => {
     <header class="app-header">
       <div class="app-header-inner">
         <div class="app-brand-bloco">
-          <NuxtLink to="/dashboard" class="app-brand">
+          <NuxtLink to="/ferramentas" class="app-brand">
             <img src="/logo-simbolo.svg" alt="Lidimus" class="app-brand-logo" />
           </NuxtLink>
           <SeloBeta />
@@ -78,43 +59,14 @@ watch(() => route.path, () => {
           </NuxtLink>
         </div>
         <nav class="app-nav" aria-label="Principal">
+          <NuxtLink
+            to="/ferramentas"
+            class="app-nav-link"
+            :class="{ 'router-link-active': ferramentasAtivo }"
+          >
+            Ferramentas
+          </NuxtLink>
           <NuxtLink to="/dashboard" class="app-nav-link">Painel</NuxtLink>
-          <div ref="ferramentasRef" class="app-nav-dropdown">
-            <button
-              type="button"
-              class="app-nav-link app-nav-link--dropdown"
-              :class="{ 'router-link-active': ferramentasAtivo }"
-              aria-haspopup="true"
-              :aria-expanded="ferramentasAberto"
-              @click="ferramentasAberto = !ferramentasAberto"
-            >
-              Ferramentas
-              <DsIcone
-                nome="chevron"
-                :tamanho="14"
-                class="app-nav-dropdown-caret"
-                :class="{ 'app-nav-dropdown-caret--aberto': ferramentasAberto }"
-              />
-            </button>
-            <div v-if="ferramentasAberto" class="app-nav-dropdown-painel" role="menu">
-              <!-- O item continua visível quando o plano não libera: a própria
-                   página explica o porquê e oferece o caminho. Esconder a
-                   ferramenta esconderia também o motivo de assinar. -->
-              <NuxtLink to="/matriculas" class="app-nav-dropdown-item" role="menuitem" @click="ferramentasAberto = false">
-                Matrículas
-                <span v-if="acesso && !acesso.podeMatricula" class="rotulo app-nav-dropdown-tag">Essencial</span>
-              </NuxtLink>
-              <NuxtLink to="/croqui" class="app-nav-dropdown-item" role="menuitem" @click="ferramentasAberto = false">
-                Croqui
-              </NuxtLink>
-              <NuxtLink to="/kml" class="app-nav-dropdown-item" role="menuitem" @click="ferramentasAberto = false">
-                Memoriais
-              </NuxtLink>
-              <NuxtLink to="/injection" class="app-nav-dropdown-item" role="menuitem" @click="ferramentasAberto = false">
-                Detector
-              </NuxtLink>
-            </div>
-          </div>
           <NuxtLink to="/conta" class="app-nav-link" :class="{ 'router-link-active': contaAtiva }">Conta</NuxtLink>
           <NuxtLink
             v-if="me?.isPlatformAdmin"
@@ -304,64 +256,6 @@ watch(() => route.path, () => {
   color: var(--texto);
   font-weight: 600;
   border-bottom-color: var(--petroleo);
-}
-
-/* Dropdown "Ferramentas" — agrupa Matrículas / Croqui / Memoriais / Detector. */
-.app-nav-dropdown {
-  position: relative;
-  height: 100%;
-}
-.app-nav-link--dropdown {
-  gap: var(--espaco-1);
-}
-.app-nav-dropdown-caret {
-  transition: transform var(--ld-dur-estado) var(--ld-ease);
-}
-.app-nav-dropdown-caret--aberto {
-  transform: rotate(180deg);
-}
-.app-nav-dropdown-painel {
-  position: absolute;
-  top: calc(100% + var(--espaco-1));
-  left: calc(-1 * var(--espaco-3));
-  z-index: var(--ld-z-dropdown);
-  min-width: 200px;
-  padding: var(--espaco-1);
-  background: var(--fundo-elevado);
-  border: 1px solid var(--linha);
-  border-radius: var(--raio-cartao);
-  box-shadow: var(--ld-shadow-flutuante);
-}
-.app-nav-dropdown-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--espaco-3);
-  padding: var(--espaco-2) var(--espaco-3);
-  border-radius: var(--raio-de-canto);
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--texto);
-  text-decoration: none;
-  transition: background var(--ld-dur-estado) var(--ld-ease), color var(--ld-dur-estado) var(--ld-ease);
-}
-.app-nav-dropdown-item:hover {
-  background: var(--fundo);
-  color: var(--petroleo);
-}
-.app-nav-dropdown-item.router-link-active {
-  color: var(--petroleo);
-  font-weight: 600;
-}
-/* Selo do item que o plano atual não libera — informa sem bloquear o clique. */
-.app-nav-dropdown-tag {
-  padding: 2px 6px;
-  border: 1px solid var(--texto-suave);
-  border-radius: var(--raio-de-canto);
-  font-size: 10px;
-  line-height: 14px;
-  text-transform: uppercase;
-  color: var(--texto-suave);
 }
 
 /* "Sair" é ação, não navegação: botão secundário, apartado dos links. */

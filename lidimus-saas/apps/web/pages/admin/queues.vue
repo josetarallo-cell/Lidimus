@@ -5,7 +5,7 @@ useHead({ title: 'Filas — Lidimus' })
 // checagem a página tentaria renderizar e só falharia silenciosamente na busca de dados.
 const { data: me } = await useFetch('/api/me')
 if (!me.value?.isPlatformAdmin) {
-  await navigateTo('/dashboard')
+  await navigateTo('/ferramentas')
 }
 
 // server: false — as estatísticas dependem do Redis; se ele estiver fora do ar,
