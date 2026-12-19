@@ -69,6 +69,19 @@ const outras = [
 // é a página onde a pessoa cai depois de confirmar o e-mail (ver o destino
 // padrão em FormularioEntrar.vue e register.vue).
 const { data: me } = await useFetch('/api/me')
+
+// Sócio Fundador com relatório por avaliar (18/12/2026): um lembrete discreto
+// na chegada. Só informa — a contrapartida não tem cobrança automática. A
+// consulta só sai para quem é fundador, e no cliente: a página não espera por
+// ela.
+const { data: fundador, execute: carregarFundador } = useFetch<{
+  socioFundador: { numero: number } | null
+  pendentes?: unknown[]
+}>('/api/fundador', { server: false, immediate: false })
+onMounted(() => {
+  if (me.value?.socioFundadorNumero) carregarFundador()
+})
+const fundadorPendentes = computed(() => fundador.value?.pendentes?.length ?? 0)
 const mostrarBoasVindas = ref(me.value?.welcomed === false)
 
 // Pergunta a empresa só a quem chegou sem ela (Google, ou conta anterior ao
@@ -126,6 +139,17 @@ onMounted(() => {
         <span class="ferr-saldo-unidade">créditos</span>
       </NuxtLink>
     </header>
+
+    <NuxtLink v-if="fundadorPendentes" to="/conta/fundador" class="ferr-fundador">
+      <span class="rotulo ferr-fundador-rotulo">
+        <DsIcone nome="escudo" :tamanho="16" /> Sócio Fundador nº {{ fundador?.socioFundador?.numero }}
+      </span>
+      <span class="ferr-fundador-texto">
+        {{ fundadorPendentes }}
+        {{ fundadorPendentes === 1 ? 'relatório aguarda' : 'relatórios aguardam' }} a sua avaliação
+      </span>
+      <span class="ferr-fundador-acao">Ver <DsIcone nome="seta" :tamanho="16" /></span>
+    </NuxtLink>
 
     <!-- ── Matrícula, em destaque ── -->
     <NuxtLink to="/matriculas" class="ferr-cartao ferr-cartao--destaque">
@@ -198,6 +222,45 @@ onMounted(() => {
 .ferr-cabecalho h1 {
   margin: 0;
   color: var(--texto);
+}
+.ferr-fundador {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--espaco-2) var(--espaco-4);
+  margin-bottom: var(--espaco-6);
+  padding: var(--espaco-3) var(--espaco-4);
+  border: 1px solid color-mix(in srgb, var(--petroleo) 35%, var(--fundo-elevado));
+  border-radius: var(--raio-cartao);
+  background: color-mix(in srgb, var(--petroleo) 6%, var(--fundo-elevado));
+  color: var(--texto);
+  text-decoration: none;
+  transition: border-color var(--ld-dur-estado) var(--ld-ease);
+}
+.ferr-fundador:hover {
+  border-color: var(--petroleo);
+}
+.ferr-fundador:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+}
+.ferr-fundador-rotulo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  text-transform: uppercase;
+  color: var(--petroleo);
+}
+.ferr-fundador-texto {
+  font-size: 15px;
+}
+.ferr-fundador-acao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-1);
+  margin-left: auto;
+  font-weight: 600;
+  color: var(--petroleo);
 }
 .ferr-sub {
   margin: var(--espaco-1) 0 0;

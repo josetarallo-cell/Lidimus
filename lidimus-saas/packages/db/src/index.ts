@@ -13,6 +13,7 @@ export * from './schema.ts'
 export * from './credits.ts'
 export * from './planos.ts'
 export * from './apiKey.ts'
+export * from './feedback.ts'
 export { schema }
 
 export function createDb(connectionString: string) {

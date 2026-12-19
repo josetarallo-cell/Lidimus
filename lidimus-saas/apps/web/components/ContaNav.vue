@@ -31,6 +31,17 @@ const mostrarApi = computed(() => me.value?.donoDaOrg === true && acesso.value?.
     >
       API
     </NuxtLink>
+    <!-- Sócios Fundadores (18/12/2026): a contrapartida do desconto é avaliar
+         os relatórios, e é aqui que a equipe acompanha o que falta e o que foi
+         feito com cada apontamento. -->
+    <NuxtLink
+      v-if="me?.socioFundadorNumero"
+      to="/conta/fundador"
+      class="conta-nav-link"
+      active-class="conta-nav-link--ativa"
+    >
+      Sócio Fundador
+    </NuxtLink>
   </nav>
 </template>
 

@@ -189,3 +189,16 @@ Se ambos respondem (`200`, `{"status":"ok"}`), produção está inteira e não h
 **Causa:** as colunas da Lidimus são `timestamp without time zone`. O que o app grava chega em UTC (o Drizzle manda ISO), mas o `default now()` sai no fuso da sessão. O Postgres da VPS herdou `America/Sao_Paulo` do `TZ` do container, que o `initdb` gravou no `postgresql.conf`. A produção do PC sempre rodou em UTC. Com fusos misturados, toda comparação com `now()` (sessão vencida, prazo de convite, fim do período do plano) erra por 3 h.
 
 **Solução:** UTC na role, não no servidor. A Evolution, que divide o mesmo Postgres, sempre rodou em São Paulo com o mesmo tipo de coluna, por isso o servidor fica como está. O `deploy/vps/postgres-init/01-bancos.sh` faz `ALTER ROLE lidimus SET timezone TO 'UTC'`. Em volume antigo, rode isso à mão e reinicie web e worker (o fuso vale a partir da próxima conexão). Conferir: `psql -U lidimus -d lidimus -Atc "show timezone"` deve responder `UTC`.
+
+---
+
+### Subconsulta com `sql` do Drizzle conta zero, ou violação de unicidade sai como 500
+
+Visto em 18/12/2026, no feedback dos Sócios Fundadores ([35-feedback-fundadores.md](35-feedback-fundadores.md)).
+
+**Contagem zerada.** Num `select` de **uma tabela só**, o Drizzle escreve a coluna sem o nome da tabela: dentro de um `` sql`…` ``, `${organizations.id}` vira `"id"`. Numa subconsulta como `(select count(*) from jobs j where j.org_id = ${organizations.id})`, esse `"id"` passa a ser o `id` de `jobs`, e a contagem dá zero sem erro nenhum. Com `join` o Drizzle qualifica e o bug some, o que engana. **Solução:** escreva a referência externa por extenso (`"organizations"."id"`) e dê alias às tabelas da subconsulta.
+
+**Unicidade como 500.** O Drizzle 0.45 embrulha o erro do Postgres num `DrizzleQueryError` ("Failed query: …"): o `code` `23505` fica em `err.cause.code`, não em `err.code`. Conferir só `err.code` deixa o caso tratado cair como 500. **Solução:** `(err.code ?? err.cause?.code) === '23505'`. O `isUniqueViolation` de `server/lib/orgAtiva.ts` ainda confere só `err.code`.
+
+**Bônus:** `schema.parse(await readBody(event))` transforma entrada inválida em 500. Use `readValidatedBody(event, schema.parse)` / `getValidatedQuery`, que respondem 400.
+

@@ -4,6 +4,7 @@
     <NuxtLink to="/admin/faturamento" class="admin-nav-link" active-class="admin-nav-link--ativa">Faturamento</NuxtLink>
     <NuxtLink to="/admin/custos" class="admin-nav-link" active-class="admin-nav-link--ativa">Custos</NuxtLink>
     <NuxtLink to="/admin/queues" class="admin-nav-link" active-class="admin-nav-link--ativa">Filas</NuxtLink>
+    <NuxtLink to="/admin/feedback" class="admin-nav-link" active-class="admin-nav-link--ativa">Feedback</NuxtLink>
   </nav>
 </template>
 

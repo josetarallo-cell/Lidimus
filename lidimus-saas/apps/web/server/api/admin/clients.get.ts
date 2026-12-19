@@ -18,6 +18,7 @@ export default defineEventHandler(async (event) => {
       o.created_at,
       coalesce((select sum(ct.delta) from credit_transactions ct where ct.org_id = o.id), 0)::int as balance,
       o.cortesias_extra,
+      o.socio_fundador_numero,
       -- Mesma regra de planAccess.jobDeCortesia: falha não conta como usada.
       (
         select count(*) from jobs j2

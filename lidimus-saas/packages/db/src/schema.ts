@@ -168,6 +168,13 @@ export const organizations = pgTable('organizations', {
   // pode precisar dar a segunda depois de já ter dado a primeira. Some-se ao
   // teto padrão em server/lib/planAccess.ts.
   cortesiasExtra: integer('cortesias_extra').notNull().default(0),
+  // Sócio Fundador (oferta de lançamento de 18/12/2026, apps/web/utils/
+  // fundadores.ts): marcado à mão pelo admin. O número (1 a 30) é a vaga, e o
+  // índice único impede dar a mesma vaga a duas organizações. `desde` marca a
+  // partir de quando as análises contam para a contrapartida, que é avaliar os
+  // relatórios (relatorio_avaliacoes). Nulo = não é fundadora.
+  socioFundadorNumero: integer('socio_fundador_numero').unique(),
+  socioFundadorDesde: timestamp('socio_fundador_desde'),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 })
 
@@ -418,6 +425,82 @@ export const operationalCosts = pgTable('operational_costs', {
   createdAt: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
 })
+
+// ─── Feedback dos Sócios Fundadores (18/12/2026) ──────────────────────────────
+// Ver packages/db/src/feedback.ts (vocabulário) e docs/35-feedback-fundadores.md
+// (do apontamento à regra). Colunas de domínio fechado são texto, não pgEnum: a
+// taxonomia vai mudar com o uso e quem valida é o zod das rotas.
+
+// Avaliação de um relatório por uma pessoa. Nasce na primeira interação — a
+// resposta de confiança ou o primeiro apontamento —, e o relatório só conta como
+// "avaliado" para a contrapartida quando `confianca` está preenchida.
+export const relatorioAvaliacoes = pgTable(
+  'relatorio_avaliacoes',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    // set null, não cascade: o apontamento é o que sobra de um caso de
+    // regressão e precisa sobreviver ao job. O que ele precisa do job está
+    // copiado em `contexto`.
+    jobId: uuid('job_id').references(() => jobs.id, { onDelete: 'set null' }),
+    orgId: uuid('org_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    confianca: text('confianca'),
+    tempoPoupado: text('tempo_poupado'),
+    comentario: text('comentario'),
+    // Montado no servidor a partir do job (nunca vindo do cliente): matrícula,
+    // cartório, páginas, risco, integridade, corretor de leitura e o texto lido.
+    // É a cópia que permite reproduzir o caso depois que o job mudar ou sumir —
+    // o PDF original é apagado logo depois do OCR.
+    contexto: jsonb('contexto').$type<Record<string, unknown>>().notNull(),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+    updatedAt: timestamp('updated_at').notNull().defaultNow().$onUpdate(() => new Date()),
+  },
+  (t) => [
+    uniqueIndex('relatorio_avaliacoes_job_user_idx').on(t.jobId, t.userId),
+    index('relatorio_avaliacoes_org_idx').on(t.orgId),
+  ],
+)
+
+// Um problema apontado num item do relatório, com a triagem da equipe.
+export const relatorioApontamentos = pgTable(
+  'relatorio_apontamentos',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    avaliacaoId: uuid('avaliacao_id')
+      .notNull()
+      .references(() => relatorioAvaliacoes.id, { onDelete: 'cascade' }),
+    secao: text('secao').notNull(),
+    // "R-4", "AV-2", "1", "pc-2", "riscos_html"… Nulo = a seção inteira.
+    referencia: text('referencia'),
+    // O item como o relatório o mostrou, copiado pelo servidor.
+    valorRelatorio: jsonb('valor_relatorio').$type<unknown>(),
+    categoria: text('categoria').notNull(),
+    valorCorreto: text('valor_correto').notNull(),
+    trechoDocumento: text('trecho_documento'),
+    impacto: text('impacto').notNull(),
+    generaliza: text('generaliza').notNull().default('nao_sei'),
+    fundamento: text('fundamento'),
+    // ── Triagem (só a equipe escreve) ──
+    status: text('status').notNull().default('novo'),
+    destino: text('destino'),
+    notaInterna: text('nota_interna'),
+    // Commit, execução do n8n ou script de correção que resolveu o caso.
+    refCorrecao: text('ref_correcao'),
+    respostaAoFundador: text('resposta_ao_fundador'),
+    triadoPor: text('triado_por').references(() => users.id, { onDelete: 'set null' }),
+    resolvidoEm: timestamp('resolvido_em'),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+    updatedAt: timestamp('updated_at').notNull().defaultNow().$onUpdate(() => new Date()),
+  },
+  (t) => [
+    index('relatorio_apontamentos_avaliacao_idx').on(t.avaliacaoId),
+    index('relatorio_apontamentos_status_idx').on(t.status),
+  ],
+)
 
 // ─── Relations ────────────────────────────────────────────────────────────────
 

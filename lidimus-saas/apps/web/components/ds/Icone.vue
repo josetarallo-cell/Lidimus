@@ -28,6 +28,9 @@ const ICONES: Record<string, Parte[]> = {
   mais: [['path', { d: 'M12 5v14' }], ['path', { d: 'M5 12h14' }]],
   menu: [['path', { d: 'M4 6h16' }], ['path', { d: 'M4 12h16' }], ['path', { d: 'M4 18h16' }]],
   fechar: [['path', { d: 'M6 6l12 12' }], ['path', { d: 'M18 6L6 18' }]],
+  // Lucide "flag": apontar um problema num item do relatório (feedback dos
+  // Sócios Fundadores, 18/12/2026). O alerta do sistema já significa risco.
+  bandeira: [['path', { d: 'M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z' }], ['path', { d: 'M4 22v-7' }]],
 }
 
 const props = withDefaults(defineProps<{ nome?: string; tamanho?: number; rotulo?: string }>(), {

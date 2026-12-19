@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { SOCIOS_FUNDADORES_VAGAS } from '@lidimus/db/feedback'
+
 useHead({ title: 'Clientes — Lidimus' })
 
 const { data: me } = await useFetch('/api/me')
@@ -22,6 +24,7 @@ type Cliente = {
   subscription_id: string | null
   subscription_status: string | null
   plan_name: string | null
+  socio_fundador_numero: number | null
 }
 
 const statusSelo: Record<string, { classe: string; texto: string }> = {
@@ -148,6 +151,51 @@ async function aplicarPlano() {
   }
 }
 
+// ── Sócios Fundadores (18/12/2026) ──
+// A vaga (1 a 30) é escolhida aqui; o servidor recusa vaga já ocupada. A
+// sugestão é a menor vaga livre, para as vagas serem dadas em ordem.
+const vagasOcupadas = computed(() =>
+  ((clientes.value ?? []) as Cliente[])
+    .map((c) => c.socio_fundador_numero)
+    .filter((n): n is number => typeof n === 'number'),
+)
+const proximaVaga = computed(() => {
+  for (let n = 1; n <= SOCIOS_FUNDADORES_VAGAS; n++) if (!vagasOcupadas.value.includes(n)) return n
+  return null
+})
+const fundadorOrg = ref('')
+const fundadorNumero = ref<number | null>(null)
+
+function abrirFundador(cliente: Cliente) {
+  fundadorOrg.value = cliente.id
+  fundadorNumero.value = proximaVaga.value
+  acaoErro.value = ''
+}
+
+async function salvarFundador(cliente: Cliente, numero: number | null) {
+  if (
+    numero === null &&
+    !confirm(
+      `Retirar ${cliente.name} dos Sócios Fundadores (vaga ${cliente.socio_fundador_numero})?\n\n` +
+        'As avaliações já feitas continuam guardadas.',
+    )
+  )
+    return
+  salvando.value = true
+  acaoErro.value = ''
+  try {
+    await $fetch(`/api/admin/clients/${cliente.id}/fundador`, { method: 'POST', body: { numero } })
+    fundadorOrg.value = ''
+    await refresh()
+  } catch (e: unknown) {
+    acaoErro.value =
+      (e as { data?: { statusMessage?: string } })?.data?.statusMessage ??
+      'Não foi possível atualizar o Sócio Fundador.'
+  } finally {
+    salvando.value = false
+  }
+}
+
 async function suspender(cliente: Cliente) {
   if (!confirm(`Suspender a assinatura de "${cliente.name}"? A cobrança no Stripe também será cancelada.`)) return
   acaoErro.value = ''
@@ -164,6 +212,9 @@ async function suspender(cliente: Cliente) {
   <div>
     <header class="admin-cabecalho">
       <h1 class="titulo-1">Clientes</h1>
+      <p class="admin-fundadores">
+        Sócios Fundadores: <strong>{{ vagasOcupadas.length }} de {{ SOCIOS_FUNDADORES_VAGAS }}</strong> vagas
+      </p>
     </header>
 
     <AdminNav />
@@ -192,6 +243,9 @@ async function suspender(cliente: Cliente) {
                   <!-- Sem a marca, a lista mistura escritórios e pessoas físicas
                        sob a mesma coluna "Cliente", e o nome não distingue. -->
                   <span v-if="cliente.is_personal" class="celula-tipo">individual</span>
+                  <span v-if="cliente.socio_fundador_numero" class="celula-tipo celula-fundador">
+                    fundador nº {{ cliente.socio_fundador_numero }}
+                  </span>
                 </span>
                 <span class="celula-email">{{ cliente.owner_email }}</span>
               </td>
@@ -270,6 +324,28 @@ async function suspender(cliente: Cliente) {
                       Cancelar
                     </button>
                   </form>
+                  <form
+                    v-else-if="fundadorOrg === cliente.id"
+                    class="concessao"
+                    @submit.prevent="salvarFundador(cliente, fundadorNumero)"
+                  >
+                    <input
+                      v-model.number="fundadorNumero"
+                      type="number"
+                      min="1"
+                      :max="SOCIOS_FUNDADORES_VAGAS"
+                      step="1"
+                      required
+                      class="concessao-input"
+                      :aria-label="`Vaga de Sócio Fundador para ${cliente.name}`"
+                    />
+                    <button type="submit" class="ld-btn ld-btn--primary ld-btn--sm" :disabled="salvando">
+                      OK
+                    </button>
+                    <button type="button" class="ld-btn ld-btn--secondary ld-btn--sm" @click="fundadorOrg = ''">
+                      Cancelar
+                    </button>
+                  </form>
                   <!-- Rótulos curtos e um só aspecto: são quatro ações por linha,
                        e cada palavra a mais empurrava a tabela para a rolagem
                        horizontal. O `title` carrega o nome por extenso. -->
@@ -309,6 +385,25 @@ async function suspender(cliente: Cliente) {
                     >
                       Suspender
                     </button>
+                    <button
+                      v-if="cliente.socio_fundador_numero"
+                      type="button"
+                      class="ld-btn ld-btn--secondary ld-btn--sm"
+                      title="Retirar dos Sócios Fundadores"
+                      :disabled="salvando"
+                      @click="salvarFundador(cliente, null)"
+                    >
+                      − Fundador
+                    </button>
+                    <button
+                      v-else-if="proximaVaga"
+                      type="button"
+                      class="ld-btn ld-btn--secondary ld-btn--sm"
+                      title="Dar uma vaga de Sócio Fundador"
+                      @click="abrirFundador(cliente)"
+                    >
+                      + Fundador
+                    </button>
                   </template>
                 </div>
               </td>
@@ -331,6 +426,15 @@ async function suspender(cliente: Cliente) {
   margin: 0;
   color: var(--texto);
   text-wrap: balance;
+}
+.admin-fundadores {
+  margin: var(--espaco-1) 0 0;
+  font-size: 0.9375rem;
+  color: var(--texto-suave);
+}
+.celula-fundador {
+  color: var(--petroleo);
+  font-weight: 600;
 }
 
 .acao-erro {

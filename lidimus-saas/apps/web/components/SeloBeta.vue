@@ -13,6 +13,11 @@
 // Design system Lidimus (DESIGN.md) desde a fase 2 do rebrand (14/12/2026).
 // O z-index e a duração das transições seguem os tokens estruturais --ld-z-* e
 // --ld-dur-*, que o design system não tem.
+//
+// Desde 18/12/2026 o modal também anuncia os Sócios Fundadores
+// (utils/fundadores.ts): quem abre o aviso BETA é justamente quem chegou cedo,
+// o público da oferta. O bloco fica depois do aviso, para não diluí-lo, e
+// leva à seção de planos da landing, onde a oferta está completa.
 
 const CONTATO = EMAIL_CONTATO
 
@@ -64,6 +69,24 @@ function fechar() {
           <a :href="`mailto:${CONTATO}?subject=Lidimus%20BETA%20%E2%80%94%20problema`" class="sb-email">{{ CONTATO }}</a>.
           Relato de erro é o que faz a versão seguinte ser melhor.
         </p>
+
+        <section class="sb-fundadores" aria-labelledby="sb-fundadores-titulo">
+          <p class="rotulo sb-fundadores-rotulo">
+            <DsIcone nome="escudo" :tamanho="16" />
+            {{ FUNDADORES_VAGAS }} vagas
+          </p>
+          <h3 id="sb-fundadores-titulo" class="titulo-3 sb-fundadores-titulo">Sócios Fundadores</h3>
+          <p>
+            Quem chega na versão BETA ajuda a construir a Lidimus. Por isso, as
+            {{ FUNDADORES_VAGAS }} primeiras assinaturas dos planos <strong>Essencial</strong> e
+            <strong>Profissional</strong> ganham <strong>{{ FUNDADORES_DESCONTO_TXT }} de desconto vitalício</strong>,
+            enquanto a assinatura estiver ativa. A única contrapartida é nos dar o feedback das
+            análises que fizerem, para melhorarmos o sistema.
+          </p>
+          <NuxtLink to="/conheca#planos" class="sb-fundadores-link" @click="fechar">
+            Conhecer a oferta <DsIcone nome="seta" :tamanho="16" />
+          </NuxtLink>
+        </section>
       </div>
 
       <footer class="sb-rodape">
@@ -206,6 +229,44 @@ function fechar() {
   color: var(--petroleo);
   font-weight: 600;
   word-break: break-word;
+}
+
+/* Mesmo tom do aviso em petróleo claro da landing: é um destaque dentro da
+   folha, não um cartão dentro de cartão. */
+.sb-corpo .sb-fundadores {
+  margin-top: var(--espaco-4);
+  padding: var(--espaco-4);
+  border: 1px solid color-mix(in srgb, var(--petroleo) 35%, var(--fundo-elevado));
+  border-radius: var(--raio-cartao);
+  background: color-mix(in srgb, var(--petroleo) 6%, var(--fundo-elevado));
+}
+.sb-corpo .sb-fundadores-rotulo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0 0 var(--espaco-1);
+  font-size: 12px;
+  line-height: 16px;
+  text-transform: uppercase;
+  color: var(--petroleo);
+}
+.sb-fundadores-titulo {
+  margin: 0 0 var(--espaco-2);
+  color: var(--texto);
+}
+.sb-fundadores-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-1);
+  margin-top: var(--espaco-1);
+  color: var(--petroleo);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.sb-fundadores-link:hover {
+  color: var(--marinho);
+  text-decoration: underline;
 }
 
 .sb-rodape {

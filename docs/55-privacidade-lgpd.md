@@ -157,6 +157,10 @@ O módulo existe para **ocultar do cliente quais fornecedores de IA são usados*
 
 Com `REQUIRE_EMAIL_VERIFICATION=false`, quem se cadastra por senha usando e-mail alheio herda a conta quando o dono real entra pelo Google. Já registrado e aceito em `50-seguranca.md`, mas é risco de acesso indevido a dado pessoal.
 
+### 11. Feedback dos Sócios Fundadores sem autorização registrada 🔴
+
+Desde 18/12/2026, a avaliação de relatórios pelos Sócios Fundadores ([35-feedback-fundadores.md](35-feedback-fundadores.md)) copia para `relatorio_avaliacoes.contexto` o texto lido do documento e, para `relatorio_apontamentos.valor_relatorio`, o item do relatório apontado. Nos dois há dado pessoal de terceiros. A finalidade é nova: melhorar o sistema. Na Política, porém, a Lidimus só executa a análise, como operadora. Falta a autorização do controlador (o cliente), no aceite do Sócio Fundador, e falta a linha correspondente na Política. A minuta está em 35-feedback-fundadores.md. **Resolver antes de marcar o primeiro fundador em produção.** A cópia sobrevive ao job (`job_id` com `set null`) e só sai quando a organização ou a pessoa é apagada (cascade).
+
 ---
 
 ## Ao mexer no produto, mexa aqui

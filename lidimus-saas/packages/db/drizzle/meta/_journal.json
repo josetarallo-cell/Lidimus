@@ -183,6 +183,13 @@
       "when": 1787600364025,
       "tag": "0025_autenticidade",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797633784104,
+      "tag": "0026_socios_fundadores_feedback",
+      "breakpoints": true
     }
   ]
 }

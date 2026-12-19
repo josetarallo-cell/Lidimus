@@ -148,7 +148,10 @@ const indiciosOrdenados = computed(() =>
   <section class="secao secao-autenticidade" aria-labelledby="sec-autenticidade">
     <div class="secao-cabecalho">
       <h2 id="sec-autenticidade">Autenticidade do documento</h2>
-      <span class="ld-selo" :class="info.selo">{{ info.titulo }}</span>
+      <span class="autenticidade-cabecalho-fim">
+        <BotaoApontar secao="autenticidade" rotulo="Autenticidade do documento" />
+        <span class="ld-selo" :class="info.selo">{{ info.titulo }}</span>
+      </span>
     </div>
 
     <div class="autenticidade-corpo">
@@ -185,6 +188,12 @@ const indiciosOrdenados = computed(() =>
 </template>
 
 <style scoped>
+/* Bandeira do feedback dos Sócios Fundadores ao lado do selo. */
+.autenticidade-cabecalho-fim {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-3);
+}
 .secao-autenticidade {
   background: var(--fundo);
 }

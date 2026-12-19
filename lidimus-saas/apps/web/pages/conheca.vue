@@ -175,17 +175,24 @@ const planosBase: PlanoBase[] = [
 const planos = computed(() =>
   planosBase.map((p) => {
     if (p.sobContrato) {
-      return { ...p, precoDisplay: 'Sob contrato', periodo: '', precoCheio: '', economiaTxt: '' }
+      return { ...p, precoDisplay: 'Sob contrato', periodo: '', precoCheio: '', economiaTxt: '', fundadorTxt: '' }
     }
     const cheio = p.mo * 12
     const eco = cheio - p.yr
     const pct = Math.round((eco / cheio) * 100)
+    const preco = isAnual.value ? p.yr : p.mo
+    const periodo = isAnual.value ? '/ano' : '/mês'
+    // Sócios Fundadores (utils/fundadores.ts): o preço cheio continua sendo a
+    // manchete do cartão, porque vale para todo mundo depois das 30 vagas; o
+    // de fundador vem logo abaixo, no mesmo período que o alternador mostra.
+    const fundador = (FUNDADORES_PLANOS as readonly string[]).includes(p.nome)
     return {
       ...p,
-      precoDisplay: isAnual.value ? fmt(p.yr) : fmt(p.mo),
-      periodo: isAnual.value ? '/ano' : '/mês',
+      precoDisplay: fmt(preco),
+      periodo,
       precoCheio: fmt(cheio),
       economiaTxt: `Economize ${fmt(eco)} · ${pct}%`,
+      fundadorTxt: fundador ? `${fmt(precoFundador(preco))}${periodo}` : '',
     }
   }),
 )
@@ -872,17 +879,38 @@ const menuAberto = ref(false)
             </div>
           </header>
 
-          <!-- Assinatura paga ainda não está aberta: a conta pode ser criada
-               grátis agora e o plano é escolhido depois, dentro do app. -->
-          <div class="lp-planos-aviso">
-            <p class="corpo lp-planos-aviso-texto">
-              <strong>A assinatura dos planos abre em breve.</strong> Comece grátis hoje: a primeira
-              análise de matrícula e 150 créditos são por nossa conta.
-            </p>
-            <NuxtLink to="/auth/register" class="ld-btn ld-btn--primary">
-              Criar a conta gratuita <DsIcone nome="seta" :tamanho="18" />
-            </NuxtLink>
-          </div>
+          <!-- Oferta de lançamento (18/12/2026, utils/fundadores.ts). A faixa
+               ocupa o lugar do aviso "a assinatura abre em breve", que seguia
+               verdadeiro e foi mantido dentro dela: a assinatura paga ainda não
+               está aberta, então a vaga é reservada por e-mail, e quem quer
+               começar já cria a conta grátis e escolhe o plano depois. -->
+          <aside class="lp-fundadores" aria-labelledby="lp-fundadores-titulo">
+            <div class="lp-fundadores-texto">
+              <p class="rotulo lp-fundadores-rotulo">
+                <DsIcone nome="escudo" :tamanho="16" />
+                Sócios Fundadores · {{ FUNDADORES_VAGAS }} vagas
+              </p>
+              <h3 id="lp-fundadores-titulo" class="titulo-2 lp-fundadores-titulo">
+                <span>{{ FUNDADORES_DESCONTO_TXT }} de desconto vitalício</span> no Essencial e no Profissional.
+              </h3>
+              <p class="corpo lp-fundadores-desc">
+                As {{ FUNDADORES_VAGAS }} primeiras assinaturas desses dois planos pagam metade do
+                preço, no mensal ou no anual, enquanto a assinatura estiver ativa. Em contrapartida,
+                o Sócio Fundador só precisa nos dar o feedback das análises que fizer, para
+                melhorarmos o sistema. A assinatura abre em breve: reserve a sua vaga agora.
+                Enquanto isso, comece grátis — a primeira análise de matrícula e 150 créditos são
+                por nossa conta.
+              </p>
+            </div>
+            <div class="lp-fundadores-acoes">
+              <a :href="fundadoresMailto" class="ld-btn lp-btn-inverso">
+                Quero ser Sócio Fundador <DsIcone nome="seta" :tamanho="18" />
+              </a>
+              <NuxtLink to="/auth/register" class="ld-btn lp-btn-contorno-claro">
+                Criar a conta gratuita
+              </NuxtLink>
+            </div>
+          </aside>
 
           <div class="lp-planos-grade">
             <article
@@ -904,6 +932,10 @@ const menuAberto = ref(false)
                 <span v-if="isAnual && !p.sobContrato" class="corpo-pequeno lp-plano-economia">
                   {{ p.economiaTxt }}
                 </span>
+                <p v-if="p.fundadorTxt" class="lp-plano-fundador">
+                  <span class="rotulo lp-plano-fundador-selo">Fundador −{{ FUNDADORES_DESCONTO_TXT }}</span>
+                  <span class="corpo-pequeno"><strong>{{ p.fundadorTxt }}</strong> vitalício</span>
+                </p>
               </div>
               <ul class="lp-plano-specs">
                 <li v-for="s in p.specs" :key="s"><DsIcone nome="check" :tamanho="16" />{{ s }}</li>
@@ -1793,23 +1825,63 @@ const menuAberto = ref(false)
 .lp-alternador-nota {
   color: var(--texto-suave);
 }
-.lp-planos-aviso {
+/* Faixa marinho dos Sócios Fundadores: turquesa só aqui dentro (Regra do
+   Fundo Escuro), e a palavra-chave do título é a única em destaque. */
+.lp-fundadores {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--espaco-6);
-  margin-bottom: var(--espaco-6);
-  padding: var(--espaco-4) var(--espaco-6);
-  border: 1px solid color-mix(in srgb, var(--petroleo) 35%, var(--fundo-elevado));
+  gap: var(--espaco-8);
+  margin-bottom: 40px;
+  padding: var(--espaco-8);
   border-radius: var(--raio-cartao);
-  background: color-mix(in srgb, var(--petroleo) 6%, var(--fundo-elevado));
+  background: var(--marinho);
+  color: var(--sobre-marinho);
 }
-.lp-planos-aviso-texto {
-  color: var(--texto);
+.lp-fundadores-texto {
+  max-width: 44rem;
 }
-.lp-planos-aviso .ld-btn {
+.lp-fundadores-rotulo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0 0 var(--espaco-3);
+  text-transform: uppercase;
+  color: var(--turquesa);
+}
+.lp-fundadores-titulo {
+  margin: 0 0 var(--espaco-3);
+  color: var(--sobre-marinho);
+  text-wrap: balance;
+}
+.lp-fundadores-titulo span {
+  color: var(--turquesa);
+}
+.lp-fundadores-desc {
+  margin: 0;
+  color: color-mix(in srgb, var(--sobre-marinho) 82%, var(--marinho));
+  text-wrap: pretty;
+}
+.lp-fundadores-acoes {
   flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+}
+.lp-fundadores-acoes .ld-btn {
   white-space: nowrap;
+}
+.lp-fundadores .ld-btn:focus-visible {
+  outline-color: var(--turquesa);
+}
+/* Secundário sobre marinho: o de linha escura sumiria no fundo. */
+.lp-btn-contorno-claro {
+  background: transparent;
+  border-color: var(--sobre-marinho);
+  color: var(--sobre-marinho);
+}
+.lp-btn-contorno-claro:hover {
+  background: color-mix(in srgb, var(--sobre-marinho) 12%, transparent);
 }
 .lp-planos-grade {
   display: grid;
@@ -1868,6 +1940,22 @@ const menuAberto = ref(false)
 .lp-plano-economia {
   color: var(--verde);
   font-weight: 600;
+}
+.lp-plano-fundador {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-1) var(--espaco-2);
+  margin-top: var(--espaco-3);
+  color: var(--texto);
+}
+.lp-plano-fundador-selo {
+  padding: 2px var(--espaco-2);
+  border-radius: var(--raio-de-canto);
+  background: var(--marinho);
+  color: var(--sobre-marinho);
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 .lp-plano-specs {
   list-style: none;
@@ -2136,9 +2224,13 @@ const menuAberto = ref(false)
   .lp-planos-grade {
     grid-template-columns: minmax(0, 1fr);
   }
-  .lp-planos-aviso {
+  .lp-fundadores {
     flex-direction: column;
     align-items: stretch;
+    padding: var(--espaco-6);
+  }
+  .lp-fundadores-acoes .ld-btn {
+    white-space: normal;
   }
   .lp-lista-check {
     grid-template-columns: 1fr;

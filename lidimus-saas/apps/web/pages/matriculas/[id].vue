@@ -7,6 +7,21 @@ const route = useRoute()
 const jobId = ref(route.params.id as string)
 const { job } = useJobPoller(jobId)
 
+// ─── Feedback dos Sócios Fundadores (18/12/2026) ─────────────────────────────
+// Para quem não é fundador, nada muda: os botões de apontar e a faixa de
+// avaliação só aparecem com `habilitado`. O estado é um só para a página
+// inteira (botões, diálogo e faixa), fornecido por provide.
+const feedback = criarFeedbackRelatorio(jobId)
+provide(CHAVE_FEEDBACK, feedback)
+// O relatório pode ficar pronto com a página aberta: quem esperava a análise
+// terminar já recebe a faixa sem recarregar.
+watch(
+  () => job.value?.status,
+  (agora, antes) => {
+    if (agora === 'done' && antes && antes !== 'done') feedback.recarregar()
+  },
+)
+
 // ─── Etapas do pipeline (sequência real: a ordem informa) ────────────────────
 const STAGES = [
   { key: 'ocr', label: 'Leitura do documento' },
@@ -448,7 +463,10 @@ async function gerarCroquiDaMatricula() {
       <!-- Título do documento -->
       <div class="prancha-titulo">
         <p v-if="doc.cabecalho.titulo" class="prancha-fonte">{{ doc.cabecalho.titulo }}</p>
-        <h1 class="titulo-2">Matrícula {{ doc.cabecalho.numero_matricula ?? '—' }}</h1>
+        <div class="secao-cabecalho">
+          <h1 class="titulo-2">Matrícula {{ doc.cabecalho.numero_matricula ?? '—' }}</h1>
+          <BotaoApontar secao="cabecalho" rotulo="Dados da matrícula" />
+        </div>
         <p v-if="doc.cabecalho.cartorio" class="prancha-cartorio">{{ doc.cabecalho.cartorio }}</p>
 
         <dl class="meta-grid">
@@ -473,7 +491,10 @@ async function gerarCroquiDaMatricula() {
 
       <!-- Imóvel -->
       <section class="secao" aria-labelledby="sec-imovel">
-        <h2 id="sec-imovel">Imóvel</h2>
+        <div class="secao-cabecalho">
+          <h2 id="sec-imovel">Imóvel</h2>
+          <BotaoApontar secao="imovel" rotulo="Imóvel" />
+        </div>
         <p class="prosa">{{ doc.imovel.endereco ?? 'Endereço não identificado no documento.' }}</p>
         <dl class="meta-grid">
           <div v-if="areaTotal">
@@ -533,10 +554,16 @@ async function gerarCroquiDaMatricula() {
 
       <!-- Proprietários -->
       <section class="secao" aria-labelledby="sec-prop">
-        <h2 id="sec-prop">Proprietários atuais</h2>
+        <div class="secao-cabecalho">
+          <h2 id="sec-prop">Proprietários atuais</h2>
+          <BotaoApontar secao="proprietarios" rotulo="Proprietários" />
+        </div>
         <ol v-if="doc.proprietarios.lista?.length" class="pessoas">
           <li v-for="p in doc.proprietarios.lista" :key="p.ordem" class="pessoa">
-            <p class="pessoa-nome">{{ p.ordem }}. {{ p.nome }}</p>
+            <p class="pessoa-nome">
+              <span>{{ p.ordem }}. {{ p.nome }}</span>
+              <BotaoApontar secao="proprietarios" :referencia="String(p.ordem)" :rotulo="`Proprietário ${p.ordem}`" compacto />
+            </p>
             <p v-if="p.documento_tipo && p.documento_numero" class="pessoa-meta">
               {{ p.documento_tipo }} <span class="dd-id">{{ p.documento_numero }}</span>
             </p>
@@ -570,7 +597,15 @@ async function gerarCroquiDaMatricula() {
           </p>
           <ol class="pessoas">
             <li v-for="p in doc.proprietarios.promissarios.lista" :key="'pc-' + p.ordem" class="pessoa">
-              <p class="pessoa-nome">{{ p.ordem }}. {{ p.nome }}</p>
+              <p class="pessoa-nome">
+                <span>{{ p.ordem }}. {{ p.nome }}</span>
+                <BotaoApontar
+                  secao="proprietarios"
+                  :referencia="`pc-${p.ordem}`"
+                  :rotulo="`Promitente comprador ${p.ordem}`"
+                  compacto
+                />
+              </p>
               <p v-if="p.natureza" class="pessoa-meta">{{ p.natureza }}</p>
               <p v-if="p.documento_tipo && p.documento_numero" class="pessoa-meta">
                 {{ p.documento_tipo }} <span class="dd-id">{{ p.documento_numero }}</span>
@@ -587,12 +622,15 @@ async function gerarCroquiDaMatricula() {
       <section class="secao secao--parecer" aria-labelledby="sec-parecer">
         <div class="secao-cabecalho">
           <h2 id="sec-parecer">Conclusão técnica</h2>
-          <span
-            v-if="!matriculaIncompleta"
-            class="ld-carimbo ld-carimbo--grande"
-            :class="carimboRiscoClass(doc.parecer.classificacao_risco)"
-          >
-            {{ riscoLabel(doc.parecer.classificacao_risco) }}
+          <span class="secao-cabecalho-fim">
+            <BotaoApontar secao="conclusao" rotulo="Conclusão técnica" />
+            <span
+              v-if="!matriculaIncompleta"
+              class="ld-carimbo ld-carimbo--grande"
+              :class="carimboRiscoClass(doc.parecer.classificacao_risco)"
+            >
+              {{ riscoLabel(doc.parecer.classificacao_risco) }}
+            </span>
           </span>
         </div>
         <p v-if="matriculaIncompleta" class="parecer-texto">
@@ -607,31 +645,52 @@ async function gerarCroquiDaMatricula() {
       <!-- Análise jurídica: suprimida em matrícula incompleta, exceto as
            inconsistências, que são justamente o inventário das lacunas -->
       <section class="secao" aria-labelledby="sec-analise">
-        <h2 id="sec-analise">{{ matriculaIncompleta ? 'Lacunas do documento' : 'Análise jurídica' }}</h2>
+        <div class="secao-cabecalho">
+          <h2 id="sec-analise">{{ matriculaIncompleta ? 'Lacunas do documento' : 'Análise jurídica' }}</h2>
+          <BotaoApontar secao="analise" rotulo="Análise jurídica" />
+        </div>
         <div class="analise">
           <div v-if="!matriculaIncompleta && doc.analise_juridica.resumo_executivo">
-            <h3>Resumo executivo</h3>
+            <div class="bloco-cabecalho">
+              <h3>Resumo executivo</h3>
+              <BotaoApontar secao="analise" referencia="resumo_executivo" rotulo="Resumo executivo" compacto />
+            </div>
             <p class="prosa">{{ doc.analise_juridica.resumo_executivo }}</p>
           </div>
           <div v-if="!matriculaIncompleta && doc.analise_juridica.riscos_html">
-            <h3>Riscos</h3>
+            <div class="bloco-cabecalho">
+              <h3>Riscos</h3>
+              <BotaoApontar secao="analise" referencia="riscos_html" rotulo="Riscos" compacto />
+            </div>
             <div class="prosa analise-html" v-html="sanitizar(doc.analise_juridica.riscos_html)" />
           </div>
           <div v-if="doc.analise_juridica.inconsistencias_html">
-            <h3>Inconsistências</h3>
+            <div class="bloco-cabecalho">
+              <h3>Inconsistências</h3>
+              <BotaoApontar secao="analise" referencia="inconsistencias_html" rotulo="Inconsistências" compacto />
+            </div>
             <div class="prosa analise-html" v-html="sanitizar(doc.analise_juridica.inconsistencias_html)" />
           </div>
           <template v-if="!matriculaIncompleta">
             <div v-if="doc.analise_juridica.problemas_html">
-              <h3>Possíveis problemas</h3>
+              <div class="bloco-cabecalho">
+                <h3>Possíveis problemas</h3>
+                <BotaoApontar secao="analise" referencia="problemas_html" rotulo="Possíveis problemas" compacto />
+              </div>
               <div class="prosa analise-html" v-html="sanitizar(doc.analise_juridica.problemas_html)" />
             </div>
             <div v-if="doc.analise_juridica.cadeia_dominial_html">
-              <h3>Cadeia dominial</h3>
+              <div class="bloco-cabecalho">
+                <h3>Cadeia dominial</h3>
+                <BotaoApontar secao="analise" referencia="cadeia_dominial_html" rotulo="Cadeia dominial" compacto />
+              </div>
               <div class="prosa analise-html" v-html="sanitizar(doc.analise_juridica.cadeia_dominial_html)" />
             </div>
             <div v-if="doc.analise_juridica.fundamentacao_html">
-              <h3>Fundamentação legal</h3>
+              <div class="bloco-cabecalho">
+                <h3>Fundamentação legal</h3>
+                <BotaoApontar secao="analise" referencia="fundamentacao_html" rotulo="Fundamentação legal" compacto />
+              </div>
               <div class="prosa analise-html" v-html="sanitizar(doc.analise_juridica.fundamentacao_html)" />
             </div>
           </template>
@@ -640,7 +699,10 @@ async function gerarCroquiDaMatricula() {
 
       <!-- Histórico de atos -->
       <section class="secao" aria-labelledby="sec-atos">
-        <h2 id="sec-atos">Histórico de atos <span class="contagem">({{ doc.historico_atos.total }})</span></h2>
+        <div class="secao-cabecalho">
+          <h2 id="sec-atos">Histórico de atos <span class="contagem">({{ doc.historico_atos.total }})</span></h2>
+          <BotaoApontar secao="atos" rotulo="Histórico de atos" />
+        </div>
         <ol v-if="doc.historico_atos.lista?.length" class="atos">
           <li
             v-for="a in doc.historico_atos.lista"
@@ -653,6 +715,7 @@ async function gerarCroquiDaMatricula() {
               <p class="ato-tipo">
                 {{ a.tipo_label }}
                 <span v-if="a.status === 'cancelado'" class="ld-selo ld-selo--carimbo">Cancelado</span>
+                <BotaoApontar secao="atos" :referencia="String(a.sequencia)" :rotulo="`Ato ${a.sequencia}`" compacto />
               </p>
               <p v-if="a.partes" class="ato-meta">Partes: {{ a.partes }}</p>
               <p v-if="a.cancelado_por" class="ato-meta ato-meta--cancelamento">
@@ -671,7 +734,10 @@ async function gerarCroquiDaMatricula() {
 
       <!-- Ônus ativos: risco jurídico real — o único vermelho da prancha -->
       <section class="secao" aria-labelledby="sec-onus">
-        <h2 id="sec-onus">Ônus e gravames ativos <span class="contagem">({{ doc.onus.total }})</span></h2>
+        <div class="secao-cabecalho">
+          <h2 id="sec-onus">Ônus e gravames ativos <span class="contagem">({{ doc.onus.total }})</span></h2>
+          <BotaoApontar secao="onus" rotulo="Ônus e gravames" />
+        </div>
         <p v-if="matriculaIncompleta" class="secao-nota secao-nota--alerta">
           Lista não exaustiva: cobre apenas os atos das páginas recebidas. Gravames registrados nas
           páginas ausentes não aparecem aqui.
@@ -683,6 +749,13 @@ async function gerarCroquiDaMatricula() {
               <span class="onus-tipo">{{ o.tipo_label }}</span>
               <span v-if="valorDoAto(o)" class="onus-valor">{{ valorDoAto(o) }}</span>
               <span v-if="o.data" class="onus-data">{{ o.data }}</span>
+              <BotaoApontar
+                class="onus-apontar"
+                secao="onus"
+                :referencia="String(o.sequencia)"
+                :rotulo="`Ônus ${o.sequencia}`"
+                compacto
+              />
             </div>
             <p v-if="o.partes" class="onus-partes">Partes: {{ o.partes }}</p>
           </li>
@@ -726,6 +799,11 @@ async function gerarCroquiDaMatricula() {
       <p>Esta análise foi gerada em um formato anterior da plataforma. Dados completos:</p>
       <pre>{{ JSON.stringify(job.result, null, 2) }}</pre>
     </div>
+
+    <!-- Feedback dos Sócios Fundadores: fora da prancha, porque não é parte do
+         documento e não sai na impressão. Só aparece para quem pode avaliar. -->
+    <AvaliacaoRelatorio v-if="doc && job?.status === 'done'" />
+    <ApontamentoDialogo />
 
     <!-- Texto OCR completo -->
     <details v-if="textoOcr" class="depuracao print-hidden">
@@ -879,6 +957,21 @@ async function gerarCroquiDaMatricula() {
   gap: var(--espaco-4);
   flex-wrap: wrap;
 }
+.secao-cabecalho-fim {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+/* O título do bloco da análise com a bandeira ao lado (Sócios Fundadores). */
+.bloco-cabecalho {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin-bottom: var(--espaco-2);
+}
+.bloco-cabecalho h3 {
+  margin: 0;
+}
 .secao-nota {
   font-size: 0.8125rem;
   color: var(--texto-suave);
@@ -1027,6 +1120,10 @@ async function gerarCroquiDaMatricula() {
   padding-top: 0;
 }
 .pessoa-nome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
   margin: 0;
   font-weight: 600;
   font-size: 0.9375rem;
@@ -1149,6 +1246,10 @@ async function gerarCroquiDaMatricula() {
   color: var(--texto-suave);
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
+}
+.onus-apontar {
+  margin-left: auto;
+  align-self: center;
 }
 .onus-partes {
   margin: var(--espaco-1) 0 0;

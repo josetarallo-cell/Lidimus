@@ -11,7 +11,10 @@ export default defineEventHandler(async (event) => {
   const vinculo = await vinculoDoUsuario(db, user.id, user.name)
   const [[org], planName] = await Promise.all([
     db
-      .select({ name: organizations.name })
+      .select({
+        name: organizations.name,
+        socioFundadorNumero: organizations.socioFundadorNumero,
+      })
       .from(organizations)
       .where(eq(organizations.id, vinculo.orgId))
       .limit(1),
@@ -42,5 +45,9 @@ export default defineEventHandler(async (event) => {
     role: vinculo.role,
     donoDaOrg: vinculo.ehDono,
     podeCriarAnalise: vinculo.podeCriarAnalise,
+    // Vaga de Sócio Fundador da organização (1 a 30), ou nulo. Só decide o que
+    // a interface oferece (aba e cartão de pendências); quem decide o acesso
+    // às rotas de feedback é server/lib/socioFundador.ts.
+    socioFundadorNumero: org?.socioFundadorNumero ?? null,
   }
 })
