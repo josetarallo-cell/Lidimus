@@ -25,7 +25,21 @@ const statusSelo: Record<string, { classe: string; texto: string }> = {
   canceled: { classe: 'ld-selo--neutro', texto: 'Cancelada' },
 }
 
-const ciclo = ref<'mensal' | 'anual'>('mensal')
+const route = useRoute()
+
+// Quem chega pelo "Assinar …" da página de planos (/conheca, desde 19/12/2026)
+// traz ?plano=<nome>&ciclo=<mensal|anual>: a grade abre no ciclo que a pessoa
+// já tinha escolhido lá e marca o plano clicado. O checkout não dispara
+// sozinho — o clique em "Assinar" aqui continua sendo a decisão de pagar.
+const ciclo = ref<'mensal' | 'anual'>(route.query.ciclo === 'anual' ? 'anual' : 'mensal')
+const planoEscolhido = computed(() =>
+  typeof route.query.plano === 'string' ? route.query.plano : '',
+)
+
+onMounted(() => {
+  if (!planoEscolhido.value || assinatura.value) return
+  document.getElementById('plano-escolhido')?.scrollIntoView({ block: 'center' })
+})
 
 // Preço com centavos só quando existem — R$ 29,90 e R$ 197, nunca "R$ 197,00".
 // O espaço é inquebrável: "R$" nunca fica sozinho no fim da linha.
@@ -57,7 +71,6 @@ const carregando = ref('')
 const erro = ref('')
 
 // Retorno do checkout do Stripe (?checkout=sucesso|cancelado)
-const route = useRoute()
 const checkoutRetorno = computed(() => route.query.checkout as string | undefined)
 
 // Assinar: cria uma Checkout Session no Stripe e redireciona
@@ -269,9 +282,13 @@ async function mudarPlano(plano: { id: string; name: string; monthlyPriceCents: 
       <div class="planos-grade">
         <article
           v-for="plano in planos"
+          :id="plano.name === planoEscolhido ? 'plano-escolhido' : undefined"
           :key="plano.id"
           class="ld-painel plano"
-          :class="{ 'plano--destaque': plano.features?.destaque }"
+          :class="{
+            'plano--destaque': plano.features?.destaque,
+            'plano--escolhido': plano.name === planoEscolhido,
+          }"
         >
           <!-- As faixas abaixo são sempre renderizadas, mesmo vazias: é o que
                permite ao subgrid alinhar preço, franquia e CTA entre os cards -->
@@ -567,6 +584,12 @@ async function mudarPlano(plano: { id: string; name: string; monthlyPriceCents: 
 }
 .plano--destaque {
   border-color: var(--petroleo);
+}
+/* O plano clicado na página de planos: mesmo petróleo do destaque, com um
+   anel por fora para se distinguir do "Mais popular" quando não for ele */
+.plano--escolhido {
+  border-color: var(--petroleo);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--petroleo) 35%, transparent);
 }
 .plano-faixa-selo {
   margin-bottom: 2px;

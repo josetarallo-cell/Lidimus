@@ -7,9 +7,11 @@
 // números moram aqui para que os dois nunca digam coisas diferentes: mudar as
 // vagas ou o desconto é uma linha.
 //
-// É só vitrine. A assinatura paga ainda não está aberta e o desconto não existe
-// no Stripe nem em packages/db/src/credits.ts: quando abrir, o cupom vitalício
-// (duration "forever") e o limite de 30 resgates precisam nascer lá também.
+// É só vitrine. A assinatura paga abriu em 19/12/2026, mas o desconto não
+// existe no Stripe nem em packages/db/src/credits.ts: o checkout cobra o preço
+// cheio, e por isso a landing pede para reservar a vaga ANTES de assinar. O
+// cupom vitalício (duration "forever") e o limite de 30 resgates ainda precisam
+// nascer lá.
 
 import { SOCIOS_FUNDADORES_VAGAS } from '@lidimus/db/feedback'
 import { mailtoContato } from './contato'

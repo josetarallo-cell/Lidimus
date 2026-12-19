@@ -172,6 +172,19 @@ const planosBase: PlanoBase[] = [
   },
 ]
 
+// Desde 19/12/2026 os botões "Assinar …" levam ao checkout. O checkout mora em
+// /conta/assinatura (precisa de organização e sessão), então o botão leva para
+// lá com o plano e o ciclo escolhidos aqui; quem ainda não tem conta passa
+// antes pelo cadastro, que devolve para a assinatura pelo `redirect` (também
+// na volta do Google e do e-mail de verificação). O /api/me roda só no
+// navegador: a landing é pública e não deve esperar a sessão no SSR.
+const { data: sessao } = useFetch('/api/me', { server: false, lazy: true })
+
+function linkAssinar(nome: string): string {
+  const destino = `/conta/assinatura?plano=${encodeURIComponent(nome)}&ciclo=${billing.value}`
+  return sessao.value ? destino : `/auth/register?redirect=${encodeURIComponent(destino)}`
+}
+
 const planos = computed(() =>
   planosBase.map((p) => {
     if (p.sobContrato) {
@@ -879,11 +892,10 @@ const menuAberto = ref(false)
             </div>
           </header>
 
-          <!-- Oferta de lançamento (18/12/2026, utils/fundadores.ts). A faixa
-               ocupa o lugar do aviso "a assinatura abre em breve", que seguia
-               verdadeiro e foi mantido dentro dela: a assinatura paga ainda não
-               está aberta, então a vaga é reservada por e-mail, e quem quer
-               começar já cria a conta grátis e escolhe o plano depois. -->
+          <!-- Oferta de lançamento (18/12/2026, utils/fundadores.ts). A
+               assinatura abriu em 19/12/2026, mas o desconto de fundador ainda
+               não existe no checkout: a vaga continua reservada por e-mail,
+               antes de assinar. -->
           <aside class="lp-fundadores" aria-labelledby="lp-fundadores-titulo">
             <div class="lp-fundadores-texto">
               <p class="rotulo lp-fundadores-rotulo">
@@ -897,9 +909,9 @@ const menuAberto = ref(false)
                 As {{ FUNDADORES_VAGAS }} primeiras assinaturas desses dois planos pagam metade do
                 preço, no mensal ou no anual, enquanto a assinatura estiver ativa. Em contrapartida,
                 o Sócio Fundador só precisa nos dar o feedback das análises que fizer, para
-                melhorarmos o sistema. A assinatura abre em breve: reserve a sua vaga agora.
-                Enquanto isso, comece grátis — a primeira análise de matrícula e 150 créditos são
-                por nossa conta.
+                melhorarmos o sistema. Para garantir o desconto, reserve a sua vaga antes de
+                assinar. Prefere conhecer primeiro? Comece grátis — a primeira análise de matrícula
+                e 150 créditos são por nossa conta.
               </p>
             </div>
             <div class="lp-fundadores-acoes">
@@ -940,14 +952,17 @@ const menuAberto = ref(false)
               <ul class="lp-plano-specs">
                 <li v-for="s in p.specs" :key="s"><DsIcone nome="check" :tamanho="16" />{{ s }}</li>
               </ul>
-              <button
-                type="button"
-                class="ld-btn ld-btn--secondary lp-plano-cta"
-                disabled
-                title="Assinatura em breve: crie a conta gratuita para começar"
+              <a v-if="p.mailto" :href="p.mailto" class="ld-btn ld-btn--secondary lp-plano-cta">
+                {{ p.cta }}
+              </a>
+              <NuxtLink
+                v-else
+                :to="linkAssinar(p.nome)"
+                class="ld-btn lp-plano-cta"
+                :class="p.primary ? 'ld-btn--primary' : 'ld-btn--secondary'"
               >
                 {{ p.cta }}
-              </button>
+              </NuxtLink>
               <p class="corpo-pequeno lp-plano-resumo">{{ p.resumo }}</p>
             </article>
           </div>
