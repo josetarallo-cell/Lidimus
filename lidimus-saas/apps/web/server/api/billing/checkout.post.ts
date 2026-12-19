@@ -52,6 +52,24 @@ export default defineEventHandler(async (event) => {
       : { customer_email: user.email }),
     client_reference_id: orgId,
     line_items: [{ quantity: 1, ...(await itemDoPlano(stripe, plan, cycle)) }],
+    // Pix recorrente (Pix Automático) desde 19/12/2026, no lugar do Asaas. Com a
+    // seleção automática o Stripe NÃO oferece Pix no modo assinatura, nem com o
+    // mandato informado: a lista precisa ser explícita (cartão inclui Apple Pay).
+    // `payment_method_types` vale na versão dahlia que o stripe-node 22 fixa; a
+    // endive (2026-09-30) o removeu em favor de `allowed_payment_method_types`,
+    // então trocar ao subir o SDK.
+    payment_method_types: ['card', 'pix'],
+    payment_method_options: {
+      pix: {
+        // O cliente autoriza no app do banco um teto por ciclo igual ao preço
+        // do plano. Cobrança acima do teto falha: um upgrade pago com Pix
+        // exige mandato novo (cancelar e assinar de novo), não o change-plan.
+        mandate_options: {
+          amount: cycle === 'anual' ? plan.annualPriceCents : plan.monthlyPriceCents,
+          payment_schedule: cycle === 'anual' ? 'yearly' : 'monthly',
+        },
+      },
+    },
     metadata,
     subscription_data: { metadata },
     success_url: `${config.publicBaseUrl}/conta/assinatura?checkout=sucesso`,

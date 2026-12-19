@@ -91,12 +91,27 @@ export default defineEventHandler(async (event) => {
       .limit(1)
 
     if (!existing) {
+      // Até 19/12/2026 nascia sempre 'active'. Com Pix o checkout pode fechar
+      // antes de o pagamento cair (payment_status 'unpaid', assinatura
+      // 'incomplete'), e o customer.subscription.updated que a ativaria pode
+      // chegar ANTES deste evento, quando ainda não há linha para atualizar.
+      // Por isso o status vem da própria assinatura no Stripe, lida agora.
+      let status: SubStatus = session.payment_status === 'unpaid' ? 'past_due' : 'active'
+      let currentPeriodEnd: Date | null = null
+      try {
+        const stripeSub = await stripe.subscriptions.retrieve(providerSubscriptionId)
+        status = mapStatus(stripeSub.status)
+        currentPeriodEnd = periodEnd(stripeSub)
+      } catch (err) {
+        console.error('stripe-webhook: não foi possível ler a assinatura no checkout', err)
+      }
       await db.insert(subscriptions).values({
         orgId,
         planId,
-        status: 'active',
+        status,
         providerCustomerId,
         providerSubscriptionId,
+        ...(currentPeriodEnd ? { currentPeriodEnd } : {}),
       })
     }
     return { received: true }

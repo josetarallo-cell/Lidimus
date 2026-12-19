@@ -48,7 +48,9 @@ const LEGAIS = [
 
 // Mesma fonte de verdade do aceite dos Termos: a política descreve o registro
 // gravado em terms_acceptances, então precisa citar a versão correspondente.
-const VIGENCIA = '15 de dezembro de 2026'
+// 19/12/2026: o Asaas saiu da lista de operadores (o Pix passou a ser do Stripe,
+// que coleta o CPF/CNPJ na própria página de pagamento).
+const VIGENCIA = '19 de dezembro de 2026'
 </script>
 
 <template>
@@ -275,8 +277,9 @@ const VIGENCIA = '15 de dezembro de 2026'
             <td>Estados Unidos</td>
           </tr>
           <tr>
-            <td>Stripe e Asaas</td>
-            <td>E-mail e identificadores de cobrança, para processar pagamentos</td>
+            <td>Stripe</td>
+            <td>E-mail e identificadores de cobrança, para processar pagamentos; no Pix, também o
+              CPF ou CNPJ, que você informa direto na página de pagamento do Stripe</td>
             <td>Estados Unidos e Brasil</td>
           </tr>
           <tr>

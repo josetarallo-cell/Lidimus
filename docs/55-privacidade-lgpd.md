@@ -41,7 +41,7 @@ Todos de primeira parte, exceto os da Cloudflare. Em produção (HTTPS) os dois 
 
 **`localStorage`**: `nuxt-color-mode` (string `"system"`), gravado em toda visita pelo `@nuxt/ui` via dependência transitiva. Não identifica ninguém, não é dado pessoal, não demanda consentimento. É lixo funcional — o app não expõe seletor de tema. Desligar é higiene, não conformidade.
 
-**Varredura negativa confirmada** (nenhuma ocorrência no repositório): gtag, GTM, Meta Pixel, Hotjar, Clarity, PostHog, Plausible, Umami, Matomo, Amplitude, Mixpanel, Segment, FullStory, LogRocket, Intercom, Crisp, reCAPTCHA, Turnstile. Stripe e Asaas operam por redirect server-side, sem SDK no navegador. Sentry é `@sentry/node`, só servidor — sem SDK de browser, sem session replay.
+**Varredura negativa confirmada** (nenhuma ocorrência no repositório): gtag, GTM, Meta Pixel, Hotjar, Clarity, PostHog, Plausible, Umami, Matomo, Amplitude, Mixpanel, Segment, FullStory, LogRocket, Intercom, Crisp, reCAPTCHA, Turnstile. O Stripe (único gateway desde 19/12/2026, Pix incluído; o Asaas saiu) opera por redirect server-side, sem SDK no navegador. Sentry é `@sentry/node`, só servidor — sem SDK de browser, sem session replay.
 
 ---
 
