@@ -19,7 +19,7 @@
 // o público da oferta. O bloco fica depois do aviso, para não diluí-lo, e
 // leva à seção de planos da landing, onde a oferta está completa.
 
-const CONTATO = EMAIL_CONTATO
+const CONTATO = EMAIL_SUPORTE
 
 const dialogo = ref<HTMLDialogElement | null>(null)
 

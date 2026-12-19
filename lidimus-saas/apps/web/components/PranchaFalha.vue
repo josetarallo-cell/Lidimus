@@ -8,7 +8,7 @@ defineProps<{
   retryLabel: string
 }>()
 
-const SUPORTE_MAILTO = mailtoContato('Lidimus%20%E2%80%94%20suporte')
+const SUPORTE_MAILTO = mailtoSuporte('Lidimus%20%E2%80%94%20suporte')
 </script>
 
 <template>
