@@ -202,3 +202,17 @@ Visto em 18/12/2026, no feedback dos Sócios Fundadores ([35-feedback-fundadores
 
 **Bônus:** `schema.parse(await readBody(event))` transforma entrada inválida em 500. Use `readValidatedBody(event, schema.parse)` / `getValidatedQuery`, que respondem 400.
 
+
+---
+
+### Stripe: a produção "configurada" não cobra, ou o checkout cria um produto novo a cada assinatura
+
+Visto em 19/12/2026, na abertura da assinatura paga.
+
+**Duas contas com o mesmo nome.** No painel, a conta real `acct_1Ul8j9…` (Oliveira & Oliveira) tem uma **área restrita** (sandbox do Stripe) chamada "Área restrita de Oliveira & Oliveira…", com outro ID (`acct_1UkPRy…`) e chaves próprias. Sandbox só emite `sk_test_`: até 19/12 a VPS rodava com a chave dela e nada cobrava de verdade, embora login, nome e empresa fossem os mesmos. **Conferir:** `GET /v1/account` com a chave do `.env` — o `id` precisa ser o da conta real e `charges_enabled` precisa ser `true`. A chave publicável (`pk_live_`) não serve para nada aqui: o checkout é redirecionado, e o servidor só lê `STRIPE_SECRET_KEY` (hoje uma restrita `rk_live_`, "acesso total exceto operações sensíveis") e `STRIPE_WEBHOOK_SECRET`.
+
+**Webhook e portal são por conta.** Trocar a chave exige criar o webhook na conta nova (o da área restrita foi desativado, não apagado) e salvar o **portal do cliente** uma vez no painel do modo real: a API cria configurações, mas não a padrão, e sem ela o "Gerenciar assinatura" falha. Upgrades/downgrades e pausa ficam **desligados** no portal: a troca de plano passa pelo `change-plan` (que credita a diferença) e a Lidimus não trata assinatura pausada.
+
+**Produtos.** O checkout mandava `product_data` inline e criava um produto "Lidimus X" por assinatura. Desde 19/12 `server/lib/precoDoPlano.ts` reaproveita o produto do painel (nome do plano puro, ou o antigo com prefixo) e o preço que bate em valor, moeda e intervalo com a tabela `plans`; sem preço igual, cai em `price_data` preso ao produto certo. Mudou o preço no banco? Cadastre o preço novo no painel para manter o catálogo limpo — a cobrança sai certa de qualquer jeito.
+
+**Detalhe da API:** criar webhook com acento na `description` devolveu um `Invalid request` genérico, sem `param`.

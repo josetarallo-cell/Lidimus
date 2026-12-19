@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { eq, desc } from 'drizzle-orm'
 import { useDb } from '../../lib/db'
 import { useStripe } from '../../lib/stripe'
+import { itemDoPlano } from '../../lib/precoDoPlano'
 import { requireAuth } from '../../lib/requireAuth'
 import { exigirDono, vinculoDoUsuario } from '../../lib/orgAtiva'
 import { exigirPlanoComportaEquipe, exigirPlanoDeAutoatendimento } from '../../lib/orgSeats'
@@ -13,8 +14,8 @@ const bodySchema = z.object({
 })
 
 // Cria uma Checkout Session de assinatura no Stripe e devolve a URL de pagamento.
-// Os preços são enviados inline (price_data) — não é preciso cadastrar produtos
-// no dashboard do Stripe; a tabela `plans` é a fonte da verdade.
+// O item usa o produto e o preço cadastrados no painel quando batem com a
+// tabela `plans`, que segue sendo a fonte da verdade (lib/precoDoPlano.ts).
 export default defineEventHandler(async (event) => {
   const user = requireAuth(event)
   const config = useRuntimeConfig()
@@ -50,17 +51,7 @@ export default defineEventHandler(async (event) => {
       ? { customer: existing.providerCustomerId }
       : { customer_email: user.email }),
     client_reference_id: orgId,
-    line_items: [
-      {
-        quantity: 1,
-        price_data: {
-          currency: 'brl',
-          unit_amount: cycle === 'anual' ? plan.annualPriceCents : plan.monthlyPriceCents,
-          recurring: { interval: cycle === 'anual' ? 'year' : 'month' },
-          product_data: { name: `Lidimus ${plan.name}` },
-        },
-      },
-    ],
+    line_items: [{ quantity: 1, ...(await itemDoPlano(stripe, plan, cycle)) }],
     metadata,
     subscription_data: { metadata },
     success_url: `${config.publicBaseUrl}/conta/assinatura?checkout=sucesso`,

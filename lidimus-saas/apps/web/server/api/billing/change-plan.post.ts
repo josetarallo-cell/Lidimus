@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { eq, desc } from 'drizzle-orm'
 import { useDb } from '../../lib/db'
 import { useStripe } from '../../lib/stripe'
+import { itemDoPlano } from '../../lib/precoDoPlano'
 import { useQueues } from '../../lib/queue'
 import { requireAuth } from '../../lib/requireAuth'
 import { exigirDono, vinculoDoUsuario } from '../../lib/orgAtiva'
@@ -80,32 +81,18 @@ export default defineEventHandler(async (event) => {
     const item = stripeSub.items.data[0]
     if (!item) throw createError({ statusCode: 502, statusMessage: 'Assinatura sem itens no Stripe.' })
 
-    const interval = item.price.recurring?.interval === 'year' ? 'year' : 'month'
-    const cycle = interval === 'year' ? 'anual' : 'mensal'
+    const cycle = item.price.recurring?.interval === 'year' ? 'anual' : 'mensal'
     const isUpgrade = newPlan.monthlyPriceCents > currentPlan.monthlyPriceCents
 
-    // Produto do novo plano: reutiliza um ativo com o mesmo nome ou cria um novo.
-    // Não herda o produto do item atual — ele carrega o nome do plano antigo e
-    // pode ter sido arquivado no dashboard (produto inativo rejeita preços novos).
-    const productName = `Lidimus ${newPlan.name}`
-    const activeProducts = await stripe.products.list({ active: true, limit: 100 })
-    const product =
-      activeProducts.data.find((p) => p.name === productName) ??
-      (await stripe.products.create({ name: productName }))
+    // Produto e preço do novo plano: os do painel quando batem com a tabela
+    // `plans` (lib/precoDoPlano.ts). Não herda o produto do item atual — ele
+    // carrega o nome do plano antigo e pode ter sido arquivado no dashboard
+    // (produto inativo rejeita preços novos).
+    const novoItem = await itemDoPlano(stripe, newPlan, cycle)
 
     const updated = await stripe.subscriptions
       .update(sub.providerSubscriptionId, {
-        items: [
-          {
-            id: item.id,
-            price_data: {
-              currency: 'brl',
-              unit_amount: cycle === 'anual' ? newPlan.annualPriceCents : newPlan.monthlyPriceCents,
-              recurring: { interval },
-              product: product.id,
-            },
-          },
-        ],
+        items: [{ id: item.id, ...novoItem }],
         // upgrade cobra a diferença proporcional agora; downgrade só muda o preço da renovação
         proration_behavior: isUpgrade ? 'always_invoice' : 'none',
         metadata: { orgId, planId: newPlan.id, cycle },
