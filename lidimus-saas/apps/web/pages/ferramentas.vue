@@ -15,16 +15,14 @@ useHead({ title: 'Ferramentas — Lidimus' })
 const { data: creditos } = await useFetch('/api/account/credits')
 const { data: acesso } = await useAcesso()
 
-// Mesma ordem do servidor (plano → avulso → cortesia), a mesma de
-// pages/matriculas/index.vue: o selo não pode prometer grátis o que vai sair de
-// uma avulsa comprada.
+// Mesma ordem do servidor (escolherViaMatricula em server/lib/planAccess.ts), a
+// mesma de pages/matriculas/index.vue: desde 20/12/2026 a cortesia vem primeiro,
+// também para quem assina, e o selo a anuncia antes das avulsas.
 const matriculaBloqueada = computed(() => acesso.value?.podeMatricula === false)
 const semPlano = computed(() => !acesso.value?.ferramentas?.includes('matricula'))
 const avulsos = computed(() => acesso.value?.avulsosMatricula ?? 0)
 const viaAvulso = computed(() => semPlano.value && avulsos.value > 0)
-const viaCortesia = computed(
-  () => semPlano.value && avulsos.value === 0 && (acesso.value?.cortesiasMatricula ?? 0) > 0,
-)
+const viaCortesia = computed(() => (acesso.value?.cortesiasMatricula ?? 0) > 0)
 
 const seloMatricula = computed(() => {
   if (matriculaBloqueada.value) return { classe: 'ld-selo--neutro', texto: 'A partir do plano Essencial' }
@@ -142,7 +140,7 @@ onMounted(() => {
 
     <NuxtLink v-if="fundadorPendentes" to="/conta/fundador" class="ferr-fundador">
       <span class="rotulo ferr-fundador-rotulo">
-        <DsIcone nome="escudo" :tamanho="16" /> Sócio Fundador nº {{ fundador?.socioFundador?.numero }}
+        <DsIcone nome="escudo" :tamanho="16" /> Membro Fundador nº {{ fundador?.socioFundador?.numero }}
       </span>
       <span class="ferr-fundador-texto">
         {{ fundadorPendentes }}

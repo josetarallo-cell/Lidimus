@@ -1,6 +1,14 @@
-import { and, eq, gt, ne, sql } from 'drizzle-orm'
+import { and, eq, gt, inArray, ne, sql } from 'drizzle-orm'
 import type { Db, JobType } from '@lidimus/db'
-import { creditTransactions, jobs, organizations, featuresDoPlano, planoLiberaDocx } from '@lidimus/db'
+import {
+  creditTransactions,
+  jobs,
+  organizations,
+  subscriptions,
+  featuresDoPlano,
+  planoLiberaDocx,
+  STATUS_COM_ACESSO,
+} from '@lidimus/db'
 
 // A consulta do plano vigente e a lista de status que dão acesso moram em
 // @lidimus/db (src/planos.ts): o script `pnpm chave:api` faz a mesma pergunta
@@ -98,50 +106,85 @@ const jobDeCortesia = and(
 )
 
 // Quantas análises de cortesia ainda cabem: o que resta para a organização,
-// limitado pelo que resta para o IP.
+// limitado pelo que resta para o IP. Conta pura, separada das consultas para
+// poder ser testada (planAccess.test.ts).
 //
+// Duas situações passam por cima do teto por endereço:
+// - concessão do suporte (`extra > 0`). É justamente o caso em que ele
+//   atrapalha: alguém do escritório ligou porque a quarta pessoa da mesma sala
+//   foi recusada, e quem concede já sabe quem está do outro lado da linha;
+// - assinatura com acesso, desde 20/12/2026. Quem paga já se identificou no
+//   checkout, e o teto existe para o cadastro anônimo em série. Sem esta
+//   exceção, a promessa feita no checkout e no e-mail de boas-vindas ("sua
+//   primeira análise continua por nossa conta") falharia para quem divide
+//   escritório com outros três que já experimentaram.
+export function cortesiasRestantes(c: {
+  extra: number
+  usadasNaOrg: number
+  usadasNoIp: number
+  assinante: boolean
+}): number {
+  const naConta = Math.max(0, CORTESIAS_POR_ORG + c.extra - c.usadasNaOrg)
+  if (c.extra > 0 || c.assinante) return naConta
+  return Math.max(0, Math.min(naConta, CORTESIAS_POR_IP - c.usadasNoIp))
+}
+
+async function temAssinaturaComAcesso(db: Consulta, orgId: string): Promise<boolean> {
+  const [row] = await db
+    .select({ id: subscriptions.id })
+    .from(subscriptions)
+    .where(and(eq(subscriptions.orgId, orgId), inArray(subscriptions.status, STATUS_COM_ACESSO)))
+    .limit(1)
+  return !!row
+}
+
 // O IP é o de quem está enviando agora, e não o do cadastro: é no envio que a
 // cortesia é gasta, e é lá que o endereço tem valor de sinal. Aceita a conexão
 // ou uma transação em aberto, porque a revalidação sob o lock da organização
 // roda dentro da transação do débito.
+//
+// Sem IP (o webhook do Stripe, que avisa da cortesia no e-mail de boas-vindas)
+// o teto por endereço não é aplicado: quem chama assim é assinante, e assinante
+// já passa por cima dele.
 export async function cortesiasDisponiveis(
   db: Consulta,
   orgId: string,
-  ip: string,
+  ip?: string,
 ): Promise<number> {
   const [org] = await db
     .select({ extra: organizations.cortesiasExtra })
     .from(organizations)
     .where(eq(organizations.id, orgId))
     .limit(1)
-  const extra = org?.extra ?? 0
 
   const [naOrg] = await db
     .select({ n: sql<number>`count(*)::int` })
     .from(jobs)
     .where(and(eq(jobs.orgId, orgId), jobDeCortesia))
 
-  const naConta = CORTESIAS_POR_ORG + extra - (naOrg?.n ?? 0)
+  const assinante = await temAssinaturaComAcesso(db, orgId)
 
-  // Concessão do suporte passa por cima do teto por endereço. É justamente o
-  // caso em que ele atrapalha: alguém do escritório ligou porque a quarta
-  // pessoa da mesma sala foi recusada, e quem concede já sabe quem está do
-  // outro lado da linha — o teto existe para o cadastro anônimo em série, não
-  // para decisão tomada por gente.
-  if (extra > 0) return Math.max(0, naConta)
+  let usadasNoIp = 0
+  if (ip && !assinante) {
+    const [noIp] = await db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(jobs)
+      .where(
+        and(
+          jobDeCortesia,
+          sql`${jobs.inputMeta}->>'cortesiaIp' = ${ip}`,
+          sql`${jobs.createdAt} > now() - ${`${JANELA_IP_DIAS} days`}::interval`,
+        ),
+      )
+    usadasNoIp = noIp?.n ?? 0
+  }
 
-  const [noIp] = await db
-    .select({ n: sql<number>`count(*)::int` })
-    .from(jobs)
-    .where(
-      and(
-        jobDeCortesia,
-        sql`${jobs.inputMeta}->>'cortesiaIp' = ${ip}`,
-        sql`${jobs.createdAt} > now() - ${`${JANELA_IP_DIAS} days`}::interval`,
-      ),
-    )
-
-  return Math.max(0, Math.min(naConta, CORTESIAS_POR_IP - (noIp?.n ?? 0)))
+  return cortesiasRestantes({
+    extra: org?.extra ?? 0,
+    usadasNaOrg: naOrg?.n ?? 0,
+    usadasNoIp,
+    assinante,
+  })
 }
 
 // Barra a exportação em Word quando o plano não a inclui.
@@ -163,34 +206,62 @@ export type AcessoFerramenta =
   | { permitido: true; via: 'plano' }
   | { permitido: true; via: 'avulso' }
   | { permitido: true; via: 'cortesia' }
-  | { permitido: false; via: null }
+  | { permitido: false; via: null; motivo?: 'cortesia_um_documento' }
 
-// Resolve o acesso a uma ferramenta: franquia do plano, depois avulso, depois
-// cortesia. Só a matrícula tem os dois últimos caminhos — é o único produto
-// vendido fora da assinatura, e o único que a casa oferece de graça.
+// Qual via paga uma análise de matrícula. Pura, para ser testada sem banco.
 //
-// A ordem é o que protege a cortesia: quem tem plano ou avulso nunca a queima,
-// então ela continua esperando o dia em que a assinatura acabar.
+// A cortesia vem PRIMEIRO desde 20/12/2026. Antes a ordem era plano → avulso →
+// cortesia, "para guardar a cortesia para o dia em que a assinatura acabasse".
+// Na prática, quem assinava o Essencial ou acima direto da página de planos
+// nunca usava a análise grátis do cadastro, porque a matrícula saía sempre da
+// franquia. Agora a primeira análise é por nossa conta para todo mundo e não
+// desconta da franquia, e quem comprou uma avulsa guarda a avulsa.
+//
+// Só num envio de um documento: a cortesia é uma análise, não um saldo, e não
+// há como partir meia cortesia entre cinco arquivos. Num lote, quem tem plano ou
+// avulsas paga por eles, e a cortesia fica intacta para o próximo envio avulso.
+// Quem só tem a cortesia recebe a recusa que explica isso.
+export function escolherViaMatricula(c: {
+  noPlano: boolean
+  avulsos: number
+  cortesias: number
+  quantidade: number
+}): AcessoFerramenta {
+  if (c.cortesias > 0 && c.quantidade === 1) return { permitido: true, via: 'cortesia' }
+  if (c.noPlano) return { permitido: true, via: 'plano' }
+  if (c.avulsos > 0) return { permitido: true, via: 'avulso' }
+  if (c.cortesias > 0) return { permitido: false, via: null, motivo: 'cortesia_um_documento' }
+  return { permitido: false, via: null }
+}
+
+// Resolve o acesso a uma ferramenta. Só a matrícula tem os caminhos avulso e
+// cortesia: é o único produto vendido fora da assinatura, e o único que a casa
+// oferece de graça. `quantidade` é o número de arquivos do envio (lote).
 export async function resolverAcesso(
   db: Db,
   orgId: string,
   tool: JobType,
   ip?: string,
+  quantidade = 1,
 ): Promise<AcessoFerramenta> {
   const doPlano = await ferramentasDoPlano(db, orgId)
-  if (doPlano.includes(tool)) return { permitido: true, via: 'plano' }
-
-  if (tool === 'matricula') {
-    if ((await avulsosDisponiveis(db, orgId)) > 0) return { permitido: true, via: 'avulso' }
-
-    // Sem IP não há como aplicar o teto por endereço, e conceder cortesia sem
-    // esse teto é abrir a porta que ele fecha — some a via em vez de afrouxá-la.
-    if (ip && (await cortesiasDisponiveis(db, orgId, ip)) > 0) {
-      return { permitido: true, via: 'cortesia' }
-    }
+  if (tool !== 'matricula') {
+    return doPlano.includes(tool) ? { permitido: true, via: 'plano' } : { permitido: false, via: null }
   }
 
-  return { permitido: false, via: null }
+  // Sem IP não há como aplicar o teto por endereço, e conceder cortesia sem
+  // esse teto é abrir a porta que ele fecha — some a via em vez de afrouxá-la.
+  const [avulsos, cortesias] = await Promise.all([
+    avulsosDisponiveis(db, orgId),
+    ip ? cortesiasDisponiveis(db, orgId, ip) : Promise.resolve(0),
+  ])
+
+  return escolherViaMatricula({
+    noPlano: doPlano.includes('matricula'),
+    avulsos,
+    cortesias,
+    quantidade,
+  })
 }
 
 const NOME_FERRAMENTA: Record<JobType, string> = {
@@ -208,15 +279,19 @@ export async function exigirAcesso(
   orgId: string,
   tool: JobType,
   ip?: string,
+  quantidade = 1,
 ): Promise<AcessoFerramenta> {
-  const acesso = await resolverAcesso(db, orgId, tool, ip)
+  const acesso = await resolverAcesso(db, orgId, tool, ip, quantidade)
   if (!acesso.permitido) {
     throw createError({
       statusCode: 403,
       statusMessage:
-        tool === 'matricula'
-          ? 'A análise de matrícula não está incluída no seu plano. Assine o Essencial ou compre uma análise avulsa.'
-          : `${NOME_FERRAMENTA[tool]} não está incluído no seu plano.`,
+        acesso.motivo === 'cortesia_um_documento'
+          ? `Sua análise de cortesia cobre um documento, e este envio tem ${quantidade}. ` +
+            'Envie um por vez, assine o Essencial ou compre análises avulsas.'
+          : tool === 'matricula'
+            ? 'A análise de matrícula não está incluída no seu plano. Assine o Essencial ou compre uma análise avulsa.'
+            : `${NOME_FERRAMENTA[tool]} não está incluído no seu plano.`,
     })
   }
   return acesso

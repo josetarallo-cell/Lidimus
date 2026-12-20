@@ -40,7 +40,7 @@ const mostrarApi = computed(() => me.value?.donoDaOrg === true && acesso.value?.
       class="conta-nav-link"
       active-class="conta-nav-link--ativa"
     >
-      Sócio Fundador
+      Membro Fundador
     </NuxtLink>
   </nav>
 </template>

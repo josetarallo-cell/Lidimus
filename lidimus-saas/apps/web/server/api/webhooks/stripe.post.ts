@@ -7,7 +7,10 @@ import {
   sendPaymentFailedEmail,
   sendSubscriptionCanceledEmail,
   sendSubscriptionRenewedEmail,
+  sendSubscriptionStartedEmail,
 } from '../../lib/subscriptionEmails'
+import { fatosDoBeneficio, planoIncluiMatricula } from '../../lib/beneficioDoCadastro'
+import { beneficioDepoisDePagarTxt } from '../../../shared/beneficioDoCadastro'
 import { plans, subscriptions, creditTransactions } from '@lidimus/db'
 
 // Sincroniza assinaturas e credita compras a partir dos eventos do Stripe.
@@ -214,8 +217,8 @@ export default defineEventHandler(async (event) => {
       .onConflictDoNothing({ target: creditTransactions.providerRef })
       .returning({ id: creditTransactions.id })
 
-    // E-mail só na renovação (não no checkout, que já tem tela de sucesso) e só
-    // quando o crédito entrou agora — reenvio do webhook não duplica o aviso
+    // E-mail de renovação só quando o crédito entrou agora — reenvio do webhook
+    // não duplica o aviso. A primeira fatura tem o e-mail de boas-vindas, logo abaixo.
     if (billingReason === 'subscription_cycle' && inserted.length > 0) {
       const owner = await getOrgOwnerContact(db, orgId)
       if (owner) {
@@ -223,6 +226,28 @@ export default defineEventHandler(async (event) => {
           planName: plan.name,
           credits: delta,
         })
+      }
+    }
+
+    // Boas-vindas na primeira fatura paga (20/12/2026), com o saldo já somado e
+    // a análise grátis, se ainda estiver de pé. Mesma idempotência da
+    // renovação: só quando o crédito entrou agora. Best-effort: nada aqui pode
+    // fazer o webhook falhar e o Stripe reenviar.
+    if (billingReason === 'subscription_create' && inserted.length > 0) {
+      try {
+        const owner = await getOrgOwnerContact(db, orgId)
+        if (owner) {
+          const incluiMatricula = planoIncluiMatricula(plan)
+          const fatos = await fatosDoBeneficio(db, orgId)
+          await sendSubscriptionStartedEmail(owner.email, owner.name, {
+            planName: plan.name,
+            creditsAdded: delta,
+            beneficio: beneficioDepoisDePagarTxt({ ...fatos, incluiMatricula }),
+            incluiMatricula,
+          })
+        }
+      } catch (err) {
+        console.error('stripe-webhook: falha no e-mail de boas-vindas da assinatura', err)
       }
     }
 

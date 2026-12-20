@@ -176,7 +176,7 @@ async function salvarFundador(cliente: Cliente, numero: number | null) {
   if (
     numero === null &&
     !confirm(
-      `Retirar ${cliente.name} dos Sócios Fundadores (vaga ${cliente.socio_fundador_numero})?\n\n` +
+      `Retirar ${cliente.name} dos Membros Fundadores (vaga ${cliente.socio_fundador_numero})?\n\n` +
         'As avaliações já feitas continuam guardadas.',
     )
   )
@@ -190,7 +190,7 @@ async function salvarFundador(cliente: Cliente, numero: number | null) {
   } catch (e: unknown) {
     acaoErro.value =
       (e as { data?: { statusMessage?: string } })?.data?.statusMessage ??
-      'Não foi possível atualizar o Sócio Fundador.'
+      'Não foi possível atualizar o Membro Fundador.'
   } finally {
     salvando.value = false
   }
@@ -213,7 +213,7 @@ async function suspender(cliente: Cliente) {
     <header class="admin-cabecalho">
       <h1 class="titulo-1">Clientes</h1>
       <p class="admin-fundadores">
-        Sócios Fundadores: <strong>{{ vagasOcupadas.length }} de {{ SOCIOS_FUNDADORES_VAGAS }}</strong> vagas
+        Membros Fundadores: <strong>{{ vagasOcupadas.length }} de {{ SOCIOS_FUNDADORES_VAGAS }}</strong> vagas
       </p>
     </header>
 
@@ -337,7 +337,7 @@ async function suspender(cliente: Cliente) {
                       step="1"
                       required
                       class="concessao-input"
-                      :aria-label="`Vaga de Sócio Fundador para ${cliente.name}`"
+                      :aria-label="`Vaga de Membro Fundador para ${cliente.name}`"
                     />
                     <button type="submit" class="ld-btn ld-btn--primary ld-btn--sm" :disabled="salvando">
                       OK
@@ -389,7 +389,7 @@ async function suspender(cliente: Cliente) {
                       v-if="cliente.socio_fundador_numero"
                       type="button"
                       class="ld-btn ld-btn--secondary ld-btn--sm"
-                      title="Retirar dos Sócios Fundadores"
+                      title="Retirar dos Membros Fundadores"
                       :disabled="salvando"
                       @click="salvarFundador(cliente, null)"
                     >
@@ -399,7 +399,7 @@ async function suspender(cliente: Cliente) {
                       v-else-if="proximaVaga"
                       type="button"
                       class="ld-btn ld-btn--secondary ld-btn--sm"
-                      title="Dar uma vaga de Sócio Fundador"
+                      title="Dar uma vaga de Membro Fundador"
                       @click="abrirFundador(cliente)"
                     >
                       + Fundador

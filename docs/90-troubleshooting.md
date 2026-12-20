@@ -218,3 +218,11 @@ Visto em 19/12/2026, na abertura da assinatura paga.
 **Detalhe da API:** criar webhook com acento na `description` devolveu um `Invalid request` genérico, sem `param`.
 
 **Pix nas assinaturas (19/12/2026).** A conta tem `pix_payments` ativo e o Pix ligado na configuração padrão de formas de pagamento, e mesmo assim o checkout em `mode=subscription` só oferecia cartão — com ou sem `payment_method_options.pix.mandate_options`. A seleção automática do Stripe não inclui o Pix em assinatura: o `checkout.post.ts` lista `['card', 'pix']` explicitamente e manda o mandato do Pix Automático (teto = preço do plano, `monthly` ou `yearly`; o Stripe recusa `annual` e recusa `amount_type` no modo assinatura). O CPF/CNPJ é pedido pela própria página do Stripe. Upgrade de quem paga com Pix acima do teto falha: exige mandato novo. Na versão endive (2026-09-30) da API o `payment_method_types` sumiu do checkout, trocado por `allowed_payment_method_types` — hoje funciona porque o stripe-node 22 fixa a dahlia. O Asaas nunca teve código na Lidimus; saiu só da Política de Privacidade.
+
+---
+
+### "Assinar" ou login leva a uma página 404 em vez do Stripe
+
+Visto em 20/12/2026, ao ligar o cadastro direto ao checkout.
+
+`/assinar` é **rota de servidor** (`server/routes/assinar.get.ts`), não página Nuxt: ela decide entre o cadastro e o Stripe e responde com 302. O `navigateTo('/assinar?…')` e o `<NuxtLink to="/assinar…">` comuns navegam pelo roteador do Nuxt, que procura uma página com esse nome e mostra o 404. **Solução:** `window.location.href = destino` (como fazem `register.vue` e `FormularioEntrar.vue`, pela função `irParaDestino`) ou `<NuxtLink external>` (como na página de planos). O `callbackURL` do Google e o da verificação de e-mail não têm o problema: o Better Auth já redireciona por HTTP.

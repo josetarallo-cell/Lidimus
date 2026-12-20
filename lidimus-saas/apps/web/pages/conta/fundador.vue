@@ -8,7 +8,7 @@ import type { FeedbackCategoria } from '@lidimus/db/feedback'
 //
 // Sem cobrança automática (decisão de 18/12/2026): a taxa é informação, não
 // meta. Nada aqui bloqueia o uso.
-useHead({ title: 'Sócio Fundador — Lidimus' })
+useHead({ title: 'Membro Fundador — Lidimus' })
 
 type Pendente = { jobId: string; numeroMatricula: string | null; cartorio: string | null; completedAt: string }
 type ApontamentoConta = {
@@ -62,7 +62,7 @@ function seloDo(status: string): string {
 <template>
   <div>
     <header class="conta-cabecalho">
-      <h1 class="titulo-1">Sócio Fundador</h1>
+      <h1 class="titulo-1">Membro Fundador</h1>
     </header>
 
     <ContaNav />

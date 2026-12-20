@@ -16,7 +16,9 @@ const props = defineProps<{
   custoBase?: number
   // Análise que a casa paga (a primeira matrícula). Cala a tarifa e a checagem
   // de saldo: cobrar zero e ainda assim avisar "você tem 150 créditos" faria o
-  // usuário procurar o desconto que não vai acontecer.
+  // usuário procurar o desconto que não vai acontecer. Vale só para um arquivo:
+  // desde 20/12/2026 o assinante também tem a cortesia e pode mandar lote, e
+  // o lote sai do plano (ver isentoAgora).
   isento?: boolean
   // Envio em lote. Fora dele o componente se comporta exatamente como antes —
   // um arquivo, emit `submit`.
@@ -31,6 +33,12 @@ const { data: creditos } = await useFetch<{ balance: number }>('/api/account/cre
   server: false,
 })
 
+// A cortesia cobre um documento enviado sozinho. Com dois ou mais na lista, o
+// envio inteiro é pago pelo plano ou pelas avulsas, e a tela volta a mostrar a
+// tarifa — prometer "por nossa conta" num lote seria prometer o que o servidor
+// não vai dar.
+const isentoAgora = computed(() => !!props.isento && arquivos.value.length <= 1)
+
 // Piso de crédito para a checagem de saldo: custo fixo, ou o mínimo de 1 página.
 const custoMinimo = computed(() =>
   props.custoPorPagina != null
@@ -40,7 +48,7 @@ const custoMinimo = computed(() =>
 
 const saldoInsuficiente = computed(
   () =>
-    !props.isento &&
+    !isentoAgora.value &&
     custoMinimo.value != null &&
     creditos.value != null &&
     creditos.value.balance < custoMinimo.value,
@@ -53,7 +61,7 @@ const saldoInsuficiente = computed(
 // No lote a tarifa é por arquivo, e o total exato continua sendo do servidor: o
 // número de páginas de cada PDF só é conhecido lá.
 const textoCusto = computed(() => {
-  if (props.isento) return 'Esta análise é por nossa conta — não consome créditos'
+  if (isentoAgora.value) return 'Esta análise é por nossa conta — não consome créditos'
 
   const sufixo = props.multiple && arquivos.value.length > 1 ? ', por arquivo' : ''
   if (props.custoPorPagina != null) {
@@ -259,7 +267,7 @@ function submit() {
 
     <footer class="envio-rodape">
       <p v-if="textoCusto != null" class="envio-custo" :class="{ 'envio-custo--alerta': saldoInsuficiente }">
-        {{ textoCusto }}<template v-if="!isento && creditos != null"> · você tem {{ creditos.balance }}</template>.
+        {{ textoCusto }}<template v-if="!isentoAgora && creditos != null"> · você tem {{ creditos.balance }}</template>.
         <NuxtLink v-if="saldoInsuficiente" to="/conta/assinatura" class="envio-custo-link">
           Ver planos e créditos
         </NuxtLink>

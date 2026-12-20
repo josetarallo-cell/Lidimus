@@ -75,7 +75,7 @@ function fechar() {
             <DsIcone nome="escudo" :tamanho="16" />
             {{ FUNDADORES_VAGAS }} vagas
           </p>
-          <h3 id="sb-fundadores-titulo" class="titulo-3 sb-fundadores-titulo">Sócios Fundadores</h3>
+          <h3 id="sb-fundadores-titulo" class="titulo-3 sb-fundadores-titulo">Membros Fundadores</h3>
           <p>
             Quem chega na versão BETA ajuda a construir a Lidimus. Por isso, as
             {{ FUNDADORES_VAGAS }} primeiras assinaturas dos planos <strong>Essencial</strong> e

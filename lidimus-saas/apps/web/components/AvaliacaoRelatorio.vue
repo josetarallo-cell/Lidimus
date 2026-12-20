@@ -127,7 +127,7 @@ function apontarGeral() {
     <header class="ar-topo">
       <p class="rotulo ar-marca">
         <DsIcone nome="escudo" :tamanho="16" />
-        Sócio Fundador nº {{ feedback.fundador.value?.numero }}
+        Membro Fundador nº {{ feedback.fundador.value?.numero }}
       </p>
       <h2 id="ar-titulo" class="titulo-2 ar-titulo">Avalie este relatório</h2>
       <p class="corpo ar-intro">
@@ -197,7 +197,7 @@ function apontarGeral() {
       </div>
       <p v-if="!apontamentos.length" class="ar-vazio">
         Nenhum ainda. Cada apontamento chega à equipe com o item exato do relatório, e você acompanha
-        aqui e em Conta → Sócio Fundador o que foi feito com ele.
+        aqui e em Conta → Membro Fundador o que foi feito com ele.
       </p>
       <ul v-else class="ar-lista">
         <li v-for="a in apontamentos" :key="a.id" class="ar-item">

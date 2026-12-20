@@ -19,6 +19,19 @@ const destino = computed(() => {
   return typeof r === 'string' && r.startsWith('/') && !r.startsWith('//') ? r : '/ferramentas'
 })
 
+// Quem já tem conta e chegou pelo "Assinar …" da página de planos (20/12/2026)
+// vê o plano escolhido aqui também, e entrar leva direto ao pagamento.
+const assinatura = computed(() => planoDoDestino(destino.value))
+
+// /assinar é rota de servidor, não página: a navegação do Nuxt daria 404.
+async function irParaDestino() {
+  if (assinatura.value) {
+    window.location.href = destino.value
+    return
+  }
+  await navigateTo(destino.value)
+}
+
 // Volta do callback do Google quando o Better Auth recusa o login
 if (route.query.erro === 'google') {
   error.value = 'Não foi possível entrar com o Google. Tente novamente ou use e-mail e senha.'
@@ -51,7 +64,7 @@ async function login() {
       method: 'POST',
       body: { email: email.value, password: password.value, callbackURL: destino.value },
     })
-    await navigateTo(destino.value)
+    await irParaDestino()
   } catch (e: unknown) {
     const dados = (e as { data?: { message?: string; code?: string } })?.data
     // O Better Auth recusa a sessão enquanto o e-mail não for confirmado e
@@ -67,8 +80,10 @@ async function login() {
 </script>
 
 <template>
+  <ResumoPlanoEscolhido v-if="assinatura" :plano="assinatura.plano" :ciclo="assinatura.ciclo" />
+
   <section class="ld-painel auth-painel">
-    <h1 class="titulo-2">Entrar</h1>
+    <h1 class="titulo-2">{{ assinatura ? `Entre para assinar o ${assinatura.plano.nome}` : 'Entrar' }}</h1>
     <form class="auth-form" novalidate @submit.prevent="login">
       <label class="ld-campo">
         <span class="ld-label">E-mail</span>
@@ -98,7 +113,7 @@ async function login() {
 
       <button type="submit" class="ld-btn ld-btn--primary auth-cta" :disabled="loading">
         <span v-if="loading" class="ld-spinner" aria-hidden="true" />
-        {{ loading ? 'Entrando…' : 'Entrar' }}
+        {{ loading ? 'Entrando…' : assinatura ? 'Entrar e ir para o pagamento' : 'Entrar' }}
       </button>
 
       <NuxtLink to="/auth/esqueci-senha" class="auth-esqueci">Esqueci minha senha</NuxtLink>

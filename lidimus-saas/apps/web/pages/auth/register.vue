@@ -30,6 +30,22 @@ const destino = computed(() => {
   return typeof r === 'string' && r.startsWith('/') && !r.startsWith('//') ? r : '/ferramentas'
 })
 
+// Quem veio do "Assinar …" da página de planos (20/12/2026) traz o destino
+// /assinar?plano=…&ciclo=…: o plano fica à vista durante o cadastro, e criar a
+// conta leva direto ao pagamento. null para qualquer outro destino.
+const assinatura = computed(() => planoDoDestino(destino.value))
+
+// /assinar é rota de servidor (server/routes/assinar.get.ts), não página: a
+// navegação do Nuxt procuraria uma página com esse nome e daria 404. Por isso
+// a ida para lá é uma navegação de verdade do navegador.
+async function irParaDestino() {
+  if (assinatura.value) {
+    window.location.href = destino.value
+    return
+  }
+  await navigateTo(destino.value)
+}
+
 // Quem foi convidado já tem organização esperando: perguntar a empresa aqui
 // criaria uma segunda, e o convite é justamente para entrar na de outra pessoa.
 const veioDeConvite = computed(() => destino.value.startsWith('/convite/'))
@@ -112,7 +128,7 @@ async function register() {
       aguardandoVerificacao.value = true
       return
     }
-    await navigateTo(destino.value)
+    await irParaDestino()
   } catch (e: unknown) {
     error.value =
       (e as { data?: { message?: string } })?.data?.message ??
@@ -126,21 +142,30 @@ async function register() {
 
 <template>
   <AuthMoldura>
+    <ResumoPlanoEscolhido v-if="assinatura" :plano="assinatura.plano" :ciclo="assinatura.ciclo" />
+
     <section v-if="aguardandoVerificacao" class="ld-painel auth-painel">
       <h1 class="titulo-2">Confirme seu e-mail</h1>
       <p class="auth-nota">
         Enviamos um link de confirmação para <strong>{{ email }}</strong>. Abra o link para
-        ativar sua conta e entrar — ele vale por 1 hora.
+        ativar sua conta<template v-if="assinatura"> e seguir direto para o pagamento do
+        {{ assinatura.plano.nome }}</template><template v-else> e entrar</template> — ele vale por 1 hora.
       </p>
       <p class="auth-nota">
         Não chegou? Confira a caixa de spam ou
-        <NuxtLink to="/auth/login">tente entrar</NuxtLink> para receber um novo link.
+        <NuxtLink :to="{ path: '/auth/login', query: route.query }">tente entrar</NuxtLink> para
+        receber um novo link.
       </p>
     </section>
 
     <section v-else class="ld-painel auth-painel">
-      <h1 class="titulo-2">Criar conta</h1>
-      <p class="auth-nota">
+      <h1 class="titulo-2">
+        {{ assinatura ? `Crie sua conta para assinar o ${assinatura.plano.nome}` : 'Criar conta' }}
+      </h1>
+      <p v-if="assinatura" class="auth-nota">
+        Em seguida você vai para o pagamento seguro, com cartão ou Pix.
+      </p>
+      <p v-else class="auth-nota">
         A primeira análise de matrícula é grátis, e você ainda ganha 150 créditos para as demais
         ferramentas — sem cartão de crédito.
       </p>
@@ -213,7 +238,13 @@ async function register() {
 
         <button type="submit" class="ld-btn ld-btn--primary auth-cta" :disabled="loading">
           <span v-if="loading" class="ld-spinner" aria-hidden="true" />
-          {{ loading ? 'Criando conta…' : 'Criar conta' }}
+          {{
+            loading
+              ? 'Criando conta…'
+              : assinatura
+                ? 'Criar conta e ir para o pagamento'
+                : 'Criar conta'
+          }}
         </button>
       </form>
 
@@ -226,7 +257,7 @@ async function register() {
             <path fill="#FBBC05" d="M5.28 14.28a7.2 7.2 0 0 1 0-4.56v-3.1H1.29a12 12 0 0 0 0 10.76l3.99-3.1Z"/><!-- ds:permitido: logo do Google -->
             <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.6 4.59 1.79l3.44-3.44A11.98 11.98 0 0 0 1.29 6.62l3.99 3.1C6.22 6.87 8.87 4.76 12 4.76Z"/><!-- ds:permitido: logo do Google -->
           </svg>
-          Continuar com Google
+          {{ assinatura ? 'Continuar com Google e pagar' : 'Continuar com Google' }}
         </button>
       </template>
     </section>

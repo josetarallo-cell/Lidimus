@@ -17,6 +17,15 @@ export function mailtoContato(assunto: string, corpo = ''): string {
 // contato comercial e dos Termos, que seguem em EMAIL_CONTATO.
 export const EMAIL_SUPORTE = 'suporte@lidimus.com.br'
 
+// Link de login do portal do cliente do Stripe (modo real), criado no painel em
+// Configurações → Billing → Portal do cliente. Desde 20/12/2026 a página de
+// Assinatura o mostra para o cliente acompanhar faturas e recibos. Ao contrário
+// do botão "Gerenciar assinatura" (/api/billing/portal), não depende de
+// stripeCustomerId nem de assinatura ativa: o cliente entra com o e-mail da
+// cobrança e recebe um código. Por isso serve também a quem já cancelou. No
+// sandbox (área restrita do Stripe) o link continua sendo o da conta real.
+export const STRIPE_PORTAL_LOGIN_URL = 'https://billing.stripe.com/p/login/cNi5kE7wG3l68o6c8XgnK00'
+
 export function mailtoSuporte(assunto: string, corpo = ''): string {
   return `mailto:${EMAIL_SUPORTE}?subject=${assunto}${corpo ? `&body=${corpo}` : ''}`
 }

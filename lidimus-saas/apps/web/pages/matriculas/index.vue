@@ -6,16 +6,16 @@ useHead({ title: 'Analisar matrícula — Lidimus' })
 const { data: acesso } = await useAcesso()
 const liberado = computed(() => acesso.value?.podeMatricula !== false)
 const semPlano = computed(() => !acesso.value?.ferramentas?.includes('matricula'))
-const viaAvulso = computed(() => semPlano.value && (acesso.value?.avulsosMatricula ?? 0) > 0)
-// A ordem é a mesma do servidor (plano → avulso → cortesia): a tela precisa
-// anunciar a via que vai ser de fato usada, senão promete grátis o que vai sair
-// de uma avulsa comprada.
-const viaCortesia = computed(
-  () =>
-    semPlano.value &&
-    (acesso.value?.avulsosMatricula ?? 0) === 0 &&
-    (acesso.value?.cortesiasMatricula ?? 0) > 0,
-)
+const avulsos = computed(() => acesso.value?.avulsosMatricula ?? 0)
+const viaAvulso = computed(() => semPlano.value && avulsos.value > 0)
+// A ordem é a mesma do servidor (escolherViaMatricula em server/lib/planAccess.ts):
+// desde 20/12/2026 a cortesia vem antes do plano e das avulsas num envio de um
+// documento, então quem assina também vê a primeira análise como por nossa conta.
+const viaCortesia = computed(() => (acesso.value?.cortesiasMatricula ?? 0) > 0)
+// A cortesia é a única via: sem plano e sem avulsa, o envio é de um arquivo só,
+// porque um lote seria recusado. Com plano ou avulsa, o lote continua aberto e
+// sai deles.
+const soCortesia = computed(() => viaCortesia.value && semPlano.value && avulsos.value === 0)
 
 const MAX_ARQUIVOS = 10
 
@@ -134,7 +134,7 @@ function enviarComProgresso(form: FormData): Promise<RespostaLote> {
   <div>
     <header class="pagina-cabecalho">
       <h1 class="titulo-1">Analisar matrícula</h1>
-      <p v-if="viaCortesia">
+      <p v-if="soCortesia">
         Envie a certidão de matrícula em PDF e receba o relatório técnico estruturado: cadeia
         dominial, ônus, gravames e alertas de risco.
       </p>
@@ -160,10 +160,22 @@ function enviarComProgresso(form: FormData): Promise<RespostaLote> {
     </section>
 
     <template v-else>
-      <p v-if="viaCortesia" class="avulso-aviso" role="status">
+      <p v-if="soCortesia" class="avulso-aviso" role="status">
         Sua primeira análise de matrícula é por nossa conta — ela não consome créditos, e o que
         você tem hoje continua inteiro para croqui, memorial e Detector. Vale para um documento;
         análise que falha não gasta a cortesia.
+      </p>
+
+      <p v-else-if="viaCortesia && !semPlano" class="avulso-aviso" role="status">
+        Sua primeira análise de matrícula é por nossa conta — ela não consome os créditos do seu
+        plano. Vale para um documento enviado sozinho; num envio de vários arquivos, todos saem do
+        plano. Análise que falha não gasta a cortesia.
+      </p>
+
+      <p v-else-if="viaCortesia" class="avulso-aviso" role="status">
+        Sua primeira análise de matrícula é por nossa conta — ela não gasta suas análises avulsas.
+        Vale para um documento enviado sozinho; num envio de vários arquivos, cada um usa uma
+        avulsa. Análise que falha não gasta a cortesia.
       </p>
 
       <p v-else-if="viaAvulso" class="avulso-aviso" role="status">
@@ -175,7 +187,7 @@ function enviarComProgresso(form: FormData): Promise<RespostaLote> {
       <UploadCard
         title="Enviar certidões de matrícula"
         :description="
-          viaCortesia
+          soCortesia
             ? 'O PDF da certidão, digitalizada ou nato-digital. A leitura e a análise jurídica acontecem automaticamente.'
             : 'PDFs das certidões, digitalizadas ou nato-digitais. Podem ser várias de uma vez — a leitura e a análise jurídica de cada uma acontecem automaticamente.'
         "
@@ -185,7 +197,7 @@ function enviarComProgresso(form: FormData): Promise<RespostaLote> {
         :custo-por-pagina="8"
         :custo-base="83"
         :isento="viaCortesia"
-        :multiple="!viaCortesia"
+        :multiple="!soCortesia"
         :max-arquivos="MAX_ARQUIVOS"
         @submit="onSubmit"
         @submit-lote="onSubmitLote"

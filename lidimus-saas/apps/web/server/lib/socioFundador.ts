@@ -30,7 +30,7 @@ export async function exigirSocioFundador(db: Db, orgId: string): Promise<SocioF
   if (!fundador) {
     throw createError({
       statusCode: 403,
-      statusMessage: 'A avaliação de relatórios é exclusiva dos Sócios Fundadores.',
+      statusMessage: 'A avaliação de relatórios é exclusiva dos Membros Fundadores.',
     })
   }
   return fundador

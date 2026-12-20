@@ -105,3 +105,33 @@ export async function sendSubscriptionRenewedEmail(
     ),
   )
 }
+
+// Boas-vindas de quem acabou de assinar (20/12/2026). Até então o checkout não
+// mandava e-mail nenhum, só a tela de sucesso. Este e-mail também diz o que o
+// cadastro acrescentou: quem assinou direto da página de planos nunca viu os
+// créditos de boas-vindas nem a análise grátis, e o texto vem do mesmo lugar
+// que o do checkout e o da tela (shared/beneficioDoCadastro.ts).
+export async function sendSubscriptionStartedEmail(
+  to: string,
+  name: string,
+  opts: { planName: string; creditsAdded: number; beneficio: string; incluiMatricula: boolean },
+): Promise<void> {
+  const base = useRuntimeConfig().publicBaseUrl
+  const comecar = opts.incluiMatricula
+    ? `<p><a href="${base}/matriculas" style="color: #2e6e4e;">Analisar uma matrícula agora</a></p>`
+    : `<p><a href="${base}/ferramentas" style="color: #2e6e4e;">Abrir as ferramentas</a></p>`
+  await trySend(
+    to,
+    `Assinatura do ${opts.planName} confirmada`,
+    layout(
+      `Boas-vindas ao ${opts.planName}`,
+      `<p>Olá, ${name}.</p>
+       <p>Sua assinatura do plano <strong>${opts.planName}</strong> está ativa, e
+       <strong>${opts.creditsAdded.toLocaleString('pt-BR')} créditos</strong> do plano já entraram na sua conta.</p>
+       <p>${opts.beneficio}</p>
+       ${comecar}
+       <p>Acompanhe seu saldo e histórico em
+       <a href="${base}/conta/creditos" style="color: #2e6e4e;">Minha conta → Créditos</a>.</p>`,
+    ),
+  )
+}

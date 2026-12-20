@@ -81,112 +81,17 @@ const annualNote = computed(() =>
 )
 
 const contatoMailto = `mailto:${EMAIL_CONTATO}`
-const enterpriseMailto = mailtoContato(
-  'Lidimus%20Enterprise%20%E2%80%94%20contato%20comercial',
-  'Ol%C3%A1%2C%20tenho%20interesse%20no%20plano%20Enterprise%20da%20Lidimus.%0AEscrit%C3%B3rio%2Fempresa%3A%20%0AVolume%20estimado%20de%20documentos%2Fm%C3%AAs%3A%20',
-)
-
-interface PlanoBase {
-  nome: string
-  desc: string
-  mo: number
-  yr: number
-  sobContrato?: boolean
-  specs: string[]
-  cta: string
-  to?: string
-  mailto?: string
-  resumo: string
-  destaque: boolean
-  selo: string
-  primary: boolean
-}
-
-const planosBase: PlanoBase[] = [
-  {
-    nome: 'Croqui',
-    desc: 'Croqui e memorial descritivo, para começar.',
-    mo: 29.9,
-    yr: 299,
-    specs: ['Matrícula avulsa a partir de R$ 89', '20 croquis / mês', '1 usuário'],
-    cta: 'Assinar Croqui',
-    to: '/auth/register',
-    resumo:
-      'Croqui e memorial descritivo. Análise de matrícula é cobrada à parte — veja como funciona nas dúvidas frequentes.',
-    destaque: false,
-    selo: '',
-    primary: false,
-  },
-  {
-    nome: 'Essencial',
-    desc: 'Para quem já roda análise jurídica todo mês.',
-    mo: 197,
-    yr: 1970,
-    specs: ['5 matrículas / mês', '40 croquis / mês', '1 usuário', 'Matrícula extra: R$ 39'],
-    cta: 'Assinar Essencial',
-    to: '/auth/register',
-    resumo: 'Análise jurídica completa, cadeia dominial e relatório em PDF.',
-    destaque: false,
-    selo: '',
-    primary: false,
-  },
-  {
-    nome: 'Profissional',
-    desc: 'Para o profissional que vive de documentos.',
-    mo: 497,
-    yr: 4970,
-    specs: ['15 matrículas / mês', '40 croquis / mês', 'Até 3 usuários', 'Matrícula extra: R$ 29'],
-    cta: 'Assinar Profissional',
-    to: '/auth/register',
-    resumo: 'Relatório com a sua marca (white-label) e exportação em DOCX.',
-    destaque: true,
-    selo: 'Mais popular',
-    primary: true,
-  },
-  {
-    nome: 'Escritório',
-    desc: 'Para escritórios, construtoras e cartórios.',
-    mo: 1297,
-    yr: 12970,
-    specs: ['50 matrículas / mês', '60 croquis / mês', 'Até 10 usuários', 'Matrícula extra: R$ 19'],
-    cta: 'Assinar Escritório',
-    to: '/auth/register',
-    resumo: 'Acesso à API e suporte prioritário.',
-    destaque: false,
-    selo: '',
-    primary: false,
-  },
-  {
-    nome: 'Enterprise',
-    desc: 'Para operações de volume, sob contrato.',
-    mo: 0,
-    yr: 0,
-    sobContrato: true,
-    specs: ['Volume de matrículas sob demanda', 'Croquis ilimitados', 'Usuários personalizados'],
-    cta: 'Falar com vendas',
-    mailto: enterpriseMailto,
-    resumo: 'Integrações dedicadas, contrato anual, SLA e suporte jurídico dedicado.',
-    destaque: false,
-    selo: '',
-    primary: false,
-  },
-]
-
-// Desde 19/12/2026 os botões "Assinar …" levam ao checkout. O checkout mora em
-// /conta/assinatura (precisa de organização e sessão), então o botão leva para
-// lá com o plano e o ciclo escolhidos aqui; quem ainda não tem conta passa
-// antes pelo cadastro, que devolve para a assinatura pelo `redirect` (também
-// na volta do Google e do e-mail de verificação). O /api/me roda só no
-// navegador: a landing é pública e não deve esperar a sessão no SSR.
-const { data: sessao } = useFetch('/api/me', { server: false, lazy: true })
-
-function linkAssinar(nome: string): string {
-  const destino = `/conta/assinatura?plano=${encodeURIComponent(nome)}&ciclo=${billing.value}`
-  return sessao.value ? destino : `/auth/register?redirect=${encodeURIComponent(destino)}`
-}
+// Os planos moram em utils/planosPublicos.ts desde 20/12/2026: o cadastro
+// mostra o plano escolhido aqui e precisa do mesmo preço que o botão anunciou.
+//
+// Os botões "Assinar …" levam a /assinar (rota de servidor), que decide entre
+// o cadastro e o Stripe: quem já tem sessão vai direto ao pagamento, quem não
+// tem passa pelo cadastro com o plano à vista e segue para o pagamento ao
+// criar a conta. Antes a landing perguntava /api/me para escolher o destino;
+// agora quem sabe da sessão é o servidor, e a página pública não espera nada.
 
 const planos = computed(() =>
-  planosBase.map((p) => {
+  PLANOS_PUBLICOS.map((p) => {
     if (p.sobContrato) {
       return { ...p, precoDisplay: 'Sob contrato', periodo: '', precoCheio: '', economiaTxt: '', fundadorTxt: '' }
     }
@@ -900,7 +805,7 @@ const menuAberto = ref(false)
             <div class="lp-fundadores-texto">
               <p class="rotulo lp-fundadores-rotulo">
                 <DsIcone nome="escudo" :tamanho="16" />
-                Sócios Fundadores · {{ FUNDADORES_VAGAS }} vagas
+                Membros Fundadores · {{ FUNDADORES_VAGAS }} vagas
               </p>
               <h3 id="lp-fundadores-titulo" class="titulo-2 lp-fundadores-titulo">
                 <span>{{ FUNDADORES_DESCONTO_TXT }} de desconto vitalício</span> no Essencial e no Profissional.
@@ -908,7 +813,7 @@ const menuAberto = ref(false)
               <p class="corpo lp-fundadores-desc">
                 As {{ FUNDADORES_VAGAS }} primeiras assinaturas desses dois planos pagam metade do
                 preço, no mensal ou no anual, enquanto a assinatura estiver ativa. Em contrapartida,
-                o Sócio Fundador só precisa nos dar o feedback das análises que fizer, para
+                o Membro Fundador só precisa nos dar o feedback das análises que fizer, para
                 melhorarmos o sistema. Para garantir o desconto, reserve a sua vaga antes de
                 assinar. Prefere conhecer primeiro? Comece grátis — a primeira análise de matrícula
                 e 150 créditos são por nossa conta.
@@ -916,7 +821,7 @@ const menuAberto = ref(false)
             </div>
             <div class="lp-fundadores-acoes">
               <a :href="fundadoresMailto" class="ld-btn lp-btn-inverso">
-                Quero ser Sócio Fundador <DsIcone nome="seta" :tamanho="18" />
+                Quero ser Membro Fundador <DsIcone nome="seta" :tamanho="18" />
               </a>
               <NuxtLink to="/auth/register" class="ld-btn lp-btn-contorno-claro">
                 Criar a conta gratuita
@@ -957,7 +862,8 @@ const menuAberto = ref(false)
               </a>
               <NuxtLink
                 v-else
-                :to="linkAssinar(p.nome)"
+                :to="linkAssinar(p.nome, billing)"
+                external
                 class="ld-btn lp-plano-cta"
                 :class="p.primary ? 'ld-btn--primary' : 'ld-btn--secondary'"
               >

@@ -47,7 +47,7 @@ export async function feedbackDoJob(event: H3Event, jobId: string | undefined, e
     if (!fundador) {
       throw createError({
         statusCode: 403,
-        statusMessage: 'A avaliação de relatórios é exclusiva dos Sócios Fundadores.',
+        statusMessage: 'A avaliação de relatórios é exclusiva dos Membros Fundadores.',
       })
     }
     if (somenteConsulta) {

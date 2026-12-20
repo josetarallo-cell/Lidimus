@@ -42,13 +42,10 @@ const matriculaBloqueada = computed(
 
 // Quem ainda tem a análise de cortesia recebe um convite diferente do "envie uma
 // certidão": o que falta a essa pessoa não é saber como começar, é saber que a
-// primeira sai de graça.
+// primeira sai de graça. Desde 20/12/2026 vale também para quem assina: a
+// cortesia vem antes do plano (escolherViaMatricula em server/lib/planAccess.ts).
 const matriculaDeCortesia = computed(
-  () =>
-    abaAtiva.value === 'matricula' &&
-    !acesso.value?.ferramentas?.includes('matricula') &&
-    (acesso.value?.avulsosMatricula ?? 0) === 0 &&
-    (acesso.value?.cortesiasMatricula ?? 0) > 0,
+  () => abaAtiva.value === 'matricula' && (acesso.value?.cortesiasMatricula ?? 0) > 0,
 )
 
 // As boas-vindas do primeiro acesso saíram daqui em 17/12/2026: moram na

@@ -51,7 +51,9 @@ export function creditCostFor(type: JobType, opts?: { pages?: number }): number 
 
 // Créditos concedidos na criação da organização ("Comece com 150 créditos
 // gratuitos"). Ao mexer neste número, acerte junto a landing, a tela de cadastro
-// e as boas-vindas — os três anunciam o valor em texto.
+// e as boas-vindas — os três anunciam o valor em texto — e a constante
+// CREDITOS_DE_BOAS_VINDAS de apps/web/shared/beneficioDoCadastro.ts, que repete
+// o número para o navegador (este módulo puxa o drizzle e não entra lá).
 export const SIGNUP_GRANT_CREDITS = 150
 
 export async function getOrgCreditBalance(db: Db, orgId: string): Promise<number> {

@@ -3,6 +3,11 @@
 // assinatura estiver ativa. A única contrapartida é o Sócio Fundador dar o
 // feedback das análises que fizer, para a melhoria do sistema.
 //
+// Nome ao cliente: "Membro Fundador" desde 20/12/2026 (antes, "Sócio
+// Fundador"). Só o texto visível mudou: identificadores, colunas
+// (socio_fundador_*) e a API continuam com "socio". Texto novo que o cliente
+// leia usa sempre "Membro Fundador".
+//
 // A landing (seção de planos) e o modal BETA anunciam a mesma oferta. Os
 // números moram aqui para que os dois nunca digam coisas diferentes: mudar as
 // vagas ou o desconto é uma linha.
@@ -30,6 +35,6 @@ export function precoFundador(preco: number): number {
 }
 
 export const fundadoresMailto = mailtoContato(
-  'Quero%20ser%20S%C3%B3cio%20Fundador%20da%20Lidimus',
-  'Ol%C3%A1%2C%20quero%20reservar%20uma%20vaga%20de%20S%C3%B3cio%20Fundador.%0APlano%20de%20interesse%20(Essencial%20ou%20Profissional)%3A%20%0ANome%3A%20%0AEscrit%C3%B3rio%2Fempresa%3A%20',
+  'Quero%20ser%20Membro%20Fundador%20da%20Lidimus',
+  'Ol%C3%A1%2C%20quero%20reservar%20uma%20vaga%20de%20Membro%20Fundador.%0APlano%20de%20interesse%20(Essencial%20ou%20Profissional)%3A%20%0ANome%3A%20%0AProfiss%C3%A3o%3A%20%0AEscrit%C3%B3rio%2Fempresa%3A%20',
 )

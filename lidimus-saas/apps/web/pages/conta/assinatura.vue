@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { beneficioDepoisDePagarTxt } from '~/shared/beneficioDoCadastro'
+
 useHead({ title: 'Assinatura — Lidimus' })
 
 // A aba já não aparece para membro e leitor, mas a URL é adivinhável — e o
@@ -27,10 +29,12 @@ const statusSelo: Record<string, { classe: string; texto: string }> = {
 
 const route = useRoute()
 
-// Quem chega pelo "Assinar …" da página de planos (/conheca, desde 19/12/2026)
-// traz ?plano=<nome>&ciclo=<mensal|anual>: a grade abre no ciclo que a pessoa
-// já tinha escolhido lá e marca o plano clicado. O checkout não dispara
-// sozinho — o clique em "Assinar" aqui continua sendo a decisão de pagar.
+// Desde 20/12/2026 o "Assinar …" da página de planos vai direto ao Stripe pela
+// rota de servidor /assinar, passando pelo cadastro quando preciso. Esta tela
+// recebe ?plano=<nome>&ciclo=<mensal|anual> quando a pessoa volta: desistiu no
+// Stripe (?checkout=cancelado) ou o /assinar não pôde abrir o checkout
+// (?aviso=…). A grade abre no ciclo escolhido e com o plano marcado, e o
+// clique em "Assinar" aqui tenta de novo.
 const ciclo = ref<'mensal' | 'anual'>(route.query.ciclo === 'anual' ? 'anual' : 'mensal')
 const planoEscolhido = computed(() =>
   typeof route.query.plano === 'string' ? route.query.plano : '',
@@ -63,6 +67,9 @@ const enterpriseMailto = mailtoContato(
   'Ol%C3%A1%2C%20tenho%20interesse%20no%20plano%20Enterprise%20da%20Lidimus.%0AEscrit%C3%B3rio%2Fempresa%3A%20%0AVolume%20estimado%20de%20documentos%2Fm%C3%AAs%3A%20',
 )
 
+// Portal de faturamento do Stripe (login por e-mail): faturas, recibos e gastos
+const portalFaturamentoUrl = STRIPE_PORTAL_LOGIN_URL
+
 function dataFmt(iso: string): string {
   return new Date(iso).toLocaleDateString('pt-BR')
 }
@@ -72,6 +79,59 @@ const erro = ref('')
 
 // Retorno do checkout do Stripe (?checkout=sucesso|cancelado)
 const checkoutRetorno = computed(() => route.query.checkout as string | undefined)
+
+// Por que o /assinar trouxe a pessoa para cá em vez de ir ao Stripe
+// (server/lib/destinoAssinar.ts). Só códigos fixos chegam pela URL; o texto
+// mora aqui.
+const AVISOS: Record<string, string> = {
+  'plano-invalido': 'Não encontramos o plano escolhido. Escolha um plano abaixo.',
+  'sob-contrato': 'Este plano é contratado com o nosso comercial. Fale com a gente pelo botão abaixo.',
+  'ja-assinante': 'Sua organização já tem uma assinatura ativa. Para mudar de plano, use "Alterar plano".',
+  equipe:
+    'Sua organização tem mais usuários do que este plano permite. Escolha um plano maior ou remova membros em Conta → Equipe.',
+  erro: 'Não foi possível abrir o pagamento agora. Tente de novo pelo botão "Assinar" do plano.',
+}
+const aviso = computed(() => AVISOS[route.query.aviso as string] ?? '')
+
+// ── Assinatura confirmada: o que o cadastro acrescentou (20/12/2026) ─────────
+// Quem assinou direto da página de planos nunca viu os créditos de boas-vindas
+// nem a análise grátis. A tela de confirmação diz o saldo já somado e se a
+// primeira análise continua por nossa conta (shared/beneficioDoCadastro.ts).
+const { data: creditos, refresh: refreshCreditos } = await useFetch('/api/account/credits')
+const { data: acessoConta, refresh: refreshAcesso } = await useAcesso()
+
+// Os créditos do plano entram pelo invoice.paid, que pode chegar depois da
+// volta do Stripe (com Pix, bem depois). Antes de haver um crédito de compra
+// posterior à assinatura, o saldo ainda não tem os créditos do plano, e dizer
+// "somando os do plano" seria falso.
+const creditosDoPlanoChegaram = computed(() => {
+  const desde = assinatura.value?.createdAt
+  if (!desde) return false
+  const inicio = new Date(desde).getTime() - 60_000
+  return (creditos.value?.transactions ?? []).some(
+    (t) => t.reason === 'purchase' && new Date(t.createdAt).getTime() >= inicio,
+  )
+})
+
+const beneficioConfirmado = computed(() => {
+  if (checkoutRetorno.value !== 'sucesso' || !assinatura.value || !creditosDoPlanoChegaram.value) return ''
+  return beneficioDepoisDePagarTxt({
+    saldo: creditos.value?.balance ?? 0,
+    cortesia: (acessoConta.value?.cortesiasMatricula ?? 0) > 0,
+    incluiMatricula: assinatura.value.features?.ferramentas?.includes('matricula') ?? false,
+  })
+})
+
+// Na volta do Stripe, pergunta de novo por até um minuto até a assinatura e os
+// créditos aparecerem. Um Pix que demore mais que isso continua valendo: o
+// aviso fica em "confirmando", e a próxima visita já mostra tudo.
+onMounted(async () => {
+  if (checkoutRetorno.value !== 'sucesso') return
+  for (let i = 0; i < 20 && !beneficioConfirmado.value; i++) {
+    await new Promise((r) => setTimeout(r, 3000))
+    await Promise.all([refreshAssinatura(), refreshCreditos(), refreshAcesso()])
+  }
+})
 
 // Assinar: cria uma Checkout Session no Stripe e redireciona
 async function assinar(planId: string) {
@@ -160,8 +220,14 @@ async function mudarPlano(plano: { id: string; name: string; monthlyPriceCents: 
 
     <p v-if="erro" class="erro" role="alert">{{ erro }}</p>
 
-    <p v-if="checkoutRetorno === 'sucesso'" class="retorno retorno--ok" role="status">
-      Pagamento confirmado. A assinatura e os créditos aparecem aqui em instantes.
+    <p v-if="aviso" class="retorno" role="status">{{ aviso }}</p>
+
+    <p v-if="checkoutRetorno === 'sucesso' && beneficioConfirmado" class="retorno retorno--ok" role="status">
+      <strong>Assinatura do {{ assinatura?.planName }} confirmada.</strong> {{ beneficioConfirmado }}
+    </p>
+    <p v-else-if="checkoutRetorno === 'sucesso'" class="retorno retorno--ok" role="status">
+      Pagamento recebido. Estamos confirmando a assinatura, e os créditos do plano aparecem aqui
+      em instantes.
     </p>
     <p v-else-if="checkoutRetorno === 'cancelado'" class="retorno" role="status">
       Pagamento cancelado — nenhuma cobrança foi feita.
@@ -353,6 +419,26 @@ async function mudarPlano(plano: { id: string; name: string; monthlyPriceCents: 
         Volume acima do Escritório, jurídico dedicado ou contrato anual?
         <a :href="enterpriseMailto">Fale com o comercial</a>.
       </p>
+    </section>
+
+    <!-- Aparece para quem tem ou já teve assinatura (inclusive cancelada):
+         o histórico de cobranças continua no Stripe depois do cancelamento -->
+    <section v-if="assinaturaData?.subscription" class="ld-painel faturas">
+      <div class="faturas-info">
+        <h2 class="faturas-titulo">Faturas e gastos</h2>
+        <p class="faturas-texto">
+          Consulte as faturas, baixe os recibos e acompanhe o histórico de cobranças no portal de
+          faturamento. Entre com o e-mail usado na assinatura: o Stripe envia um código de acesso.
+        </p>
+      </div>
+      <a
+        :href="portalFaturamentoUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="ld-btn ld-btn--secondary faturas-link"
+      >
+        Acessar portal de faturamento<span class="sr-only"> (abre em nova aba)</span>
+      </a>
     </section>
   </div>
 </template>
@@ -694,5 +780,34 @@ a.plano-cta {
 }
 .planos-contato a:hover {
   color: var(--marinho);
+}
+
+.faturas {
+  margin-top: var(--espaco-6);
+  padding: var(--espaco-6);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-6);
+  flex-wrap: wrap;
+}
+.faturas-info {
+  flex: 1 1 320px;
+}
+.faturas-titulo {
+  margin: 0 0 var(--espaco-1);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 26px;
+}
+.faturas-texto {
+  margin: 0;
+  max-width: 66ch;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--texto-suave);
+}
+a.faturas-link {
+  text-decoration: none;
 }
 </style>

@@ -158,20 +158,13 @@ export async function criarAnalisesMatriculaEmLote(
   // e fora dele só roda com análise avulsa comprada ou com a análise de
   // cortesia. Vale igual para a API — a chave não passa por cima do entitlement
   // de ferramenta.
-  const acesso = await exigirAcesso(db, orgId, 'matricula', ip)
+  //
+  // O número de arquivos vai junto porque decide a via (desde 20/12/2026): a
+  // cortesia vem antes do plano, mas só num envio de um documento. Num lote de
+  // quem só tem a cortesia, a recusa sai do próprio exigirAcesso, antes de medir
+  // e enfileirar, e a conta fica com a cortesia intacta para o envio seguinte.
+  const acesso = await exigirAcesso(db, orgId, 'matricula', ip, arquivos.length)
   const porCortesia = acesso.via === 'cortesia'
-
-  // A cortesia é uma análise, não um saldo: não há como partir meia cortesia
-  // entre cinco arquivos. Recusar aqui, antes de medir e enfileirar, deixa a
-  // conta com a cortesia intacta para o envio seguinte.
-  if (porCortesia && arquivos.length > 1) {
-    throw createError({
-      statusCode: 403,
-      statusMessage:
-        `Sua análise de cortesia cobre um documento, e este envio tem ${arquivos.length}. ` +
-        'Envie um por vez, assine o Essencial ou compre análises avulsas.',
-    })
-  }
 
   const { connection, matriculaOcrQueue } = useQueues()
   await aplicarLimiteDeUso(connection, config, orgId, origem, arquivos.length, apiKeyId)

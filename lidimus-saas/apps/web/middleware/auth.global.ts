@@ -32,6 +32,10 @@ export default defineNuxtRouteMiddleware(async (to) => {
   try {
     await useRequestFetch()('/api/me')
   } catch {
-    return navigateTo('/auth/login')
+    // O destino vai junto desde 20/12/2026: sem ele, quem caía aqui (sessão
+    // vencida, link aberto noutro navegador) entrava e parava em /ferramentas,
+    // longe da página que tinha pedido — a tela de assinatura com o plano
+    // escolhido, por exemplo.
+    return navigateTo({ path: '/auth/login', query: { redirect: to.fullPath } })
   }
 })

@@ -168,7 +168,7 @@ function seloDo(status: string): string {
     <AdminNav />
 
     <section class="ld-painel bloco">
-      <h2 class="bloco-titulo">Sócios Fundadores</h2>
+      <h2 class="bloco-titulo">Membros Fundadores</h2>
       <p v-if="!fundadores.length" class="bloco-vazio">
         Nenhuma organização marcada ainda. Dê a vaga em Clientes → + Fundador.
       </p>
