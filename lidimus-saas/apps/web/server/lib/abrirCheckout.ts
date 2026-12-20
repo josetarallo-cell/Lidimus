@@ -6,9 +6,44 @@ import { itemDoPlano } from './precoDoPlano'
 import { exigirPlanoComportaEquipe, exigirPlanoDeAutoatendimento } from './orgSeats'
 import { fatosDoBeneficio, planoIncluiMatricula } from './beneficioDoCadastro'
 import { beneficioAntesDePagarTxt } from '../../shared/beneficioDoCadastro'
+import { FUNDADORES_DESCONTO, planoDeFundador } from '../../shared/fundadores'
+import { socioFundadorDaOrg } from './socioFundador'
+import { cupomFundador, vagasDeFundador } from './vagasFundador'
 
 type Plano = typeof plans.$inferSelect
 export type Ciclo = 'mensal' | 'anual'
+
+// Motivos de recusa que o /assinar transforma em aviso na tela, em vez de um
+// erro cru. Vão em `data` do erro, porque o status sozinho não os distingue.
+export type RecusaFundador = 'fundador-plano' | 'fundador-esgotado' | 'fundador-indisponivel'
+
+function recusarFundador(aviso: RecusaFundador, statusMessage: string): never {
+  throw createError({ statusCode: 409, statusMessage, data: { aviso } })
+}
+
+// O código promocional dos Membros Fundadores, se esta assinatura tem direito a
+// ele. Quem já é fundador (a vaga reservada à mão pelo admin) passa mesmo com a
+// contagem zerada: a vaga dele é uma das 30 contadas.
+async function descontoDeFundador(db: Db, stripe: Stripe, orgId: string, plan: Plano): Promise<string> {
+  if (!planoDeFundador(plan.name)) {
+    recusarFundador('fundador-plano', 'O desconto de Membro Fundador vale só para o Essencial e o Profissional.')
+  }
+  let cupom
+  try {
+    cupom = await cupomFundador(stripe)
+  } catch (err) {
+    console.error('[checkout] Stripe não respondeu ao consultar o cupom de fundador:', err)
+    recusarFundador('fundador-indisponivel', 'Não foi possível confirmar a vaga de Membro Fundador agora.')
+  }
+  if (!cupom || cupom.restantes <= 0) {
+    recusarFundador('fundador-esgotado', 'As vagas de Membro Fundador se esgotaram.')
+  }
+  const jaFundador = await socioFundadorDaOrg(db, orgId)
+  if (!jaFundador && (await vagasDeFundador(db, stripe)).restantes <= 0) {
+    recusarFundador('fundador-esgotado', 'As vagas de Membro Fundador se esgotaram.')
+  }
+  return cupom.promoId
+}
 
 // A organização já tem assinatura que dá acesso? Quem assina de novo por cima
 // dela ficaria com duas cobranças no Stripe; a troca de plano tem caminho
@@ -43,6 +78,8 @@ export async function abrirCheckout(o: {
   // Para onde volta quem desiste no Stripe. O /assinar volta com o plano e o
   // ciclo na URL, para a tela de assinatura abrir com ele marcado.
   cancelPath?: string
+  // Veio pelo botão "Membro Fundador": aplica o cupom de 50% vitalício.
+  fundador?: boolean
 }): Promise<string> {
   const { db, stripe, orgId, plan, cycle } = o
 
@@ -67,7 +104,12 @@ export async function abrirCheckout(o: {
     .orderBy(desc(subscriptions.createdAt))
     .limit(1)
 
-  const metadata = { orgId, planId: plan.id, cycle }
+  // Antes de tudo que custa uma chamada ao Stripe: sem vaga, nem abre checkout.
+  const promoFundador = o.fundador ? await descontoDeFundador(db, o.stripe, orgId, plan) : null
+
+  // `fundador` vai para a assinatura: o webhook da primeira fatura paga é quem
+  // dá a vaga numerada (lib/vagasFundador.ts → marcarFundador).
+  const metadata = { orgId, planId: plan.id, cycle, ...(promoFundador ? { fundador: '1' } : {}) }
 
   // Aviso do que o cadastro acrescenta, logo acima do botão de pagar (20/12/2026).
   // A pessoa que veio da página de planos não viu a análise grátis nem os
@@ -84,6 +126,13 @@ export async function abrirCheckout(o: {
   } catch (err) {
     console.warn('[checkout] não foi possível montar o aviso do benefício do cadastro:', err)
   }
+  if (promoFundador) {
+    const pct = Math.round(FUNDADORES_DESCONTO * 100)
+    const fundadorTxt =
+      `Membro Fundador: ${pct}% de desconto vitalício, enquanto a assinatura estiver ativa. ` +
+      'Em contrapartida, você nos dá o feedback das análises que fizer.'
+    aviso = aviso ? `${fundadorTxt} ${aviso}` : fundadorTxt
+  }
 
   const session = await stripe.checkout.sessions.create({
     mode: 'subscription',
@@ -92,6 +141,10 @@ export async function abrirCheckout(o: {
       : { customer_email: o.user.email }),
     client_reference_id: orgId,
     line_items: [{ quantity: 1, ...(await itemDoPlano(stripe, plan, cycle)) }],
+    // Código aplicado pelo servidor, sem campo para digitar: quem veio pelo
+    // botão de fundador não precisa saber que ele existe, e quem não veio não
+    // tem onde colá-lo. O próprio cupom só vale no Essencial e no Profissional.
+    ...(promoFundador ? { discounts: [{ promotion_code: promoFundador }] } : {}),
     // Pix recorrente (Pix Automático) desde 19/12/2026, no lugar do Asaas. Com a
     // seleção automática o Stripe NÃO oferece Pix no modo assinatura, nem com o
     // mandato informado: a lista precisa ser explícita (cartão inclui Apple Pay).

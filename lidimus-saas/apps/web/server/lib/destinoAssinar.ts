@@ -7,7 +7,15 @@
 // daqui segue direto para o pagamento. Os desvios levam à tela de assinatura
 // com o plano marcado e um aviso do motivo, nunca a um erro cru.
 
-export type AvisoAssinar = 'plano-invalido' | 'sob-contrato' | 'ja-assinante' | 'equipe' | 'erro'
+export type AvisoAssinar =
+  | 'plano-invalido'
+  | 'sob-contrato'
+  | 'ja-assinante'
+  | 'equipe'
+  | 'erro'
+  | 'fundador-plano'
+  | 'fundador-esgotado'
+  | 'fundador-indisponivel'
 
 export type DestinoAssinar =
   | { tipo: 'redirecionar'; url: string }
@@ -16,6 +24,14 @@ export type DestinoAssinar =
 export function telaDeAssinatura(plano: string, ciclo: string, extra: Record<string, string> = {}): string {
   const q = new URLSearchParams({ ...(plano ? { plano } : {}), ciclo, ...extra })
   return `/conta/assinatura?${q.toString()}`
+}
+
+// Tela de confirmação do Membro Fundador: a caixa da autorização e o botão
+// que segue para o pagamento. É também para onde volta quem desiste no Stripe,
+// para não cair na tela de assinatura comum, que cobra o preço cheio.
+export function telaDeFundador(plano: string, ciclo: string, extra: Record<string, string> = {}): string {
+  const q = new URLSearchParams({ plano, ciclo, ...extra })
+  return `/membro-fundador?${q.toString()}`
 }
 
 export function decidirDestinoAssinar(f: {
@@ -28,6 +44,12 @@ export function decidirDestinoAssinar(f: {
   plano?: { sobContrato: boolean }
   ehDono?: boolean
   assinante?: boolean
+  // Veio pelo botão de Membro Fundador (?fundador=1).
+  fundador?: boolean
+  // O plano é um dos que têm o desconto de fundador.
+  planoDeFundador?: boolean
+  // O cookie da autorização LGPD chegou com a versão vigente.
+  autorizouFundador?: boolean
 }): DestinoAssinar {
   if (!f.logado) {
     return { tipo: 'redirecionar', url: `/auth/register?redirect=${encodeURIComponent(f.urlAtual)}` }
@@ -45,6 +67,21 @@ export function decidirDestinoAssinar(f: {
   }
   if (f.assinante) {
     return { tipo: 'redirecionar', url: telaDeAssinatura(f.nomePlano, f.ciclo, { aviso: 'ja-assinante' }) }
+  }
+
+  if (f.fundador) {
+    if (!f.planoDeFundador) {
+      return { tipo: 'redirecionar', url: telaDeAssinatura(f.nomePlano, f.ciclo, { aviso: 'fundador-plano' }) }
+    }
+    // Sem a autorização não há checkout: o cadastro a pede na mesma tela, mas
+    // quem já tinha conta (login, Google, sessão aberta) chega aqui sem ela.
+    if (!f.autorizouFundador) {
+      return { tipo: 'redirecionar', url: telaDeFundador(f.nomePlano, f.ciclo) }
+    }
+    return {
+      tipo: 'checkout',
+      cancelPath: telaDeFundador(f.nomePlano, f.ciclo, { checkout: 'cancelado' }),
+    }
   }
 
   return {

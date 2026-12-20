@@ -33,8 +33,11 @@ async function irParaDestino() {
 }
 
 // Volta do callback do Google quando o Better Auth recusa o login
+// state_* = a volta do Google chegou depois do prazo (ver register.vue)
 if (route.query.erro === 'google') {
-  error.value = 'Não foi possível entrar com o Google. Tente novamente ou use e-mail e senha.'
+  error.value = String(route.query.error ?? '').startsWith('state')
+    ? 'O login com o Google expirou antes de voltar para a Lidimus. É só tentar de novo.'
+    : 'Não foi possível entrar com o Google. Tente novamente ou use e-mail e senha.'
 }
 
 async function entrarComGoogle() {
@@ -80,10 +83,25 @@ async function login() {
 </script>
 
 <template>
-  <ResumoPlanoEscolhido v-if="assinatura" :plano="assinatura.plano" :ciclo="assinatura.ciclo" />
+  <!-- Fundador que já tem conta dá a autorização na tela seguinte
+       (/membro-fundador), para onde o /assinar o leva ao entrar. -->
+  <ResumoPlanoEscolhido
+    v-if="assinatura"
+    :plano="assinatura.plano"
+    :ciclo="assinatura.ciclo"
+    :fundador="assinatura.fundador"
+  />
 
   <section class="ld-painel auth-painel">
-    <h1 class="titulo-2">{{ assinatura ? `Entre para assinar o ${assinatura.plano.nome}` : 'Entrar' }}</h1>
+    <h1 class="titulo-2">
+      {{
+        assinatura?.fundador
+          ? 'Entre para ser Membro Fundador'
+          : assinatura
+            ? `Entre para assinar o ${assinatura.plano.nome}`
+            : 'Entrar'
+      }}
+    </h1>
     <form class="auth-form" novalidate @submit.prevent="login">
       <label class="ld-campo">
         <span class="ld-label">E-mail</span>

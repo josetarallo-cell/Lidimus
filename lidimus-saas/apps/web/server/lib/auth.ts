@@ -89,6 +89,18 @@ export function useAuth() {
           requireLocalEmailVerified: requireEmailVerification,
         },
       },
+      advanced: {
+        cookies: {
+          // O better-auth guarda o state do OAuth em dois lugares: a linha em
+          // `verifications` vale 10 minutos, mas o cookie assinado só 5. Em
+          // 20/12/2026 o Google pediu "Confirme que é você" (código por SMS) no
+          // primeiro cadastro de produção, a volta chegou com ~7 minutos e o
+          // callback recusou com state_mismatch ("State not persisted
+          // correctly"). Igualar o cookie aos 10 minutos da linha dá esse
+          // tempo a quem precisa confirmar a identidade no Google.
+          state: { attributes: { maxAge: 600 } },
+        },
+      },
       user: {
         additionalFields: {
           isPlatformAdmin: {

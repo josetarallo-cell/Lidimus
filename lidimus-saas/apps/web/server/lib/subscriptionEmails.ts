@@ -114,9 +114,22 @@ export async function sendSubscriptionRenewedEmail(
 export async function sendSubscriptionStartedEmail(
   to: string,
   name: string,
-  opts: { planName: string; creditsAdded: number; beneficio: string; incluiMatricula: boolean },
+  opts: {
+    planName: string
+    creditsAdded: number
+    beneficio: string
+    incluiMatricula: boolean
+    // Vaga de Membro Fundador dada por esta assinatura (null quando não é).
+    fundadorNumero?: number | null
+  },
 ): Promise<void> {
   const base = useRuntimeConfig().publicBaseUrl
+  const fundador = opts.fundadorNumero
+    ? `<p>Você é o <strong>Membro Fundador nº ${opts.fundadorNumero}</strong> da Lidimus: o desconto de
+       50% vale enquanto a assinatura estiver ativa. Nos relatórios de matrícula, a avaliação de
+       cada item leva o seu feedback direto para quem corrige o sistema.
+       <a href="${base}/conta/fundador" style="color: #2e6e4e;">Ver a sua área de Membro Fundador</a>.</p>`
+    : ''
   const comecar = opts.incluiMatricula
     ? `<p><a href="${base}/matriculas" style="color: #2e6e4e;">Analisar uma matrícula agora</a></p>`
     : `<p><a href="${base}/ferramentas" style="color: #2e6e4e;">Abrir as ferramentas</a></p>`
@@ -128,6 +141,7 @@ export async function sendSubscriptionStartedEmail(
       `<p>Olá, ${name}.</p>
        <p>Sua assinatura do plano <strong>${opts.planName}</strong> está ativa, e
        <strong>${opts.creditsAdded.toLocaleString('pt-BR')} créditos</strong> do plano já entraram na sua conta.</p>
+       ${fundador}
        <p>${opts.beneficio}</p>
        ${comecar}
        <p>Acompanhe seu saldo e histórico em

@@ -2,8 +2,13 @@
 // Raiz do site: a tela de entrar. Desde 17/12/2026 é a primeira coisa que o
 // visitante vê, a pedido do produto: quem chega a lidimus.com.br quase sempre
 // já é cliente e quer trabalhar. Quem ainda não tem conta tem, no painel
-// marinho, "Começar agora" (cadastro) e "Ver as ferramentas", que leva à
-// apresentação completa, que até então era esta página (agora em /conheca).
+// marinho, "Ferramentas" (a apresentação completa, que até então era esta
+// página e agora está em /conheca), "Planos" (/planos, só os planos) e
+// "Documentação" (/docs).
+//
+// 20/12/2026: saiu o "Começar agora". O cadastro já tem o "Criar conta" do
+// formulário, logo acima dos botões no celular; dois caminhos para o mesmo
+// lugar só disputavam a atenção.
 definePageMeta({
   layout: false,
   // Quem já tem sessão não precisa ver a tela de entrar: vai direto às
@@ -58,10 +63,9 @@ useHead({
 
     <template #acoes>
       <div class="auth-moldura-acoes-botoes">
-        <NuxtLink to="/auth/register" class="ld-btn ld-btn--primary">
-          Começar agora <DsIcone nome="seta" :tamanho="18" />
-        </NuxtLink>
-        <NuxtLink to="/conheca#ferramentas" class="ld-btn ld-btn--secondary">Ver as ferramentas</NuxtLink>
+        <NuxtLink to="/conheca#ferramentas" class="ld-btn ld-btn--secondary">Ferramentas</NuxtLink>
+        <NuxtLink to="/planos" class="ld-btn ld-btn--secondary">Planos</NuxtLink>
+        <NuxtLink to="/docs" class="ld-btn ld-btn--secondary">Documentação</NuxtLink>
       </div>
       <p class="auth-moldura-acoes-nota">
         <DsIcone nome="validado" :tamanho="18" />

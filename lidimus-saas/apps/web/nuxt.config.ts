@@ -68,6 +68,10 @@ export default defineNuxtConfig({
     maxBatchTotalMb: Number(process.env.MAX_BATCH_TOTAL_MB || 120),
     stripeSecretKey: process.env.STRIPE_SECRET_KEY || '',
     stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET || '',
+    // Código promocional dos Membros Fundadores (server/lib/vagasFundador.ts).
+    // Produção e sandbox têm um LIDIMUS001 cada, na conta real e na área
+    // restrita; a variável só existe para apontar para outro sem rebuild.
+    stripeFundadorCodigo: process.env.STRIPE_FUNDADOR_CODIGO || 'LIDIMUS001',
     resendApiKey: process.env.RESEND_API_KEY || '',
     emailFrom: process.env.EMAIL_FROM || 'Lidimus <onboarding@resend.dev>',
     // Só ligar depois que o Resend estiver enviando de domínio verificado

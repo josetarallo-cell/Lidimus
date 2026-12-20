@@ -7,6 +7,7 @@ import { COOKIE_ACEITE } from '../../shared/termos'
 // registro do aceite só precisa saber de onde veio a requisição.
 type ContextoAuth = {
   path?: string
+  params?: Record<string, string | undefined>
   headers?: Headers
   request?: Request
 } | null
@@ -26,7 +27,7 @@ export async function registrarAceiteTermos(db: Db, userId: string, ctx: Context
     // Só acontece por caminho que não passa pela tela de cadastro (criação
     // manual, script). Fica no log porque é exatamente a conta que ninguém vai
     // conseguir mostrar como tendo aceitado nada.
-    console.warn(`[termos] conta ${userId} criada sem cookie de aceite (via=${via(ctx?.path)})`)
+    console.warn(`[termos] conta ${userId} criada sem cookie de aceite (via=${via(ctx)})`)
     return
   }
 
@@ -34,7 +35,7 @@ export async function registrarAceiteTermos(db: Db, userId: string, ctx: Context
     await db.insert(termsAcceptances).values({
       userId,
       version: versao,
-      via: via(ctx?.path),
+      via: via(ctx),
       ip: ipDaRequisicao(headers),
       userAgent: headers?.get('user-agent')?.slice(0, 500) ?? null,
     })
@@ -63,9 +64,18 @@ function versaoAceita(cookie: string | null | undefined): string | null {
 }
 
 // '/sign-up/email' → 'email'; '/callback/google' → 'google'.
-function via(path: string | undefined): string {
+//
+// No callback o better-auth 1.6 entrega em `path` o molde da rota
+// ('/callback/:id'), não o caminho real: o primeiro cadastro pelo Google em
+// produção (20/12/2026) gravou via = ':id'. O provedor vem de `params.id`.
+function via(ctx: ContextoAuth): string {
+  const path = ctx?.path
   if (!path) return 'desconhecido'
-  if (path.startsWith('/callback/')) return path.split('/')[2] || 'social'
+  if (path.startsWith('/callback/')) {
+    const segmento = path.split('/')[2]
+    const provedor = segmento?.startsWith(':') ? ctx?.params?.id : segmento
+    return provedor || 'social'
+  }
   if (path.startsWith('/sign-up')) return 'email'
   return 'desconhecido'
 }

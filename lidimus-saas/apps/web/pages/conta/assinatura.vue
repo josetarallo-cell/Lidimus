@@ -90,6 +90,13 @@ const AVISOS: Record<string, string> = {
   equipe:
     'Sua organização tem mais usuários do que este plano permite. Escolha um plano maior ou remova membros em Conta → Equipe.',
   erro: 'Não foi possível abrir o pagamento agora. Tente de novo pelo botão "Assinar" do plano.',
+  // Membro Fundador (20/12/2026): o /assinar com ?fundador=1 cai aqui quando o
+  // desconto não pode ser dado. O plano segue marcado, pelo preço normal.
+  'fundador-esgotado':
+    'As vagas de Membro Fundador se esgotaram. Você ainda pode assinar o plano abaixo pelo preço normal.',
+  'fundador-plano': 'O desconto de Membro Fundador vale só para o Essencial e o Profissional.',
+  'fundador-indisponivel':
+    'Não conseguimos confirmar a vaga de Membro Fundador agora. Tente de novo pela página de planos.',
 }
 const aviso = computed(() => AVISOS[route.query.aviso as string] ?? '')
 

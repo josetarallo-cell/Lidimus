@@ -1,5 +1,10 @@
 <script setup lang="ts">
 import { COOKIE_ACEITE, VERSAO_TERMOS } from '~/shared/termos'
+import {
+  COOKIE_AUTORIZACAO_FUNDADOR,
+  TEXTO_AUTORIZACAO_FUNDADOR,
+  VERSAO_AUTORIZACAO_FUNDADOR,
+} from '~/shared/fundadores'
 
 definePageMeta({ layout: false })
 
@@ -10,10 +15,11 @@ const company = ref('')
 const email = ref('')
 const password = ref('')
 const aceitouTermos = ref(false)
+const autorizouFundador = ref(false)
 const error = ref('')
 // Qual campo destacar em vermelho, para o erro não acender campos que estão
 // certos.
-const erroCampo = ref<'credenciais' | 'termos' | ''>('')
+const erroCampo = ref<'credenciais' | 'termos' | 'fundador' | ''>('')
 
 const termos = ref<{ abrir: () => void } | null>(null)
 const loading = ref(false)
@@ -35,6 +41,11 @@ const destino = computed(() => {
 // conta leva direto ao pagamento. null para qualquer outro destino.
 const assinatura = computed(() => planoDoDestino(destino.value))
 
+// Membro Fundador (20/12/2026): a autorização LGPD da avaliação de relatórios
+// é pedida aqui, ao lado dos Termos, para quem cria a conta não passar por uma
+// tela a mais antes do pagamento. Quem já tem conta a dá em /membro-fundador.
+const fundador = computed(() => !!assinatura.value?.fundador)
+
 // /assinar é rota de servidor (server/routes/assinar.get.ts), não página: a
 // navegação do Nuxt procuraria uma página com esse nome e daria 404. Por isso
 // a ida para lá é uma navegação de verdade do navegador.
@@ -51,8 +62,12 @@ async function irParaDestino() {
 const veioDeConvite = computed(() => destino.value.startsWith('/convite/'))
 
 // Volta do callback do Google quando o Better Auth recusa o cadastro
+// O better-auth acrescenta ?error=<código>. Os state_* querem dizer que a volta
+// do Google chegou depois do prazo (ex.: confirmação de identidade por SMS).
 if (route.query.erro === 'google') {
-  error.value = 'Não foi possível criar a conta com o Google. Tente novamente ou use e-mail e senha.'
+  error.value = String(route.query.error ?? '').startsWith('state')
+    ? 'O login com o Google expirou antes de voltar para a Lidimus. É só tentar de novo.'
+    : 'Não foi possível criar a conta com o Google. Tente novamente ou use e-mail e senha.'
 }
 
 // O aceite viaja num cookie porque precisa sobreviver à ida ao Google e voltar
@@ -64,6 +79,18 @@ function gravarCookieAceite(aceitou: boolean) {
   const seguro = window.location.protocol === 'https:' ? '; Secure' : ''
   document.cookie = aceitou ? `${base}; Max-Age=1800${seguro}` : `${base}; Max-Age=0${seguro}`
 }
+
+// Mesmo caminho do aceite dos Termos: cookie de 30 minutos, que o /assinar lê
+// e registra antes de abrir o checkout (server/routes/assinar.get.ts).
+watch(autorizouFundador, (autorizou) => {
+  const base = `${COOKIE_AUTORIZACAO_FUNDADOR}=${autorizou ? VERSAO_AUTORIZACAO_FUNDADOR : ''}; Path=/; SameSite=Lax`
+  const seguro = window.location.protocol === 'https:' ? '; Secure' : ''
+  document.cookie = autorizou ? `${base}; Max-Age=1800${seguro}` : `${base}; Max-Age=0${seguro}`
+  if (autorizou && erroCampo.value === 'fundador') {
+    error.value = ''
+    erroCampo.value = ''
+  }
+})
 
 watch(aceitouTermos, (aceitou) => {
   gravarCookieAceite(aceitou)
@@ -78,10 +105,17 @@ watch(aceitouTermos, (aceitou) => {
 // O aceite vale para os dois caminhos de cadastro: pelo Google a conta nasce
 // no callback, então a checagem precisa acontecer antes de sair da página.
 function faltaAceitarTermos() {
-  if (aceitouTermos.value) return false
-  error.value = 'Para criar a conta, é preciso aceitar os Termos e Condições de Uso.'
-  erroCampo.value = 'termos'
-  return true
+  if (!aceitouTermos.value) {
+    error.value = 'Para criar a conta, é preciso aceitar os Termos e Condições de Uso.'
+    erroCampo.value = 'termos'
+    return true
+  }
+  if (fundador.value && !autorizouFundador.value) {
+    error.value = 'Para ser Membro Fundador, é preciso autorizar o uso das avaliações.'
+    erroCampo.value = 'fundador'
+    return true
+  }
+  return false
 }
 
 async function entrarComGoogle() {
@@ -142,7 +176,12 @@ async function register() {
 
 <template>
   <AuthMoldura>
-    <ResumoPlanoEscolhido v-if="assinatura" :plano="assinatura.plano" :ciclo="assinatura.ciclo" />
+    <ResumoPlanoEscolhido
+      v-if="assinatura"
+      :plano="assinatura.plano"
+      :ciclo="assinatura.ciclo"
+      :fundador="assinatura.fundador"
+    />
 
     <section v-if="aguardandoVerificacao" class="ld-painel auth-painel">
       <h1 class="titulo-2">Confirme seu e-mail</h1>
@@ -160,7 +199,13 @@ async function register() {
 
     <section v-else class="ld-painel auth-painel">
       <h1 class="titulo-2">
-        {{ assinatura ? `Crie sua conta para assinar o ${assinatura.plano.nome}` : 'Criar conta' }}
+        {{
+          fundador
+            ? 'Crie sua conta de Membro Fundador'
+            : assinatura
+              ? `Crie sua conta para assinar o ${assinatura.plano.nome}`
+              : 'Criar conta'
+        }}
       </h1>
       <p v-if="assinatura" class="auth-nota">
         Em seguida você vai para o pagamento seguro, com cartão ou Pix.
@@ -232,6 +277,15 @@ async function register() {
             </button>
             e concordo com eles.
           </span>
+        </label>
+
+        <label
+          v-if="fundador"
+          class="auth-termos"
+          :class="{ 'auth-termos--erro': erroCampo === 'fundador' }"
+        >
+          <input v-model="autorizouFundador" type="checkbox" class="auth-termos-check" />
+          <span>{{ TEXTO_AUTORIZACAO_FUNDADOR }}</span>
         </label>
 
         <p v-if="error" class="ld-erro" role="alert">{{ error }}</p>

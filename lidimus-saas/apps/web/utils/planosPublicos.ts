@@ -8,6 +8,7 @@
 // do preço do botão que levou até ele. Quem cobra de fato continua sendo a
 // tabela `plans` (server/lib/precoDoPlano.ts): mudou o preço lá, mude aqui.
 import { mailtoContato } from './contato'
+import { FUNDADORES_PLANOS } from '~/shared/fundadores'
 
 export interface PlanoPublico {
   nome: string
@@ -128,10 +129,17 @@ export function linkAssinar(nome: string, ciclo: CicloPlano): string {
 
 // Plano e ciclo escolhidos, lidos do destino de um `redirect` do cadastro ou
 // do login. Só reconhece o /assinar; qualquer outro destino devolve null.
-export function planoDoDestino(destino: string): { plano: PlanoPublico; ciclo: CicloPlano } | null {
+// `fundador`: veio pelo botão de Membro Fundador e o plano tem o desconto.
+export function planoDoDestino(
+  destino: string,
+): { plano: PlanoPublico; ciclo: CicloPlano; fundador: boolean } | null {
   if (!destino.startsWith('/assinar?')) return null
   const params = new URLSearchParams(destino.slice('/assinar?'.length))
   const plano = planoPublico(params.get('plano'))
   if (!plano) return null
-  return { plano, ciclo: params.get('ciclo') === 'anual' ? 'anual' : 'mensal' }
+  return {
+    plano,
+    ciclo: params.get('ciclo') === 'anual' ? 'anual' : 'mensal',
+    fundador: params.get('fundador') === '1' && (FUNDADORES_PLANOS as readonly string[]).includes(plano.nome),
+  }
 }

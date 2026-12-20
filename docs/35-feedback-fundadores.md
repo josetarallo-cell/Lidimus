@@ -2,9 +2,26 @@
 
 Desde 18/12/2026. A oferta de lançamento dá 50% de desconto vitalício a 30 assinaturas do Essencial e do Profissional (`apps/web/utils/fundadores.ts`). A única contrapartida é o fundador dar o feedback das análises que fizer. Este documento explica o que se pergunta, por quê, e como um apontamento vira correção ou regra.
 
+Ao cliente, desde 20/12/2026, o nome é **Membro Fundador**; no código, nas colunas e na API continua "socio".
+
+## Como se entra (desde 20/12/2026)
+
+Até 20/12/2026 a vaga era reservada por e-mail, antes de assinar. O e-mail atrapalhava a captação, e virou assinatura direta:
+
+1. A faixa de fundadores de `/conheca` tem um botão por plano ("Membro Fundador no Essencial · R$ …"), no ciclo do alternador. Ele leva a `/assinar?plano=…&ciclo=…&fundador=1`.
+2. Sem sessão, o `/assinar` manda ao cadastro, que mostra o preço com desconto, a contagem de vagas e uma **segunda caixa obrigatória**: a autorização LGPD (`TEXTO_AUTORIZACAO_FUNDADOR` em `apps/web/shared/fundadores.ts`). Ela viaja no cookie `ld_autorizacao_fundador`, como o aceite dos Termos.
+3. Quem já tem conta (login, Google, sessão aberta) chega ao `/assinar` sem o cookie e é mandado a `/membro-fundador`, que pede a mesma autorização e volta ao `/assinar`.
+4. Com o cookie, o `/assinar` grava a autorização em `terms_acceptances` (`version = fundador-2026-12-20`, `via = fundador`, IP e user-agent) e abre o checkout com o código promocional **LIDIMUS001** aplicado (`discounts`). O cupom por trás dele tem 50%, `forever`, 30 resgates e vale só nos produtos Essencial e Profissional. A sandbox (área restrita) tem um LIDIMUS001 próprio, igual. O código vem de `stripeFundadorCodigo` (env `STRIPE_FUNDADOR_CODIGO`, padrão LIDIMUS001).
+5. A primeira fatura paga (`invoice.paid`, `subscription_create`) com `fundador=1` na metadata **e desconto de fato na fatura** dá a menor vaga livre (`marcarFundador` em `server/lib/vagasFundador.ts`). O e-mail de boas-vindas diz o número. Com Pix, isso acontece quando o dinheiro cai, não quando o checkout fecha.
+6. Desistiu no Stripe: volta a `/membro-fundador?…&checkout=cancelado`, e não à tela de assinatura comum, que cobraria o preço cheio.
+
+**Vagas restantes** (`GET /api/fundador/vagas`, pública): a menor entre 30 menos as organizações marcadas e os resgates que o cupom ainda aceita no Stripe. As duas contam porque a fundadora nº 1 foi marcada à mão em 19/12/2026, antes do checkout, e ainda não resgatou o cupom. Cache de 30 s no servidor; a landing pergunta a cada 30 s. Sem resposta do Stripe, a página mostra a contagem do banco (não "esgotado"), e o checkout recusa com aviso. Código desativado no painel = oferta fechada, e a faixa passa a dizer que as vagas foram ocupadas.
+
+A marcação manual pelo admin (**Clientes → + Fundador**) continua existindo, para vaga dada fora do checkout. Quem já é fundador passa no checkout mesmo com a contagem zerada, porque a vaga dele já está entre as 30.
+
 ## Quem vê
 
-Só organizações marcadas como fundadoras (`organizations.socio_fundador_numero`, vaga de 1 a 30). A marcação é feita pelo admin, em **Clientes → + Fundador**. Quem decide o acesso é `server/lib/socioFundador.ts`; esconder a interface não protege nada, porque as rotas recusam do mesmo jeito.
+Só organizações marcadas como fundadoras (`organizations.socio_fundador_numero`, vaga de 1 a 30). A marcação vem do pagamento com o cupom ou do admin, em **Clientes → + Fundador**. Quem decide o acesso é `server/lib/socioFundador.ts`; esconder a interface não protege nada, porque as rotas recusam do mesmo jeito.
 
 - Quem é **somente consulta** não avalia (mesma regra do corretor de leitura).
 - Só relatórios **de matrícula** e **concluídos**. Croqui, memorial KML e detector ficam para depois.
@@ -70,6 +87,5 @@ Um apontamento só pode ser corrigido ou retirado pelo fundador enquanto está `
 ## Pendências
 
 - **Fase 2**: visão "Padrões" (categoria × cartório × tipo de ato, destacando o que tem "acontece em outras matrículas" em 3 ou mais organizações), export do corpus, e-mail ao fundador quando o apontamento é corrigido, selecionar o trecho direto no texto lido e profissão no perfil.
-- **LGPD, antes de marcar o primeiro fundador.** A Política (`pages/privacidade.vue`) diz que, nos documentos, a Lidimus é **operadora** e só executa a análise. Guardar o relatório e o texto lido para melhorar o sistema é finalidade nova e precisa da autorização do cliente, que é o controlador. Ver [55-privacidade-lgpd.md](55-privacidade-lgpd.md), pendência 11. Minuta para revisão jurídica, a incluir no aceite do Sócio Fundador e na Política:
-
-  > Ao avaliar um relatório, o Sócio Fundador autoriza a Lidimus a guardar a avaliação, os apontamentos e uma cópia do relatório e do texto extraído do documento avaliado, com a finalidade exclusiva de corrigir e aprimorar a leitura e a análise da plataforma. Esses dados não são compartilhados com terceiros nem usados para outra finalidade, e são excluídos a pedido do Sócio Fundador ou quando ele deixar a oferta.
+- **LGPD: resolvida em 20/12/2026 para quem entra pelo site.** A autorização é pedida na adesão (passo 2 ou 3 acima) e registrada antes do pagamento, e a Política ganhou a finalidade, a retenção e o cookie. O texto é o da minuta, sem revisão jurídica, com "Membro Fundador" e uma correção: a minuta prometia excluir os dados "quando ele deixar a oferta", e desmarcar o fundador não apaga nada; ficou "a pedido do Membro Fundador ou junto com a conta". Se um dia a saída da oferta apagar as avaliações, o texto e a Política podem voltar a prometer isso, com versão nova.
+- **Fundadores marcados à mão não deram a autorização.** A nº 1 (19/12/2026) foi marcada antes dela existir. Se assinar pelo botão, passa por `/membro-fundador` e autoriza; se for marcada por outro caminho, peça a autorização antes de ela avaliar.

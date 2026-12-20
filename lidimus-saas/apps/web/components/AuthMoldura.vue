@@ -9,7 +9,7 @@
 // conteúdo do slot carrega o escopo da página e não o deste componente.
 //
 // O slot `acoes` (17/12/2026) leva os botões de quem ainda não tem conta
-// ("Começar agora", "Ver as ferramentas") para o painel marinho. Só a raiz o
+// ("Ferramentas", "Planos", "Documentação") para o painel marinho. Só a raiz o
 // usa. Em tela estreita o painel some, então o mesmo slot reaparece num cartão
 // marinho abaixo do formulário: sem ele o visitante no celular não teria como
 // chegar à apresentação.

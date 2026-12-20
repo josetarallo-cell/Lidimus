@@ -12,6 +12,7 @@ import {
 import { fatosDoBeneficio, planoIncluiMatricula } from '../../lib/beneficioDoCadastro'
 import { beneficioDepoisDePagarTxt } from '../../../shared/beneficioDoCadastro'
 import { plans, subscriptions, creditTransactions } from '@lidimus/db'
+import { marcarFundador } from '../../lib/vagasFundador'
 
 // Sincroniza assinaturas e credita compras a partir dos eventos do Stripe.
 // Autenticação: assinatura nativa do Stripe (constructEvent) — nunca aceitar
@@ -45,6 +46,17 @@ function invoiceSubscriptionId(inv: Stripe.Invoice): string | null {
   }).parent?.subscription_details?.subscription
   if (typeof parent === 'string') return parent
   return parent?.id ?? null
+}
+
+// A fatura saiu com desconto? Só quem pagou com o cupom vira Membro Fundador:
+// a metadata diz que a pessoa veio pelo botão, a fatura diz se o Stripe deu o
+// desconto de fato (o cupom pode ter acabado entre abrir o checkout e pagar).
+function faturaComDesconto(inv: Stripe.Invoice): boolean {
+  const i = inv as unknown as {
+    discounts?: unknown[]
+    total_discount_amounts?: { amount: number }[] | null
+  }
+  return (i.total_discount_amounts ?? []).some((d) => d.amount > 0) || (i.discounts?.length ?? 0) > 0
 }
 
 function invoiceSubscriptionMetadata(inv: Stripe.Invoice): Record<string, string> {
@@ -229,6 +241,23 @@ export default defineEventHandler(async (event) => {
       }
     }
 
+    // Membro Fundador (20/12/2026): a primeira fatura paga com o cupom dá a vaga
+    // numerada, que abre a avaliação de relatórios. Na fatura paga, e não no
+    // checkout, porque com Pix o checkout fecha antes de o dinheiro cair.
+    // Idempotente: reenvio do webhook devolve o mesmo número.
+    let fundadorNumero: number | null = null
+    if (billingReason === 'subscription_create' && meta.fundador === '1') {
+      try {
+        if (faturaComDesconto(invoice)) {
+          fundadorNumero = await marcarFundador(db, orgId)
+        } else {
+          console.warn(`stripe-webhook: org ${orgId} veio como fundadora, mas a fatura ${invoice.id} saiu sem desconto`)
+        }
+      } catch (err) {
+        console.error('stripe-webhook: falha ao marcar o Membro Fundador', err)
+      }
+    }
+
     // Boas-vindas na primeira fatura paga (20/12/2026), com o saldo já somado e
     // a análise grátis, se ainda estiver de pé. Mesma idempotência da
     // renovação: só quando o crédito entrou agora. Best-effort: nada aqui pode
@@ -244,6 +273,7 @@ export default defineEventHandler(async (event) => {
             creditsAdded: delta,
             beneficio: beneficioDepoisDePagarTxt({ ...fatos, incluiMatricula }),
             incluiMatricula,
+            fundadorNumero,
           })
         }
       } catch (err) {

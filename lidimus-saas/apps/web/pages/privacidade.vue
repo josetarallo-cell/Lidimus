@@ -50,7 +50,10 @@ const LEGAIS = [
 // gravado em terms_acceptances, então precisa citar a versão correspondente.
 // 19/12/2026: o Asaas saiu da lista de operadores (o Pix passou a ser do Stripe,
 // que coleta o CPF/CNPJ na própria página de pagamento).
-const VIGENCIA = '19 de dezembro de 2026'
+// 20/12/2026: Membros Fundadores assinam pelo site e autorizam, na adesão, a
+// guarda das avaliações de relatório (docs/55, pendência 11): linha nova em
+// dados, em retenção e o cookie da autorização.
+const VIGENCIA = '20 de dezembro de 2026'
 </script>
 
 <template>
@@ -146,6 +149,16 @@ const VIGENCIA = '19 de dezembro de 2026'
               base legal é definida por você</td>
           </tr>
           <tr>
+            <td>Avaliações de Membro Fundador</td>
+            <td>Avaliação e apontamentos feitos pelo Membro Fundador, com uma cópia do relatório e
+              do texto extraído do documento avaliado — que podem conter dados pessoais de
+              terceiros — e o registro da autorização (versão, data, endereço IP e
+              user-agent)</td>
+            <td>Corrigir e aprimorar a leitura e a análise da plataforma, com a autorização que o
+              Membro Fundador dá ao aderir à oferta. Esses dados não são compartilhados com
+              terceiros nem usados para outra finalidade</td>
+          </tr>
+          <tr>
             <td>Uso e cobrança</td>
             <td>Créditos consumidos, análises realizadas, plano contratado, identificadores de
               cliente e assinatura no provedor de pagamento</td>
@@ -200,6 +213,12 @@ const VIGENCIA = '19 de dezembro de 2026'
             <td><code>ld_aceite_termos</code></td>
             <td>Leva o aceite dos Termos marcado no formulário até o servidor, inclusive
               quando o cadastro passa pelo Google.</td>
+            <td>30 minutos</td>
+          </tr>
+          <tr>
+            <td><code>ld_autorizacao_fundador</code></td>
+            <td>Leva a autorização do Membro Fundador, marcada no cadastro ou na confirmação da
+              vaga, até o servidor, que a registra antes de abrir o pagamento.</td>
             <td>30 minutos</td>
           </tr>
           <tr>
@@ -336,6 +355,11 @@ const VIGENCIA = '19 de dezembro de 2026'
           <tr>
             <td>Registro de aceite dos Termos</td>
             <td>Enquanto a conta existir, como prova do consentimento contratual</td>
+          </tr>
+          <tr>
+            <td>Avaliações de Membro Fundador e a cópia do relatório e do texto avaliados</td>
+            <td>Até o Membro Fundador pedir a exclusão pelo canal indicado abaixo, ou até a conta
+              ser excluída</td>
           </tr>
           <tr>
             <td>Registros de crédito e cobrança</td>

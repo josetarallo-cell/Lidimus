@@ -12,10 +12,18 @@ import { beneficioDoCadastroTxt } from '~/shared/beneficioDoCadastro'
 const props = defineProps<{
   plano: PlanoPublico
   ciclo: CicloPlano
+  // Membro Fundador (20/12/2026): o preço mostrado é o com o desconto, o
+  // cheio aparece riscado ao lado, e a contagem de vagas acompanha o cadastro.
+  fundador?: boolean
 }>()
 
 const anual = computed(() => props.ciclo === 'anual')
-const preco = computed(() => precoPublicoFmt(anual.value ? props.plano.yr : props.plano.mo))
+const precoBase = computed(() => (anual.value ? props.plano.yr : props.plano.mo))
+const preco = computed(() =>
+  precoPublicoFmt(props.fundador ? precoFundador(precoBase.value) : precoBase.value),
+)
+const precoCheio = computed(() => precoPublicoFmt(precoBase.value))
+const vagas = props.fundador ? useVagasFundador() : null
 const periodo = computed(() => (anual.value ? '/ano' : '/mês'))
 
 const cicloTxt = computed(() => {
@@ -27,6 +35,9 @@ const cicloTxt = computed(() => {
 // Três itens bastam para reconhecer o plano; a lista completa está na página
 // de planos, a um clique em "Trocar plano".
 const specs = computed(() => props.plano.specs.slice(0, 3))
+const fundadorTxt =
+  `${FUNDADORES_DESCONTO_TXT} de desconto vitalício, enquanto a assinatura estiver ativa. ` +
+  'Em contrapartida, você nos dá o feedback das análises que fizer.'
 const beneficio = computed(() => beneficioDoCadastroTxt(props.plano.incluiMatricula))
 </script>
 
@@ -37,14 +48,26 @@ const beneficio = computed(() => beneficioDoCadastroTxt(props.plano.incluiMatric
       <li class="resumo-passo">2 · Pagamento</li>
     </ol>
 
-    <p class="corpo-pequeno resumo-chamada">Você está assinando</p>
+    <p class="corpo-pequeno resumo-chamada">
+      {{ fundador ? 'Você está assinando como Membro Fundador' : 'Você está assinando' }}
+    </p>
     <div class="resumo-linha">
       <h2 id="resumo-plano-titulo" class="titulo-3 resumo-nome">{{ plano.nome }}</h2>
       <p class="resumo-preco">
+        <s v-if="fundador" class="corpo-pequeno resumo-preco-cheio">{{ precoCheio }}</s>
         <span class="titulo-3">{{ preco }}</span><span class="corpo-pequeno">{{ periodo }}</span>
       </p>
     </div>
     <p class="corpo-pequeno resumo-ciclo">{{ cicloTxt }}</p>
+
+    <!-- O desconto é o motivo de a pessoa estar aqui: vem antes das specs, e a
+         contagem de vagas ao lado lembra que ele acaba. -->
+    <p v-if="fundador" class="corpo-pequeno resumo-fundador">
+      <span class="rotulo resumo-fundador-vagas">
+        <DsIcone nome="escudo" :tamanho="16" />{{ vagas?.texto.value }}
+      </span>
+      {{ fundadorTxt }}
+    </p>
 
     <ul class="resumo-specs corpo-pequeno">
       <li v-for="s in specs" :key="s"><DsIcone nome="check" :tamanho="16" />{{ s }}</li>
@@ -52,7 +75,9 @@ const beneficio = computed(() => beneficioDoCadastroTxt(props.plano.incluiMatric
 
     <p class="corpo-pequeno resumo-beneficio">{{ beneficio }}</p>
 
-    <NuxtLink to="/conheca#planos" class="corpo-pequeno resumo-trocar">Trocar plano</NuxtLink>
+    <NuxtLink :to="fundador ? '/planos#fundadores' : '/planos'" class="corpo-pequeno resumo-trocar">
+      Trocar plano
+    </NuxtLink>
   </section>
 </template>
 
@@ -109,6 +134,25 @@ const beneficio = computed(() => beneficioDoCadastroTxt(props.plano.incluiMatric
 }
 .resumo-preco .corpo-pequeno {
   color: var(--texto-suave);
+}
+.resumo-preco-cheio {
+  margin-right: var(--espaco-2);
+}
+
+/* Fundador: petróleo, a cor da ação, separado das specs por espaço. A
+   contagem é rótulo (caixa-alta permitida), numa linha própria acima do texto. */
+.resumo-fundador {
+  margin: var(--espaco-3) 0 0;
+  color: var(--texto);
+  text-wrap: pretty;
+}
+.resumo-fundador-vagas {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-1);
+  margin-bottom: var(--espaco-1);
+  color: var(--petroleo);
+  text-transform: uppercase;
 }
 .resumo-ciclo {
   margin: var(--espaco-1) 0 0;

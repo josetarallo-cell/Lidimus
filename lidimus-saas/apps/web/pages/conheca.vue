@@ -7,18 +7,34 @@
 // Até 17/12/2026 esta era a raiz (`/`). A raiz passou a ser a tela de entrar,
 // com "Começar agora" e "Ver as ferramentas" no painel marinho; este segundo
 // botão traz o visitante para cá (/conheca#ferramentas).
+//
+// Desde 20/12/2026 a mesma página serve /planos (pages/planos.vue), com
+// `modo="planos"`: só o topo, a seção de planos e o rodapé. Um componente à
+// parte para os planos obrigaria a duplicar o CSS-base da landing, de que a
+// seção depende; assim há uma cópia só de cada coisa.
 definePageMeta({ layout: false })
+
+const props = defineProps<{ modo?: 'planos' }>()
+const soPlanos = computed(() => props.modo === 'planos')
+// Âncoras do topo e do rodapé: na página só de planos as seções não existem,
+// e o link leva à apresentação completa.
+const ancora = (id: string) => (soPlanos.value && id !== 'planos' ? `/conheca#${id}` : `#${id}`)
 
 import fotoFraude from '~/assets/imagens/golpesImobiliarios.jpg'
 import fotoGeo from '~/assets/imagens/georefenciamento.jpg'
 import fotoInjection from '~/assets/imagens/promptInjection.jpg'
 
 const url = useRequestURL()
-const SITE_TITLE = 'Lidimus — Inteligência documental jurídica e técnica'
-const SITE_DESC =
-  'Relatórios técnicos de matrícula imobiliária, memoriais descritivos a partir de KML e detecção de ' +
-  'manipulação em PDFs — para advogados, engenheiros, arquitetos e cartórios. A primeira análise de ' +
-  'matrícula é grátis, mais 150 créditos para as demais ferramentas.'
+const SITE_TITLE = soPlanos.value
+  ? 'Planos — Lidimus'
+  : 'Lidimus — Inteligência documental jurídica e técnica'
+const SITE_DESC = soPlanos.value
+  ? 'Planos da Lidimus: franquia mensal de relatórios técnicos de matrícula e croquis, no mensal ou no ' +
+    'anual, e a oferta de Membro Fundador com 50% de desconto vitalício.'
+  : 'Relatórios técnicos de matrícula imobiliária, memoriais descritivos a partir de KML e detecção de ' +
+    'manipulação em PDFs — para advogados, engenheiros, arquitetos e cartórios. A primeira análise de ' +
+    'matrícula é grátis, mais 150 créditos para as demais ferramentas.'
+const CAMINHO = soPlanos.value ? '/planos' : '/conheca'
 
 useHead({
   title: SITE_TITLE,
@@ -27,7 +43,7 @@ useHead({
     { property: 'og:type', content: 'website' },
     { property: 'og:title', content: SITE_TITLE },
     { property: 'og:description', content: SITE_DESC },
-    { property: 'og:url', content: `${url.origin}/conheca` },
+    { property: 'og:url', content: `${url.origin}${CAMINHO}` },
     { property: 'og:image', content: `${url.origin}/og.png` },
     { property: 'og:locale', content: 'pt_BR' },
     { name: 'twitter:card', content: 'summary_large_image' },
@@ -35,7 +51,7 @@ useHead({
     { name: 'twitter:description', content: SITE_DESC },
     { name: 'twitter:image', content: `${url.origin}/og.png` },
   ],
-  link: [{ rel: 'canonical', href: `${url.origin}/conheca` }],
+  link: [{ rel: 'canonical', href: `${url.origin}${CAMINHO}` }],
   script: [
     {
       type: 'application/ld+json',
@@ -71,6 +87,24 @@ useHead({
 const billing = ref<'mensal' | 'anual'>('mensal')
 const isAnual = computed(() => billing.value === 'anual')
 
+// ── Membros Fundadores (utils/fundadores.ts) ────────────────────────────────
+// Desde 20/12/2026 a vaga se garante assinando: um botão por plano, direto ao
+// cadastro e ao Stripe com o desconto. A contagem de vagas anda enquanto a
+// pessoa lê a página; esgotada, a faixa avisa e os preços de fundador somem
+// dos cartões, que voltariam a prometer o que o checkout já não dá.
+const vagasFundador = useVagasFundador()
+const botoesFundador = computed(() =>
+  FUNDADORES_PLANOS.map((nome) => {
+    const p = planoPublico(nome)
+    const preco = p ? (isAnual.value ? p.yr : p.mo) : 0
+    return {
+      nome,
+      href: linkFundador(nome, billing.value),
+      preco: `${fmt(precoFundador(preco))}${isAnual.value ? '/ano' : '/mês'}`,
+    }
+  }),
+)
+
 function fmt(n: number) {
   const opts = Number.isInteger(n) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 }
   return 'R$ ' + n.toLocaleString('pt-BR', opts)
@@ -103,7 +137,8 @@ const planos = computed(() =>
     // Sócios Fundadores (utils/fundadores.ts): o preço cheio continua sendo a
     // manchete do cartão, porque vale para todo mundo depois das 30 vagas; o
     // de fundador vem logo abaixo, no mesmo período que o alternador mostra.
-    const fundador = (FUNDADORES_PLANOS as readonly string[]).includes(p.nome)
+    const fundador =
+      !vagasFundador.esgotado.value && (FUNDADORES_PLANOS as readonly string[]).includes(p.nome)
     return {
       ...p,
       precoDisplay: fmt(preco),
@@ -350,10 +385,10 @@ const menuAberto = ref(false)
           aria-label="Principal"
           @click="menuAberto = false"
         >
-          <a href="#ferramentas" class="lp-nav-link">Ferramentas</a>
-          <a href="#planos" class="lp-nav-link">Planos</a>
-          <a href="#faq" class="lp-nav-link">Dúvidas</a>
-          <a href="#detector" class="lp-nav-link">Segurança</a>
+          <a :href="ancora('ferramentas')" class="lp-nav-link">Ferramentas</a>
+          <a :href="ancora('planos')" class="lp-nav-link">Planos</a>
+          <a :href="ancora('faq')" class="lp-nav-link">Dúvidas</a>
+          <a :href="ancora('detector')" class="lp-nav-link">Segurança</a>
           <!-- Aberta a visitante: quem está avaliando quer ver o que a ferramenta
                entrega antes de criar conta, e o TI do cliente não tem login. -->
           <NuxtLink to="/docs" class="lp-nav-link">Docs</NuxtLink>
@@ -364,6 +399,8 @@ const menuAberto = ref(false)
     </header>
 
     <main id="conteudo">
+      <!-- Na página só de planos (/planos), tudo até o FAQ fica de fora. -->
+      <template v-if="!soPlanos">
       <!-- ══════════ HERO ══════════ -->
       <section id="inicio" class="lp-hero">
         <div class="lp-largura lp-hero-grade">
@@ -762,13 +799,18 @@ const menuAberto = ref(false)
         </div>
       </section>
 
+      </template>
+
       <!-- ══════════ PLANOS ══════════ -->
       <section id="planos" class="lp-secao">
         <div class="lp-largura">
           <header class="lp-secao-cab lp-secao-cab--dupla">
             <div>
               <p class="rotulo lp-sobretitulo">Planos</p>
-              <h2 class="titulo-1 lp-secao-titulo">Você paga pelo <span class="lp-chave">volume</span>.</h2>
+              <!-- Em /planos esta é a página inteira, então o título é o h1. -->
+              <component :is="soPlanos ? 'h1' : 'h2'" class="titulo-1 lp-secao-titulo">
+                Você paga pelo <span class="lp-chave">volume</span>.
+              </component>
               <p class="corpo lp-secao-sub">
                 Cada plano traz uma franquia de matrículas e croquis por mês. Precisou de mais,
                 compra avulso ou muda de plano, sem letras miúdas.
@@ -797,32 +839,50 @@ const menuAberto = ref(false)
             </div>
           </header>
 
-          <!-- Oferta de lançamento (18/12/2026, utils/fundadores.ts). A
-               assinatura abriu em 19/12/2026, mas o desconto de fundador ainda
-               não existe no checkout: a vaga continua reservada por e-mail,
-               antes de assinar. -->
-          <aside class="lp-fundadores" aria-labelledby="lp-fundadores-titulo">
+          <!-- Oferta de lançamento (18/12/2026, utils/fundadores.ts). Desde
+               20/12/2026 cada botão leva ao cadastro e ao Stripe com o cupom
+               de fundador; a reserva por e-mail acabou. -->
+          <aside id="fundadores" class="lp-fundadores" aria-labelledby="lp-fundadores-titulo">
             <div class="lp-fundadores-texto">
-              <p class="rotulo lp-fundadores-rotulo">
+              <p class="rotulo lp-fundadores-rotulo" aria-live="polite">
                 <DsIcone nome="escudo" :tamanho="16" />
-                Membros Fundadores · {{ FUNDADORES_VAGAS }} vagas
+                Membros Fundadores · {{ vagasFundador.texto.value }}
               </p>
-              <h3 id="lp-fundadores-titulo" class="titulo-2 lp-fundadores-titulo">
-                <span>{{ FUNDADORES_DESCONTO_TXT }} de desconto vitalício</span> no Essencial e no Profissional.
-              </h3>
-              <p class="corpo lp-fundadores-desc">
-                As {{ FUNDADORES_VAGAS }} primeiras assinaturas desses dois planos pagam metade do
-                preço, no mensal ou no anual, enquanto a assinatura estiver ativa. Em contrapartida,
-                o Membro Fundador só precisa nos dar o feedback das análises que fizer, para
-                melhorarmos o sistema. Para garantir o desconto, reserve a sua vaga antes de
-                assinar. Prefere conhecer primeiro? Comece grátis — a primeira análise de matrícula
-                e 150 créditos são por nossa conta.
-              </p>
+              <template v-if="!vagasFundador.esgotado.value">
+                <h3 id="lp-fundadores-titulo" class="titulo-2 lp-fundadores-titulo">
+                  <span>{{ FUNDADORES_DESCONTO_TXT }} de desconto vitalício</span> no Essencial e no Profissional.
+                </h3>
+                <p class="corpo lp-fundadores-desc">
+                  As {{ FUNDADORES_VAGAS }} primeiras assinaturas desses dois planos pagam metade do
+                  preço, no mensal ou no anual, enquanto a assinatura estiver ativa. Em contrapartida,
+                  o Membro Fundador só precisa nos dar o feedback das análises que fizer, para
+                  melhorarmos o sistema. A vaga é garantida na assinatura. Prefere conhecer primeiro?
+                  Comece grátis — a primeira análise de matrícula e 150 créditos são por nossa conta.
+                </p>
+              </template>
+              <template v-else>
+                <h3 id="lp-fundadores-titulo" class="titulo-2 lp-fundadores-titulo">
+                  As <span>{{ FUNDADORES_VAGAS }} vagas</span> de Membro Fundador foram ocupadas.
+                </h3>
+                <p class="corpo lp-fundadores-desc">
+                  Obrigado a quem chegou primeiro e está construindo a Lidimus com a gente. Os planos
+                  abaixo seguem abertos, e a primeira análise de matrícula e 150 créditos continuam por
+                  nossa conta.
+                </p>
+              </template>
             </div>
             <div class="lp-fundadores-acoes">
-              <a :href="fundadoresMailto" class="ld-btn lp-btn-inverso">
-                Quero ser Membro Fundador <DsIcone nome="seta" :tamanho="18" />
-              </a>
+              <template v-if="!vagasFundador.esgotado.value">
+                <NuxtLink
+                  v-for="b in botoesFundador"
+                  :key="b.nome"
+                  :to="b.href"
+                  external
+                  class="ld-btn lp-btn-inverso"
+                >
+                  Membro Fundador no {{ b.nome }} · {{ b.preco }}
+                </NuxtLink>
+              </template>
               <NuxtLink to="/auth/register" class="ld-btn lp-btn-contorno-claro">
                 Criar a conta gratuita
               </NuxtLink>
@@ -916,7 +976,7 @@ const menuAberto = ref(false)
       </section>
 
       <!-- ══════════ CTA FINAL ══════════ -->
-      <section class="lp-cta">
+      <section v-if="!soPlanos" class="lp-cta">
         <div class="lp-largura lp-cta-inner">
           <h2 class="titulo-1 lp-cta-titulo">
             Sua primeira matrícula é por <span>nossa conta</span>.
@@ -944,13 +1004,13 @@ const menuAberto = ref(false)
           </div>
           <nav aria-label="Ferramentas">
             <p class="rotulo lp-rodape-col-titulo">Ferramentas</p>
-            <a href="#matriculas" class="lp-rodape-link">Leitor de Matrículas</a>
-            <a href="#memorial" class="lp-rodape-link">Croqui e Memorial Descritivo</a>
-            <a href="#detector" class="lp-rodape-link">Detector de conteúdo oculto</a>
+            <a :href="ancora('matriculas')" class="lp-rodape-link">Leitor de Matrículas</a>
+            <a :href="ancora('memorial')" class="lp-rodape-link">Croqui e Memorial Descritivo</a>
+            <a :href="ancora('detector')" class="lp-rodape-link">Detector de conteúdo oculto</a>
           </nav>
           <nav aria-label="Empresa">
             <p class="rotulo lp-rodape-col-titulo">Empresa</p>
-            <a href="#planos" class="lp-rodape-link">Planos</a>
+            <a :href="ancora('planos')" class="lp-rodape-link">Planos</a>
             <NuxtLink to="/docs" class="lp-rodape-link">Docs</NuxtLink>
             <!-- "Sobre" fica escondido até existir a página (15/12/2026). -->
             <a :href="contatoMailto" class="lp-rodape-link">Contato</a>

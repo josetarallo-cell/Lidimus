@@ -18,13 +18,20 @@
 // (utils/fundadores.ts): quem abre o aviso BETA é justamente quem chegou cedo,
 // o público da oferta. O bloco fica depois do aviso, para não diluí-lo, e
 // leva à seção de planos da landing, onde a oferta está completa.
+//
+// A contagem de vagas (20/12/2026) é pedida quando o modal abre, e não com a
+// página: o selo está em todas as telas, e quase ninguém abre o aviso.
 
 const CONTATO = EMAIL_SUPORTE
 
 const dialogo = ref<HTMLDialogElement | null>(null)
+const vagas = ref<{ restantes: number; total: number } | null>(null)
 
 function abrir() {
   dialogo.value?.showModal()
+  $fetch<{ restantes: number; total: number }>('/api/fundador/vagas')
+    .then((v) => (vagas.value = v))
+    .catch(() => {})
 }
 
 function fechar() {
@@ -73,7 +80,7 @@ function fechar() {
         <section class="sb-fundadores" aria-labelledby="sb-fundadores-titulo">
           <p class="rotulo sb-fundadores-rotulo">
             <DsIcone nome="escudo" :tamanho="16" />
-            {{ FUNDADORES_VAGAS }} vagas
+            {{ vagas ? vagasTxt(vagas.restantes, vagas.total) : `${FUNDADORES_VAGAS} vagas` }}
           </p>
           <h3 id="sb-fundadores-titulo" class="titulo-3 sb-fundadores-titulo">Membros Fundadores</h3>
           <p>
@@ -83,7 +90,7 @@ function fechar() {
             enquanto a assinatura estiver ativa. A única contrapartida é nos dar o feedback das
             análises que fizerem, para melhorarmos o sistema.
           </p>
-          <NuxtLink to="/conheca#planos" class="sb-fundadores-link" @click="fechar">
+          <NuxtLink to="/planos#fundadores" class="sb-fundadores-link" @click="fechar">
             Conhecer a oferta <DsIcone nome="seta" :tamanho="16" />
           </NuxtLink>
         </section>

@@ -12,6 +12,10 @@
 // a LGPD (art. 9º) manda informar o titular ANTES do tratamento, e o tratamento
 // começa na primeira visita anônima. Documento legal atrás de login não informa
 // ninguém — e o rodapé da landing os oferece a quem ainda não tem conta.
+//
+// /membro-fundador (20/12/2026) é a confirmação da vaga antes do pagamento;
+// o botão dela leva ao /assinar, que pede a conta se ainda não houver sessão.
+// /planos (20/12/2026) é a apresentação só com os planos, para visitantes.
 export default defineNuxtRouteMiddleware(async (to) => {
   // `/docs` sem barra é o índice — sem o teste de igualdade ele cairia no login,
   // que é exatamente a página que precisa abrir para quem ainda não tem conta.
@@ -21,6 +25,8 @@ export default defineNuxtRouteMiddleware(async (to) => {
     to.path === '/docs' ||
     to.path === '/privacidade' ||
     to.path === '/termos' ||
+    to.path === '/membro-fundador' ||
+    to.path === '/planos' ||
     to.path.startsWith('/auth/') ||
     to.path.startsWith('/convite/') ||
     to.path.startsWith('/docs/')
